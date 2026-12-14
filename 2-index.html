@@ -5,9 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1, user-scalable=no">
 <meta name="theme-color" content="#0b1220">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<title>Windows</title>
-<link rel="stylesheet" href="style.css?v=10">
-<link rel="stylesheet" href="v2.css?v=10">
+<title>Windows · NOVA v3</title>
+<link rel="stylesheet" href="style.css?v=16">
+<link rel="stylesheet" href="v2.css?v=16">
 <style>
 /* ============================================================
    NOVA Windows — v3 layer (CSS)
@@ -188,6 +188,55 @@
 #screen[dir="rtl"] input, #screen[dir="rtl"] textarea, #screen[dir="rtl"] .term,
 #screen[dir="rtl"] .br-url, #screen[dir="rtl"] .np-area{ direction:ltr; text-align:left }
 #screen[dir="rtl"] .win-title{ text-align:right }
+
+/* ============================================================
+   v3 theme completion: every surface and every app follows the
+   light/dark switch. The base sheets hardcoded a few dark app
+   "hero" gradients and a dark terminal; those are re-pointed at
+   theme variables here instead of being left fixed.
+   ============================================================ */
+
+/* browser: the viewport behind the start page must not flash white */
+.br-view{background:var(--app-bg)}
+
+/* browser start page */
+.theme-light .br-start{background:linear-gradient(160deg,#eaf0fb,#fdfefe);color:var(--text)}
+.theme-light .br-short a{background:rgba(0,0,0,.05);color:var(--text)}
+.theme-light .br-short a:hover{background:rgba(0,0,0,.09)}
+
+/* media player */
+.theme-light .md{background:linear-gradient(160deg,#eef2fa,#fbfcfe);color:var(--text)}
+.theme-light .md-ctrl button{color:var(--text)}
+.theme-light .md-ctrl button:hover{background:rgba(0,0,0,.06)}
+.theme-light .md-ctrl button.play{background:var(--accent);color:#fff}
+.theme-light .md-bar .track{background:rgba(0,0,0,.14)}
+.theme-light .md-list button{color:var(--text)}
+.theme-light .md-list button:hover{background:rgba(0,0,0,.05)}
+.theme-light .md-list button.on{background:rgba(0,0,0,.09)}
+
+/* weather */
+.theme-light .wx{background:linear-gradient(160deg,#e7f0ff,#f7fafd);color:var(--text)}
+.theme-light .wx-hour{background:rgba(0,0,0,.05)}
+.theme-light .wx-day{background:rgba(0,0,0,.045)}
+
+/* snake */
+.theme-light .sn{background:#f2f5fb;color:var(--text)}
+.theme-light .sn canvas{background:#e7edf7}
+
+/* terminal */
+.theme-light .term{background:#f7f7f8;color:#1f2328}
+.theme-light .term .ps{color:#0a7d0a}
+.theme-light .term .dim{color:#63636d}
+.theme-light .term .err{color:#b3261e}
+.theme-light .term-in input{color:var(--text)}
+
+/* task view backdrop follows the theme */
+.theme-light #taskView{background:rgba(236,240,248,.72)}
+
+/* task view: the empty state is written with an inline white, which the
+   light backdrop would swallow, so it is re-coloured for the light theme */
+.theme-light #taskView .empty-note{color:var(--text-dim)!important}
+
 </style>
 </head>
 <body>
@@ -295,10 +344,10 @@
     <div class="boot-spin"></div>
   </div>
 </div>
-<script src="app.js?v=10"></script>
-<script src="apps.js?v=10"></script>
-<script src="apps2.js?v=10"></script>
-<script src="v2.js?v=10"></script>
+<script src="app.js?v=16"></script>
+<script src="apps.js?v=16"></script>
+<script src="apps2.js?v=16"></script>
+<script src="v2.js?v=16"></script>
 <script>
 /* ============================================================
    NOVA Windows — v3 layer (behaviour)
@@ -309,7 +358,8 @@
    Loads after v2.js; nothing earlier is removed.
    ============================================================ */
 (function () {
-  const VER = (window.NOVA_V2 && window.NOVA_V2.version) || '2.0';
+  const VER = '3.0';
+  window.NOVA_VER = VER;
   const q = (s, r = document) => r.querySelector(s);
   const qa = (s, r = document) => Array.from(r.querySelectorAll(s));
 
@@ -381,19 +431,35 @@
     let keep = 0;
     main.addEventListener('click', () => { keep = main.scrollTop; }, true);
     nav.addEventListener('click', () => { keep = 0; }, true);
+    let settling = false;
     new MutationObserver(() => {
-      fixVersion(main);
-      enhanceAppsPage(main);
-      if (keep && Math.abs(main.scrollTop - keep) > 2) main.scrollTop = keep;
+      if (settling) return;
+      settling = true;
+      try {
+        fixVersion(main);
+        enhanceAppsPage(main);
+        if (keep && Math.abs(main.scrollTop - keep) > 2) main.scrollTop = keep;
+      } finally { settling = false; }
     }).observe(main, { childList: true, subtree: true, characterData: true });
   }
 
   /* ---------- 3 + 4. version text, Update page ---------- */
+  function setText(el, next) {
+    // only write when the value really changes: an unconditional textContent
+    // write re-fires the settings MutationObserver and loops forever on About
+    if (el && el.textContent !== next) el.textContent = next;
+  }
   function fixVersion(root) {
+    qa('.set-row b', root).forEach(b => {
+      if (b.textContent.trim() === 'NOVA Desktop 2.0') setText(b, 'NOVA Desktop ' + VER);
+    });
+    qa('.set-sub, .upd-hero p', root).forEach(p => {
+      if (p.textContent.indexOf('NOVA Desktop 2.0') >= 0) setText(p, p.textContent.replace('NOVA Desktop 2.0', 'NOVA Desktop ' + VER));
+    });
     qa('.set-row', root).forEach(r => {
       if (!/^Version/.test(r.textContent.trim())) return;
       const p = q('p', r);
-      if (p && p.textContent.indexOf('NOVA Desktop 1.0') >= 0) p.textContent = p.textContent.replace('NOVA Desktop 1.0', 'NOVA Desktop ' + VER);
+      if (p) setText(p, p.textContent.replace(/NOVA Desktop [\d.]+/, 'NOVA Desktop ' + VER));
     });
   }
   function fixNeofetch(root) {
@@ -949,6 +1015,50 @@
     'Language': 'اللغة',
     'Display language': 'لغة العرض',
     'Applies to the whole desktop: the shell and every app inside it.': 'تُطبَّق على سطح المكتب بالكامل: الواجهة وكل تطبيق داخله.',
+    'Windows': 'ويندوز',
+    'Widgets': 'الأدوات',
+    'Images': 'صور',
+    'Clear sky': 'سماء صافية',
+    'Mainly clear': 'صافٍ إلى حد كبير',
+    'Partly cloudy': 'غائم جزئيًا',
+    'Partly': 'جزئيًا',
+    'Overcast': 'غائم كليًا',
+    'Fog': 'ضباب',
+    'Freezing fog': 'ضباب متجمد',
+    'Light drizzle': 'رذاذ خفيف',
+    'Drizzle': 'رذاذ',
+    'Heavy drizzle': 'رذاذ غزير',
+    'Light rain': 'مطر خفيف',
+    'Rain': 'مطر',
+    'Heavy rain': 'مطر غزير',
+    'Light snow': 'ثلج خفيف',
+    'Snow': 'ثلج',
+    'Heavy snow': 'ثلج غزير',
+    'Rain showers': 'زخات مطر',
+    'Showers': 'زخات مطر',
+    'Violent showers': 'زخات عنيفة',
+    'Thunderstorm': 'عاصفة رعدية',
+    'Thunderstorm + hail': 'عاصفة رعدية مع برد',
+    'Severe storm': 'عاصفة شديدة',
+    'Snow showers': 'زخات ثلج',
+    'London': 'لندن',
+    'New York': 'نيويورك',
+    'Tokyo': 'طوكيو',
+    'Dubai': 'دبي',
+    'Desktop Window Manager': 'مدير نوافذ سطح المكتب',
+    'NOVA Shell': 'قشرة NOVA',
+    'Audio device graph': 'مخطط جهاز الصوت',
+    'NOVA Terminal — type': 'طرفية NOVA — اكتب',
+    'for commands.': 'لعرض الأوامر.',
+    'Search a city': 'ابحث عن مدينة',
+    'Live forecast for Cairo and any city, from open-meteo.com.': 'طقس مباشر للقاهرة وأي مدينة، من open-meteo.com.',
+    'Classic arcade game. Swipe or arrow keys.': 'لعبة أركيد كلاسيكية. اسحب أو استخدم مفاتيح الأسهم.',
+    'Clear the field without hitting a mine.': 'امسح الحقل دون أن تصيب لغمًا.',
+    'Quick notes that stay on your desktop.': 'ملاحظات سريعة تبقى على سطح المكتب.',
+    'See what is running, memory and frame rate.': 'اعرف ما يعمل الآن، والذاكرة ومعدل الإطارات.',
+    'A web page cannot read per-process CPU or memory, so this lists what is actually known: every open window and the shell itself.': 'لا تستطيع صفحة الويب قراءة استهلاك كل عملية من المعالج أو الذاكرة، لذا تُعرض هنا المعلومات المعروفة فعلًا: كل نافذة مفتوحة والقشرة نفسها.',
+    'Note: many sites refuse to load inside another page. When that happens, use the open-in-new-tab button.': 'ملاحظة: كثير من المواقع ترفض التحميل داخل صفحة أخرى. في هذه الحالة استخدم زر الفتح في تبويب جديد.',
+    'Could not reach the weather service. Check the connection and try again.': 'تعذّر الوصول إلى خدمة الطقس. تحقّق من الاتصال وحاول مرة أخرى.',
     'العربية الفصحى': 'العربية الفصحى',
     'English': 'English'
   };
@@ -976,9 +1086,9 @@
     [/^(.+) installed$/, (m, n) => 'تم تثبيت ' + n],
     [/^(.+) restored$/, (m, n) => 'تمت استعادة ' + n],
     [/^Delete (.+)\?$/, (m, n) => 'حذف ' + n + '؟'],
-    [/^(.+) - Notepad$/, (m, n) => n + ' - المفكرة'],
-    [/^(.+) - Photos$/, (m, n) => n + ' - الصور'],
-    [/^(.+) - Browser$/, (m, n) => n + ' - المتصفح'],
+    [/^(.+) - Notepad$/, (m, n) => tr(n) + ' - المفكرة'],
+    [/^(.+) - Photos$/, (m, n) => tr(n) + ' - الصور'],
+    [/^(.+) - Browser$/, (m, n) => tr(n) + ' - المتصفح'],
     [/^Untitled$/, () => 'بدون عنوان'],
     [/^(\d+) × (\d+)$/, (m, a, b) => a + ' × ' + b],
     [/^(\d+) logical cores · (.+)$/, (m, a, b) => a + ' نواة منطقية · ' + b],
@@ -986,7 +1096,25 @@
     [/^(\d+)% (— charging)?$/, (m, a, b) => a + '%' + (b ? ' — قيد الشحن' : '')],
     [/^Removed from the desktop and Start menu$/, () => 'محذوف من سطح المكتب وقائمة ابدأ'],
     [/^It disappears from the desktop, the Start menu and the taskbar\. You can put it back any time from Settings > Apps\.$/, () => 'سيختفي من سطح المكتب وقائمة ابدأ وشريط المهام. يمكنك استعادته في أي وقت من الإعدادات › التطبيقات.'],
-    [/^Settings cannot be removed - it is where apps get restored$/, () => 'لا يمكن حذف الإعدادات — فهي المكان الذي تُستعاد منه التطبيقات']
+    [/^Settings cannot be removed - it is where apps get restored$/, () => 'لا يمكن حذف الإعدادات — فهي المكان الذي تُستعاد منه التطبيقات'],
+    [/^Cairo · (-?\d+)° · humidity (\d+)%$/, (m, t, h) => 'القاهرة · ' + t + '° · الرطوبة ' + h + '%'],
+    [/^Cairo is (-?\d+)° now, wind (\d+) km\/h$/, (m, t, w) => 'القاهرة الآن ' + t + '°، الرياح ' + w + ' كم/س'],
+    [/^(.+) · wind (\d+) km\/h · humidity (\d+)%$/, (m, c, w, h) => tr(c) + ' · الرياح ' + w + ' كم/س · الرطوبة ' + h + '%'],
+    [/^Battery (\d+)% \(charging\)$/, (m, p) => 'البطارية ' + p + '% (قيد الشحن)'],
+    [/^Battery (\d+)%$/, (m, p) => 'البطارية ' + p + '%'],
+    [/^(Sunday|Monday|Tuesday|Wednesday|Thursday|Friday|Saturday) (\d{1,2}) (January|February|March|April|May|June|July|August|September|October|November|December) · Africa\/Cairo$/, (m, d, n, mo) => AR_DAYS[d] + ' ' + n + ' ' + AR_MONTHS[mo] + ' · أفريقيا/القاهرة'],
+    [/^Connected · (.+)$/, (m, v) => 'متصل · ' + v],
+    [/^(\d+) × (\d+) · ([\d.]+)x pixel ratio · desktop layout$/, (m, a, b, r) => a + ' × ' + b + ' · نسبة البكسل ' + r + ' · تخطيط سطح المكتب'],
+    [/^Feels like (-?\d+)°$/, (m, t) => 'الإحساس ' + t + '°'],
+    [/^Humidity (\d+)%$/, (m, h) => 'الرطوبة ' + h + '%'],
+    [/^Wind (\d+) km\/h$/, (m, w) => 'الرياح ' + w + ' كم/س'],
+    [/^Today · (Sunday|Monday|Tuesday|Wednesday|Thursday|Friday|Saturday) (\d{1,2}) (January|February|March|April|May|June|July|August|September|October|November|December) · (.+) Cairo$/, (m, d, n, mo, rest) => 'اليوم · ' + AR_DAYS[d] + ' ' + n + ' ' + AR_MONTHS[mo] + ' · ' + rest + ' القاهرة'],
+    [/^(January|February|March|April|May|June|July|August|September|October|November|December) (\d{4})$/, (m, mo, y) => AR_MONTHS[mo] + ' ' + y],
+    [/^(Mon|Tue|Wed|Thu|Fri|Sat|Sun) (\d+)$/, (m, d, n) => ({ Mon: 'الاثنين', Tue: 'الثلاثاء', Wed: 'الأربعاء', Thu: 'الخميس', Fri: 'الجمعة', Sat: 'السبت', Sun: 'الأحد' })[d] + ' ' + n],
+    [/^Live data from open-meteo.com · updated (.+)$/, (m, t) => 'بيانات مباشرة من open-meteo.com · تحديث ' + t],
+    [/^(.+) - Weather$/, (m, c) => tr(c) + ' - الطقس'],
+    [/^(\d+)s loop$/, (m, s) => 'تكرار ' + s + ' ث'],
+    [/^(\d+) fps$/, (m, f) => f + ' إطار/ث']
   ];
 
   function lang() { return State.lang === 'ar' ? 'ar' : 'en'; }
@@ -1114,6 +1242,7 @@
 
   window.NOVA_V3 = { version: VER, clampWin, removeApp, restoreApp, setLang, applyLang };
 })();
+
 </script>
 </body>
 </html>
