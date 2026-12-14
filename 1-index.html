@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1, user-scalable=no">
+<meta name="theme-color" content="#0b1220">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Windows</title>
+<link rel="stylesheet" href="style.css?v=4">
+<link rel="stylesheet" href="v2.css?v=1">
+<style>
+/* ============================================================
+   NOVA Windows — v3 layer (CSS)
+   Landscape-only on phones + fit fixes so the whole desktop is
+   visible on short landscape screens (844x390, 915x412).
+   Loads after style.css and v2.css; nothing earlier is removed.
+   ============================================================ */
+
+/* ---------- 1. rotate-your-phone gate ---------- */
+#rotateGate{
+  display:none; position:fixed; inset:0; z-index:900;
+  background:radial-gradient(72% 62% at 50% 34%,#12203c 0%,#060a14 74%);
+  align-items:center; justify-content:center; flex-direction:column; gap:13px;
+  text-align:center; padding:26px 22px; color:#f3f3f3;
+}
+#rotateGate .rg-ic{
+  width:74px; height:74px; border-radius:21px; display:grid; place-items:center;
+  border:1px solid rgba(255,255,255,.15); background:rgba(255,255,255,.05);
+  box-shadow:0 12px 40px rgba(0,0,0,.45);
+}
+#rotateGate .rg-ic svg{ width:34px; height:34px; fill:none; stroke:#7aa2ff; stroke-width:1.6; stroke-linecap:round; stroke-linejoin:round; animation:rgTurn 2.9s cubic-bezier(.2,.9,.25,1) infinite }
+@keyframes rgTurn{ 0%,14%{ transform:rotate(0deg) } 46%,76%{ transform:rotate(90deg) } 100%{ transform:rotate(90deg) } }
+#rotateGate b{ font-size:19px; font-weight:600; letter-spacing:-.2px }
+#rotateGate p{ margin:0; font-size:12.5px; line-height:1.55; color:#a9a9b2; max-width:300px }
+#rotateGate .rg-tip{ font-size:11px; color:#767684; max-width:290px; line-height:1.5 }
+#rotateGate .rg-brand{ position:absolute; bottom:16px; left:0; right:0; font-size:10.5px; letter-spacing:2.4px; color:#5b5b68 }
+
+@media (orientation:portrait) and (max-width:900px) and (max-aspect-ratio:3/4){
+  #rotateGate{ display:flex }
+  #screen > .desktop, #screen > .taskbar, #screen > .start-menu, #screen > .action-center,
+  #screen > .task-view, #screen > .lock-screen, #screen > .ctx-menu, #screen > .toasts,
+  #screen > .power-screen, #screen > .boot-screen{ display:none !important }
+}
+
+/* ---------- 2. phone landscape / short viewports ---------- */
+@media (max-height:480px){
+  :root{ --tb-h:42px }
+  .tb-btn{ width:38px; height:38px }
+  .tb-app{ width:36px; height:38px }
+  .tb-app .gi{ width:20px; height:20px }
+  .tb-clock{ font-size:10px; line-height:1.15; padding:0 5px }
+  #clockDate{ font-size:9px }
+  .tb-tray{ padding:0 5px }
+  .win-bar{ height:32px; padding-left:9px; gap:6px }
+  .win-bar .gi{ width:15px; height:15px }
+  .win-title{ font-size:11.5px }
+  .win-ctrls button{ width:36px; height:32px }
+  .desktop-icons{ inset:8px auto auto 8px; gap:4px }
+  .dicon{ width:64px; padding:5px 2px 4px }
+  .dicon .gi{ width:28px; height:28px }
+  .dicon span{ font-size:10px }
+
+  .start-menu{
+    left:50%; right:auto; width:min(560px,calc(100vw - 20px));
+    transform:translateX(-50%) translateY(12px) scale(.99);
+    max-height:calc(100vh - var(--tb-h) - var(--safe-b) - 14px);
+    display:flex; flex-direction:column;
+  }
+  .start-menu.open{ transform:translateX(-50%) }
+  .start-search{ margin:9px 12px 5px; height:34px }
+  .start-body{ padding:2px 12px 4px; overflow:auto; flex:1 1 auto; min-height:0 }
+  .start-grid{ grid-template-columns:repeat(5,1fr) }
+  .sitem{ padding:7px 2px }
+  .start-foot{ padding:7px 12px }
+
+  .action-center{ left:auto; right:8px; width:min(400px,calc(100vw - 16px)); max-height:calc(100vh - var(--tb-h) - var(--safe-b) - 14px) }
+  .ac-inner{ max-height:calc(100vh - var(--tb-h) - var(--safe-b) - 22px); overflow:auto }
+  .ac-quick{ grid-template-columns:repeat(3,1fr); gap:6px; padding:0 0 6px }
+  .ac-quick button{ padding:7px 6px }
+  .ac-notifs{ max-height:96px }
+
+  .cal-panel{ width:286px; max-height:calc(100vh - var(--tb-h) - var(--safe-b) - 12px); overflow:auto }
+  .cal-head{ padding:8px 10px 2px }
+  .cal-head b{ font-size:12px }
+  .cal-nav button{ width:24px; height:24px }
+  .cal-grid{ gap:1px; padding:0 8px 6px }
+  .cal-day{ height:23px; font-size:10.5px; border-radius:5px }
+  .cal-dow{ padding:2px 0; font-size:9.5px }
+  .cal-foot{ max-height:none; padding:7px 10px 9px; overflow:visible }
+  .cal-foot .cf-item{ font-size:10.5px; padding:3px 0 }
+
+  .widgets{ top:6px; left:6px; bottom:calc(var(--tb-h) + var(--safe-b) + 6px); width:min(300px,calc(100vw - 12px)); padding:10px; gap:8px }
+  .wdg{ padding:9px 10px }
+  .wdg .big{ font-size:24px }
+  .wdg textarea{ min-height:46px }
+
+  .toasts{ bottom:calc(var(--tb-h) + var(--safe-b) + 8px) }
+  .tv-inner{ inset:10px 10px calc(var(--tb-h) + 14px) }
+  .tv-card{ height:88px }
+  .lock-time{ font-size:44px }
+  .lock-top{ padding-top:6vh }
+  .lock-hint{ font-size:11px }
+}
+
+/* ---------- 3. touch: desktop-only affordances off ---------- */
+@media (hover:none){
+  .snap-layouts{ display:none !important }
+  .w2-rz{ display:none }
+  .tb-preview{ display:none !important }
+}
+
+/* ---------- 4. side safe areas when the phone is sideways ---------- */
+@media (orientation:landscape){
+  .taskbar{ padding-left:max(4px,env(safe-area-inset-left)); padding-right:max(4px,env(safe-area-inset-right)) }
+  .desktop-icons{ left:max(8px,env(safe-area-inset-left)) }
+  .widgets{ left:max(6px,env(safe-area-inset-left)) }
+  .cal-panel{ right:max(8px,env(safe-area-inset-right)) }
+  .toasts{ right:max(8px,env(safe-area-inset-right)) }
+}
+
+/* ---------- 5. small fixes ---------- */
+.np-menu{ flex-wrap:wrap; overflow:visible; row-gap:2px }
+
+/* ---------- 6. touch-sized window controls + settings on short screens ---------- */
+@media (max-height:480px){
+  .win-ctrls{ gap:2px; padding-right:4px }
+  .win-ctrls button{ width:46px; height:34px; border-radius:6px; touch-action:manipulation }
+  .win-ctrls button svg{ width:13px; height:13px }
+  .win-ctrls button:active{ background:var(--hover) }
+  .set-nav{ overflow-y:auto; padding-bottom:8px }
+  .set-nav button{ padding:9px 8px; min-height:38px }
+  .set-main{ overflow-y:auto; -webkit-overflow-scrolling:touch }
+  .set-row{ padding:9px 12px }
+  .set-h{ font-size:16px }
+}
+@media (pointer:coarse){
+  .win-ctrls button{ width:46px; height:34px }
+  .win-bar{ gap:4px }
+}
+</style>
+</head>
+<body>
+<div id="screen" class="theme-dark">
+
+  <div id="desktop" class="desktop">
+    <div id="desktopIcons" class="desktop-icons"></div>
+    <div id="windows" class="windows-layer"></div>
+    <div id="snapPreview" class="snap-preview"></div>
+  </div>
+
+  <div id="taskbar" class="taskbar">
+    <div class="tb-group tb-left">
+      <button class="tb-btn" id="btnStart" aria-label="Start">
+        <span class="logo4"><i></i><i></i><i></i><i></i></span>
+      </button>
+      <button class="tb-btn" id="btnSearch" aria-label="Search">
+        <svg viewBox="0 0 24 24" class="ic"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg>
+      </button>
+      <button class="tb-btn" id="btnTaskView" aria-label="Task view">
+        <svg viewBox="0 0 24 24" class="ic"><rect x="3" y="5" width="11" height="14" rx="2"/><path d="M17 7v10"/><path d="M20 9v6"/></svg>
+      </button>
+    </div>
+    <div class="tb-group tb-center" id="tbApps"></div>
+    <div class="tb-group tb-right">
+      <button class="tb-tray" id="btnTray" aria-label="Quick settings">
+        <span class="tray-set" id="trayIcons"></span>
+      </button>
+      <button class="tb-clock" id="btnClock">
+        <span id="clockTime">--:--</span>
+        <span id="clockDate">--/--/----</span>
+      </button>
+      <button class="tb-btn tb-show-desktop" id="btnShowDesktop" aria-label="Show desktop"></button>
+    </div>
+  </div>
+
+  <!-- Start menu -->
+  <div id="startMenu" class="start-menu" aria-hidden="true">
+    <div class="start-inner">
+      <div class="start-search">
+        <svg viewBox="0 0 24 24" class="ic"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg>
+        <input id="startSearch" type="text" placeholder="Search for apps, settings and documents" autocomplete="off" spellcheck="false">
+      </div>
+      <div class="start-body" id="startBody"></div>
+      <div class="start-foot">
+        <button class="start-user" id="startUser"><span class="avatar" id="startAvatar">Y</span><span id="startUserName">Youssef</span></button>
+        <button class="start-power" id="startPower" aria-label="Power">
+          <svg viewBox="0 0 24 24" class="ic"><path d="M12 3v8"/><path d="M6.2 6.2a8 8 0 1 0 11.6 0"/></svg>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Quick settings + notifications -->
+  <div id="actionCenter" class="action-center" aria-hidden="true">
+    <div class="ac-inner">
+      <div class="ac-quick" id="acQuick"></div>
+      <div class="ac-sliders">
+        <div class="ac-slider"><svg viewBox="0 0 24 24" class="ic"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5 19 19M19 5l-1.5 1.5M6.5 17.5 5 19"/></svg><input type="range" id="acBrightness" min="30" max="100" value="100"></div>
+        <div class="ac-slider"><svg viewBox="0 0 24 24" class="ic"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M17 9a4 4 0 0 1 0 6"/></svg><input type="range" id="acVolume" min="0" max="100" value="70"></div>
+      </div>
+      <div class="ac-notif-head"><span>Notifications</span><button id="acClear">Clear all</button></div>
+      <div class="ac-notifs" id="acNotifs"></div>
+    </div>
+  </div>
+
+  <!-- Task view -->
+  <div id="taskView" class="task-view" aria-hidden="true">
+    <div class="tv-inner" id="tvInner"></div>
+  </div>
+
+  <!-- Context menu -->
+  <div id="ctxMenu" class="ctx-menu" aria-hidden="true"></div>
+
+  <!-- Toasts -->
+  <div id="toasts" class="toasts"></div>
+
+  <!-- Lock screen -->
+  <div id="lockScreen" class="lock-screen">
+    <div class="lock-wall"></div>
+    <div class="lock-top">
+      <div class="lock-time" id="lockTime">--:--</div>
+      <div class="lock-date" id="lockDate"></div>
+      <div class="lock-weather" id="lockWeather"></div>
+    </div>
+    <div class="lock-bottom">
+      <div class="lock-user"><span class="avatar lg">Y</span><span>Youssef</span></div>
+      <div class="lock-hint">Click, tap or swipe up to sign in</div>
+    </div>
+  </div>
+
+  <!-- Shutdown -->
+  <div id="powerScreen" class="power-screen" aria-hidden="true">
+    <button id="powerBoot" aria-label="Power on">
+      <svg viewBox="0 0 24 24" class="ic"><path d="M12 3v8"/><path d="M6.2 6.2a8 8 0 1 0 11.6 0"/></svg>
+    </button>
+    <div class="power-text">Press to power on</div>
+  </div>
+
+  <!-- Boot splash -->
+  <div id="bootScreen" class="boot-screen">
+    <span class="logo4 big"><i></i><i></i><i></i><i></i></span>
+    <div class="boot-brand">NOVA</div>
+    <div class="boot-sub">starting windows</div>
+    <div class="boot-spin"></div>
+  </div>
+</div>
+<script src="app.js?v=4"></script>
+<script src="apps.js?v=4"></script>
+<script src="apps2.js?v=4"></script>
+<script src="v2.js?v=1"></script>
+<script>
+/* ============================================================
+   NOVA Windows — v3 layer (behaviour)
+   1. landscape-only gate on phones (rotate screen in portrait)
+   2. keeps every window inside the desktop on any screen shape
+   3. Settings > Windows Update keeps working after other nav clicks
+   4. About / neofetch report the running version (2.0)
+   Loads after v2.js; nothing earlier is removed.
+   ============================================================ */
+(function () {
+  const VER = (window.NOVA_V2 && window.NOVA_V2.version) || '2.0';
+  const q = (s, r = document) => r.querySelector(s);
+  const qa = (s, r = document) => Array.from(r.querySelectorAll(s));
+
+  /* ---------- 1. rotate gate ---------- */
+  function rotateGate() {
+    if (q('#rotateGate')) return;
+    const screen = q('#screen') || document.body;
+    const g = document.createElement('div');
+    g.id = 'rotateGate';
+    g.setAttribute('role', 'status');
+    g.innerHTML = '<div class="rg-ic"><svg viewBox="0 0 24 24"><rect x="7" y="2.5" width="10" height="19" rx="2.2"/><path d="M10.5 18.5h3"/></svg></div>'
+      + '<b>Rotate your phone</b>'
+      + '<p>This desktop is built for landscape, so every window and the whole taskbar fit on screen. Turn the phone sideways to carry on.</p>'
+      + '<div class="rg-tip">If it does not turn, switch off portrait lock in Control Centre.</div>'
+      + '<div class="rg-brand">NOVA</div>';
+    screen.appendChild(g);
+  }
+
+  /* ---------- 2. keep windows inside the desktop ---------- */
+  function clampWin(w) {
+    if (!w || !w.rect || !w.el) return;
+    const a = WM.area();
+    if (!a || !a.w || !a.h) return;
+    if (w.max) {
+      w.rect = { x: 0, y: 0, w: a.w, h: a.h };
+    } else {
+      w.rect.w = Math.min(w.rect.w, a.w - 8);
+      w.rect.h = Math.min(w.rect.h, a.h - 8);
+      w.rect.x = Math.max(0, Math.min(w.rect.x, a.w - w.rect.w));
+      w.rect.y = Math.max(0, Math.min(w.rect.y, a.h - w.rect.h));
+    }
+    if (WM.applyRect) WM.applyRect(w);
+  }
+
+  // geometry remembered from a taller/portrait screen must not open off-screen
+  const open1 = WM.open.bind(WM);
+  WM.open = function (appId, opts) {
+    const w = open1(appId, opts);
+    if (w) clampWin(w);
+    return w;
+  };
+
+  /* ---------- 3 + 4. version text, Update page ---------- */
+  function fixVersion(root) {
+    qa('.set-row', root).forEach(r => {
+      if (!/^Version/.test(r.textContent.trim())) return;
+      const p = q('p', r);
+      if (p && p.textContent.indexOf('NOVA Desktop 1.0') >= 0) p.textContent = p.textContent.replace('NOVA Desktop 1.0', 'NOVA Desktop ' + VER);
+    });
+  }
+  function fixNeofetch(root) {
+    qa('.ln', root).forEach(l => {
+      if (l.textContent.indexOf('NOVA Desktop 1.0') >= 0) l.textContent = l.textContent.replace('NOVA Desktop 1.0', 'NOVA Desktop ' + VER);
+    });
+  }
+
+  function patchSettings() {
+    const A = (typeof Apps !== 'undefined') ? Apps.settings : null;
+    if (!A || A._v3) return;
+    const mount0 = A.mount;
+    A.mount = function (body, win, opts) {
+      mount0.call(A, body, win, opts || {});
+      const nav = q('.set-nav', body), main = q('.set-main', body);
+      if (!nav || !main) return;
+      // v1 re-binds every nav button on each render, which drops v2's Update
+      // handler; re-run it from the nav's bubble phase instead
+      const upd = q('button[data-p="update"]', nav);
+      const updHandler = upd ? upd.onclick : null;
+      nav.addEventListener('click', e => {
+        const b = e.target.closest('button');
+        if (!b) return;
+        if (b.dataset.p === 'update' && updHandler) {
+          qa('.set-nav button', body).forEach(x => x.classList.toggle('on', x === b));
+          updHandler.call(b, e);
+        }
+        fixVersion(main);
+      });
+      const mo = new MutationObserver(() => fixVersion(main));
+      mo.observe(main, { childList: true, subtree: true, characterData: true });
+      fixVersion(main);
+    };
+    A._v3 = true;
+  }
+
+  function patchTerminal() {
+    const A = (typeof Apps !== 'undefined') ? Apps.terminal : null;
+    if (!A || A._v3) return;
+    const mount0 = A.mount;
+    A.mount = function (body, win, opts) {
+      mount0.call(A, body, win, opts || {});
+      const out = q('.out', body);
+      if (!out) return;
+      new MutationObserver(() => fixNeofetch(out)).observe(out, { childList: true, subtree: true });
+    };
+    A._v3 = true;
+  }
+
+  function init() {
+    rotateGate();
+    patchSettings();
+    patchTerminal();
+    let t = null;
+    const reclamp = () => { clearTimeout(t); t = setTimeout(() => WM.wins.forEach(clampWin), 140); };
+    window.addEventListener('resize', reclamp);
+    window.addEventListener('orientationchange', () => setTimeout(() => WM.wins.forEach(clampWin), 240));
+    WM.wins.forEach(clampWin);
+  }
+
+  if (document.readyState === 'complete') init();
+  else window.addEventListener('load', init);
+
+  window.NOVA_V3 = { version: VER, clampWin };
+})();
+</script>
+</body>
+</html>
