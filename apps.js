@@ -315,6 +315,11 @@ Apps.settings = {
         <button data-p="personalization">${icon('photos')}<span class="lbl">Personalization</span></button>
         <button data-p="apps">${icon('store')}<span class="lbl">Apps</span></button>
         <button data-p="time">${icon('clock')}<span class="lbl">Time &amp; language</span></button>
+        <button data-p="storage">${icon('thispc')}<span class="lbl">Storage</span></button>
+        <button data-p="network">${icon('browser')}<span class="lbl">Network</span></button>
+        <button data-p="bluetooth">${icon('media')}<span class="lbl">Bluetooth</span></button>
+        <button data-p="accounts">${icon('users')}<span class="lbl">Accounts</span></button>
+        <button data-p="privacy">${icon('settings')}<span class="lbl">Privacy</span></button>
         <button data-p="about">${icon('settings')}<span class="lbl">About</span></button>
       </div>
       <div class="set-main"></div></div>`;
@@ -325,6 +330,9 @@ Apps.settings = {
         b.onclick = () => { page = b.dataset.p; nav(); render(); };
       });
     }
+    const fmtSize = b => b >= 1073741824 ? (b / 1073741824).toFixed(2) + ' GB'
+      : b >= 1048576 ? (b / 1048576).toFixed(1) + ' MB'
+        : b >= 1024 ? (b / 1024).toFixed(1) + ' KB' : b + ' B';
     async function render() {
       nav();
       if (page === 'system') {
@@ -370,6 +378,55 @@ Apps.settings = {
           <div class="set-row"><div class="grow"><b>Current date and time</b><p>${tzLongDate()} · ${tzTime(new Date())} (Africa/Cairo)</p></div></div>
           <div class="set-row"><div class="grow"><b>Language</b><p>${esc(navigator.language)}</p></div></div>
           ${zones.map(z => `<div class="set-row"><div class="grow"><b>${z.split('/')[1].replace('_', ' ')}</b><p>${z}</p></div><span style="font-variant-numeric:tabular-nums">${new Intl.DateTimeFormat('en-GB', { timeZone: z, hour: '2-digit', minute: '2-digit', hour12: true }).format(new Date())}</span></div>`).join('')}`;
+      }
+      if (page === 'storage') {
+        let usage = null, quota = null;
+        if (navigator.storage && navigator.storage.estimate) {
+          try { const e = await navigator.storage.estimate(); usage = e.usage; quota = e.quota; } catch (err) { }
+        }
+        let files = 0, folders = 0, bytes = 0;
+        FS.walk(n => { if (n.type === 'file') { files++; bytes += new Blob([n.content || '']).size; } else folders++; });
+        main.innerHTML = `<h2 class="set-h">Storage</h2><div class="set-sub">Space used by NOVA's own files</div>
+          <div class="set-row"><div class="grow"><b>NOVA files</b><p>${files} files · ${folders} folders · ${fmtSize(bytes)}</p></div></div>
+          <div class="set-row"><div class="grow"><b>Storage for this site</b><p>${usage != null ? fmtSize(usage) + ' used of ' + fmtSize(quota) + ' the browser allows' : 'This browser does not report storage usage'}</p></div></div>
+          <div class="set-row"><div class="grow"><b>Device drive</b><p>A web page cannot read the drive it runs on. NOVA's files live in this browser's storage for this site, not on the drive directly.</p></div></div>`;
+      }
+      if (page === 'network') {
+        const c = navigator.connection || {};
+        main.innerHTML = `<h2 class="set-h">Network</h2><div class="set-sub">Reported by the browser</div>
+          <div class="set-row"><div class="grow"><b>Connection</b><p>${navigator.onLine ? 'Online' : 'Offline'}</p></div></div>
+          <div class="set-row"><div class="grow"><b>Type</b><p>${c.effectiveType || 'Not reported by this browser'}</p></div></div>
+          <div class="set-row"><div class="grow"><b>Downlink</b><p>${c.downlink ? c.downlink + ' Mb/s (browser estimate)' : 'Not reported by this browser'}</p></div></div>
+          <div class="set-row"><div class="grow"><b>Round-trip time</b><p>${c.rtt ? c.rtt + ' ms (browser estimate)' : 'Not reported by this browser'}</p></div></div>`;
+      }
+      if (page === 'bluetooth') {
+        const has = !!navigator.bluetooth;
+        main.innerHTML = `<h2 class="set-h">Bluetooth</h2><div class="set-sub">What a web app is allowed to see</div>
+          <div class="set-row"><div class="grow"><b>Bluetooth for web pages</b><p>${has ? 'Available in this browser' : 'Not exposed to web pages in this browser'}</p></div></div>
+          <div class="set-row"><div class="grow"><b>Devices</b><p>${has ? 'NOVA does not pair devices: a web page can only talk to a device you pick for it, and cannot change the system Bluetooth settings.' : 'NOVA cannot see or change Bluetooth devices here; the browser does not provide it.'}</p></div></div>`;
+      }
+      if (page === 'accounts') {
+        main.innerHTML = `<h2 class="set-h">Accounts</h2><div class="set-sub">This device</div>
+          <div class="set-row"><div class="grow"><b>Youssef</b><p>Local account · no password · signs in with a tap on the lock screen</p></div></div>
+          <div class="set-row"><div class="grow"><b>Lock the desktop now</b><p>The lock screen comes back and waits for a tap</p></div><button class="btn" id="setLockNow">Lock</button></div>
+          <div class="set-row"><div class="grow"><b>Sign-in options</b><p>A web page cannot read or change your Apple or Google account, so NOVA keeps its own local profile.</p></div></div>`;
+        $('#setLockNow', main).onclick = () => lockNow();
+      }
+      if (page === 'privacy') {
+        const keys = [];
+        try {
+          for (let i = 0; i < localStorage.length; i++) {
+            const k = localStorage.key(i);
+            if (k && k.indexOf('nova.') === 0) keys.push({ k, kb: ((localStorage.getItem(k) || '').length / 1024).toFixed(1) });
+          }
+        } catch (e) { }
+        main.innerHTML = `<h2 class="set-h">Privacy</h2><div class="set-sub">What NOVA keeps on this device</div>
+          <div class="set-row"><div class="grow"><b>Everything stays on this device</b><p>Files, settings and search history live in this browser's storage. Nothing is uploaded anywhere.</p></div></div>
+          ${keys.map(x => `<div class="set-row"><div class="grow"><b>${esc(x.k)}</b><p>${x.kb} KB</p></div></div>`).join('')}
+          <div class="set-row"><div class="grow"><b>Search history</b><p>Your last searches, kept on this device</p></div><button class="btn ghost" id="setClearHist">Clear</button></div>
+          <div class="set-row"><div class="grow"><b>Network use</b><p>Only the weather widget and web pages you open in the browser leave the device.</p></div></div>`;
+        const clr = $('#setClearHist', main);
+        if (clr) clr.onclick = () => { try { localStorage.removeItem('nova.ultimate.history'); } catch (e) { } notify('Privacy', 'Search history cleared', 'settings'); };
       }
       if (page === 'about') {
         main.innerHTML = `<h2 class="set-h">About</h2><div class="set-sub">Device specifications</div>

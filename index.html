@@ -10,10 +10,10 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="NOVA">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<title>NOVA Desktop v27.13</title>
-<link rel="stylesheet" href="style.css?v=27.13">
-<link rel="stylesheet" href="v2.css?v=27.13">
-<link rel="stylesheet" href="nova-studio.css?v=27.13">
+<title>NOVA Desktop v27.14</title>
+<link rel="stylesheet" href="style.css?v=27.14">
+<link rel="stylesheet" href="v2.css?v=27.14">
+<link rel="stylesheet" href="nova-studio.css?v=27.14">
 <style>
 /* ============================================================
    NOVA — v3.1 layer (CSS)
@@ -313,6 +313,7 @@
 .theme-light .term.cmd-console .term-in input{color:#ffffff}
 
 </style>
+<link rel="stylesheet" href="nova-ultimate.css?v=27.14">
 </head>
 <body>
 <div id="screen" class="theme-dark">
@@ -418,10 +419,10 @@
     <div class="boot-spin"></div>
   </div>
 </div>
-<script src="app.js?v=27.13"></script>
-<script src="apps.js?v=27.13"></script>
-<script src="apps2.js?v=27.13"></script>
-<script src="v2.js?v=27.13"></script>
+<script src="app.js?v=27.14"></script>
+<script src="apps.js?v=27.14"></script>
+<script src="apps2.js?v=27.14"></script>
+<script src="v2.js?v=27.14"></script>
 <script>
 /* ============================================================
    NOVA — v3.1 layer (behaviour)
@@ -432,7 +433,7 @@
    Loads after v2.js; nothing earlier is removed.
    ============================================================ */
 (function () {
-  const VER = '27.13';
+  const VER = '27.14';
   window.NOVA_VER = VER;
   const q = (s, r = document) => r.querySelector(s);
   const qa = (s, r = document) => Array.from(r.querySelectorAll(s));
@@ -2545,7 +2546,7 @@
           'get-date': () => { const s = stamp(); print(s.dt + ' ' + s.tm + ' (Africa/Cairo)'); },
           'date': () => ps['get-date'](),
           'whoami': () => print('nova\\youssef'),
-          'ver': () => print('NOVA PowerShell 7.4.1 · Desktop ' + (window.NOVA_VER || '27.13')),
+          'ver': () => print('NOVA PowerShell 7.4.1 · Desktop ' + (window.NOVA_VER || '27.14')),
           'start': a => op.launch(a[0]),
           'open': a => op.launch(a[0]),
           'apps': () => print(appList().join(' · ')),
@@ -2585,7 +2586,7 @@
           'copy': a => op.copy(a[0], a[1]),
           'cls': () => { out.innerHTML = ''; },
           'clear': () => { out.innerHTML = ''; },
-          'ver': () => { blank(); print('NOVA Desktop [Version 27.13.16384]'); blank(); },
+          'ver': () => { blank(); print('NOVA Desktop [Version 27.14.16384]'); blank(); },
           'date': () => { const s = stamp(); print('The current date is: ' + s.dt); },
           'time': () => { const s = stamp(); print('The current time is: ' + s.tm + ' (Africa/Cairo)'); },
           'whoami': () => print('nova\\youssef'),
@@ -2622,7 +2623,7 @@
           print('<span style="color:#7fb8ff">NOVA PowerShell</span> · 7.4.1 · type <b>help</b> for the command list.');
           print('<span class="dim">Files are the same ones in File Explorer and Notepad.</span>');
         } else {
-          print('NOVA Desktop [Version 27.13.16384]');
+          print('NOVA Desktop [Version 27.14.16384]');
           print('<span class="dim">(c) NOVA. All rights reserved.</span>');
           blank();
         }
@@ -2741,6 +2742,7 @@
 })();
 
 </script>
-<script src="nova-studio.js?v=27.13"></script>
+<script src="nova-studio.js?v=27.14"></script>
+<script src="nova-ultimate.js?v=27.14"></script>
 </body>
 </html>

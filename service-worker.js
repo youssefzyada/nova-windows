@@ -1,8 +1,8 @@
 /* NOVA Desktop offline shell cache. Remote APIs remain online-only. */
-const CACHE_NAME = 'nova-desktop-shell-v27.13';
+const CACHE_NAME = 'nova-desktop-shell-v27.14';
 const CORE = [
   './', './index.html', './style.css', './v2.css', './nova-studio.css',
-  './app.js', './apps.js', './apps2.js', './v2.js', './nova-studio.js',
+  './app.js', './apps.js', './apps2.js', './v2.js', './nova-studio.js', './nova-ultimate.js', './nova-ultimate.css',
   './manifest.webmanifest', './nova-mark.png', './nova-mark-192.png',
   './nova-mark-64.png', './nova-mark-32.png', './nova-mark-16.png', './nova-splash.webp',
   './icon-512.png', './icon-maskable-512.png', './apple-touch-icon.png'
