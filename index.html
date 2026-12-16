@@ -5,9 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1, user-scalable=no">
 <meta name="theme-color" content="#0b1220">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<title>NOVA v27.9</title>
-<link rel="stylesheet" href="style.css?v=27.9">
-<link rel="stylesheet" href="v2.css?v=27.9">
+<title>NOVA v27.10</title>
+<link rel="stylesheet" href="style.css?v=27.10">
+<link rel="stylesheet" href="v2.css?v=27.10">
 <style>
 /* ============================================================
    NOVA — v3 layer (CSS)
@@ -369,10 +369,10 @@
     <div class="boot-spin"></div>
   </div>
 </div>
-<script src="app.js?v=27.9"></script>
-<script src="apps.js?v=27.9"></script>
-<script src="apps2.js?v=27.9"></script>
-<script src="v2.js?v=27.9"></script>
+<script src="app.js?v=27.10"></script>
+<script src="apps.js?v=27.10"></script>
+<script src="apps2.js?v=27.10"></script>
+<script src="v2.js?v=27.10"></script>
 <script>
 /* ============================================================
    NOVA — v3 layer (behaviour)
@@ -383,7 +383,7 @@
    Loads after v2.js; nothing earlier is removed.
    ============================================================ */
 (function () {
-  const VER = '27.9';
+  const VER = '27.10';
   window.NOVA_VER = VER;
   const q = (s, r = document) => r.querySelector(s);
   const qa = (s, r = document) => Array.from(r.querySelectorAll(s));
@@ -2005,16 +2005,16 @@
   }
 
   /* ---------- the lock screen opens by itself after a short load ---------- */
-  /* ================= v27.9: power on waits, then stops at the lock screen =================
-     The splash holds for the configured boot time (5 minutes by default, or ?boot=SECONDS
-     for a quick test), then the device parks on the lock screen and stays there: no timer
+  /* ================= v27.10: power on waits 5s, then stops at the lock screen =================
+     The splash holds for the configured boot time (5 seconds by default, or ?boot=SECONDS
+     for a longer test), then the device parks on the lock screen and stays there: no timer
      opens it, only a tap or a swipe does. */
   function bootSeconds() {
     try {
       const p = new URLSearchParams(location.search).get('boot');
       if (p !== null && p !== '' && !isNaN(Number(p))) return Math.max(1, Number(p));
     } catch (e) { }
-    return 300;
+    return 5;
   }
   function v27BootSequence() {
     const b = q('#bootScreen'), l = q('#lockScreen');
