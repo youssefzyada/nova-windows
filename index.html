@@ -2038,14 +2038,27 @@
     tick();
   }
   function patchBootLock() {
-    if (typeof window.bootSequence !== 'function' || window.bootSequence._v27lock) return;
-    const orig = window.bootSequence;
-    const wrapped = function () {
-      orig.apply(null, arguments);
-      setTimeout(() => { try { runLockCountdown(); } catch (e) { } }, 2600);
-    };
-    wrapped._v27lock = true;
-    window.bootSequence = wrapped;
+    if (window._v27lockWatch) return;
+    window._v27lockWatch = true;
+    let started = false, done = false;
+    setInterval(() => {
+      if (done) return;
+      if (typeof locked === 'undefined') return;
+      if (!locked) {
+        if (started) { done = true; }
+        started = false;
+        const b = q('#bootCountdown');
+        if (b) b.style.display = 'none';
+        return;
+      }
+      if (started) return;
+      const l = q('#lockScreen');
+      if (!l || getComputedStyle(l).display === 'none') return;
+      const boot = q('#bootScreen');
+      if (boot && !boot.classList.contains('done')) return;   // still on the splash
+      started = true;
+      runLockCountdown();
+    }, 200);
   }
 
   /* ---------- the two Settings rows ---------- */
