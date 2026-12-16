@@ -2700,6 +2700,13 @@
 
   /* ================= put both consoles and the panel on the desktop ================= */
   const NEW_APPS = ['control', 'powershell', 'cmd'];
+  /* a desktop reset must not lose them either */
+  try {
+    if (typeof DEF_STATE === 'object' && DEF_STATE) {
+      DEF_STATE.desktop = (DEF_STATE.desktop || []).concat(NEW_APPS.filter(id => DEF_STATE.desktop.indexOf(id) < 0));
+      DEF_STATE.pinned = (DEF_STATE.pinned || []).concat(NEW_APPS.filter(id => DEF_STATE.pinned.indexOf(id) < 0));
+    }
+  } catch (e) { }
   try {
     const flag = 'nova.win.v2711apps';
     if (!localStorage.getItem(flag)) {
