@@ -10,13 +10,13 @@
   'use strict';
   if (window.NOVA_WEB) return;
 
-  const strip = s => String(s || '')
+  const decodeOnce = s => String(s || '')
     .replace(/<[^>]+>/g, '')
     .replace(/&#(\d+);/g, (m, n) => String.fromCharCode(+n))
     .replace(/&#x([0-9a-f]+);/gi, (m, h) => String.fromCharCode(parseInt(h, 16)))
-    .replace(/&quot;/g, '"').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>')
-    .replace(/\s+/g, ' ')
-    .trim();
+    .replace(/&nbsp;/g, ' ').replace(/&quot;/g, '"').replace(/&lt;/g, '<').replace(/&gt;/g, '>')
+    .replace(/&amp;/g, '&');
+  const strip = s => decodeOnce(decodeOnce(s)).replace(/\s+/g, ' ').trim();
 
   const withTimeout = (p, ms) => Promise.race([p, new Promise((_, rej) => setTimeout(() => rej(new Error('timeout')), ms))]);
 
