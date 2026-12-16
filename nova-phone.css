@@ -1,0 +1,62 @@
+/* ============================================================
+   NOVA Desktop v27.17 — phone layout
+   Portrait phones get a real, usable desktop instead of a wall,
+   and every text field is made typable on iOS.
+   ============================================================ */
+
+/* ---------- 1. text fields: typable everywhere ---------- */
+input, textarea{
+  -webkit-user-select:text !important; user-select:text !important;
+  touch-action:manipulation;
+  -webkit-touch-callout:default;
+}
+/* iOS zooms the page when a focused field is under 16px, which reads as "it will not let me type" */
+@media (pointer:coarse){
+  input, textarea, .nb-url, .nc-input, .start-search input{ font-size:16px !important; }
+  .nb-url{ min-height:26px; }
+}
+
+/* ---------- 2. portrait phone: full-width windows ---------- */
+@media (orientation:portrait) and (max-width:900px){
+  #rotateGate{ display:none !important }
+  .desktop-icons{ display:none !important }
+
+  .win:not(.min){
+    left:0 !important; top:0 !important;
+    width:100vw !important;
+    height:calc(100vh - var(--tb-h) - var(--safe-b) - var(--kb,0px)) !important;
+    max-width:none !important; max-height:none !important;
+    border-radius:0 !important; border-left:0 !important; border-right:0 !important;
+  }
+  .win .win-body{ -webkit-overflow-scrolling:touch }
+  .win-bar{ height:40px }
+  .win-ctrls button{ width:42px; height:40px }
+
+  /* taskbar: one scrollable strip */
+  #screen > .taskbar{ padding-left:4px; padding-right:4px }
+  .tb-apps{ overflow-x:auto; overflow-y:hidden; scrollbar-width:none; -webkit-overflow-scrolling:touch }
+  .tb-apps::-webkit-scrollbar{ display:none }
+  .tb-tray{ display:none }
+
+  /* start menu + search panel use the whole screen */
+  .start-menu{ left:8px !important; right:8px !important; width:auto !important; transform:none !important }
+  .start-menu.open{ transform:none !important }
+  #novaSearch{ left:0 !important; top:0 !important; width:100vw !important; height:100% !important; max-width:none !important; border-radius:0 !important }
+  #novaSearch .ns-input, #novaSearch input{ font-size:16px !important }
+
+  /* browser: stack the result rows, keep the address bar on one line */
+  .nb-toolbar{ flex-wrap:wrap; row-gap:6px; padding:6px 8px }
+  .nb-tabs{ overflow-x:auto; scrollbar-width:none }
+  .nb-wrow{ display:block !important }
+  .nb-wrow .nb-bt{ flex:none !important; display:block; width:auto; font-size:13.5px }
+  .nb-wrow .nb-bu{ display:block; margin:2px 0 6px }
+  .nb-wrow .nb-ba{ display:inline-block; margin-bottom:8px }
+  .nb-srcnote{ font-size:11px }
+  .nb-srch h1{ font-size:22px }
+}
+
+/* ---------- 3. short landscape: same typable rules, tighter chrome ---------- */
+@media (max-height:480px){
+  input, textarea, .nb-url{ font-size:16px !important }
+  .nb-url{ min-height:24px }
+}
