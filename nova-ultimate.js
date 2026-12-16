@@ -286,7 +286,7 @@
     if (!window.NOVA_WEB) return;
     const token = ++webToken;
     const box = document.createElement('div');
-    box.className = 'ns-webbox';
+    box.className = 'ns-webbox no-i18n';
     box.innerHTML = '<div class="ns-group">Web results <span class="ns-webnote">Wikipedia · DuckDuckGo</span></div>'
       + '<div class="ns-webstatus">Searching the web…</div>';
     bodyEl.appendChild(box);

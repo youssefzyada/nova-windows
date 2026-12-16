@@ -146,7 +146,9 @@
         if (!(opts && opts.replace)) pushHist(t, url);
         else { t.hist[t.hi] = url; }
         t.url = url; t.err = null; t.loading = url.indexOf('nova://') !== 0;
-        t.title = url.indexOf('nova://') === 0 ? internalTitle(url) : pretty(url);
+        t.title = url.indexOf('nova://search?q=') === 0
+          ? decodeURIComponent(url.split('q=')[1] || '') + ' — NOVA search'
+          : (url.indexOf('nova://') === 0 ? internalTitle(url) : pretty(url));
         if (url.indexOf('nova://') !== 0) recordVisit(url, t.title);
         drawTabs(); render();
       }
@@ -255,7 +257,7 @@
           + 'Full ' + esc(engine.name) + ' results cannot be shown inside another site, so the button below opens them in your real browser.</div>'
           + '<div class="nb-row" style="margin:10px 0 4px"><button class="btn" data-full="' + esc(engine.q + encodeURIComponent(q)) + '">Open full results in ' + esc(engine.name) + '</button>'
           + '<button class="btn ghost" data-engine="' + esc(engine.q + encodeURIComponent(q)) + '">Try loading it inside NOVA</button></div>'
-          + '<div id="nbWebRes"><div class="nb-empty">Searching the web…</div></div></div>';
+          + '<div id="nbWebRes" class="no-i18n"><div class="nb-empty">Searching the web…</div></div></div>';
         $$('[data-full]', viewEl).forEach(b => b.onclick = () => window.open(b.dataset.full, '_blank', 'noopener'));
         $$('[data-engine]', viewEl).forEach(b => b.onclick = () => { const u = b.dataset.engine; t.url = u; t.err = null; t.loading = true; pushHist(t, u); recordVisit(u, u); drawTabs(); render(); });
         const host = $('#nbWebRes', viewEl);

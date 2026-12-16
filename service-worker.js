@@ -3,7 +3,7 @@
    those exact URLs and matched exactly first. A loose (query-ignoring) match is only used as a
    last resort when the network is gone, so a new version never serves the previous version's code. */
 const VERSION = '27.16';
-const CACHE_NAME = 'nova-desktop-shell-v' + VERSION + '-r1';   /* r2: bump whenever any asset changes */
+const CACHE_NAME = 'nova-desktop-shell-v' + VERSION + '-r2';   /* r2: bump whenever any asset changes */
 const V = '?v=' + VERSION;
 const CORE = [
   './', './index.html',
