@@ -908,6 +908,7 @@
     'Rotate your phone': 'أدر الهاتف',
     'This desktop is built for landscape, so every window and the whole taskbar fit on screen. Turn the phone sideways to carry on.': 'هذا المكتب مُهيَّأ للوضع الأفقي، لتناسب كل النوافذ وشريط المهام الشاشة. أدر الهاتف إلى الوضع الأفقي للمتابعة.',
     'If it does not turn, switch off portrait lock in Control Centre.': 'إن لم يدُر، أوقف قفل الاتجاه الرأسي من مركز التحكم.',
+    'This desktop is made for landscape. Turn the phone sideways and everything is laid out to fit.': 'هذا المكتب مُهيَّأ للوضع الأفقي. أدر الهاتف إلى الوضع الأفقي ليتناسب كل شيء مع الشاشة.',
     /* start menu */
     'Search for apps, settings and documents': 'ابحث عن التطبيقات والإعدادات والمستندات',
     'Pinned': 'المثبَّتة',
@@ -2267,6 +2268,12 @@
     const sc = q('#screen'); if (sc) sc.dir = lang() === 'ar' ? 'rtl' : 'ltr';
     new MutationObserver(() => queueLang()).observe(q('#screen') || document.body, { childList: true, subtree: true, characterData: true });
     applyLang();
+    /* v27.13: v2.js can build the rotate gate on <body> before #screen exists, which left it
+       outside the language layer. Move it in so it reads Arabic like the rest of the desktop. */
+    try {
+      const gate = document.getElementById('rotateGate'), sc = q('#screen');
+      if (gate && sc && gate.parentElement !== sc) { sc.appendChild(gate); applyLang(); }
+    } catch (e) { }
     longPress(q('#tbApps'), 480);
     let t = null;
     const reclamp = () => { clearTimeout(t); t = setTimeout(() => WM.wins.forEach(clampWin), 140); };
