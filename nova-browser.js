@@ -456,5 +456,19 @@
     }
   };
 
+  /* Several older layers patch Apps.browser.mount at load time. Keep ours in place: if any of
+     them swapped the mount out, put it back once the page has finished loading. */
+  (function keepOurMount() {
+    const mine = Apps.browser.mount;
+    const restore = () => {
+      if (typeof Apps.browser.mount !== 'function' || Apps.browser.mount.toString().indexOf('nb-toolbar') < 0) {
+        Apps.browser.mount = mine;
+        Apps.browser._v27real = true;
+      }
+    };
+    restore();
+    window.addEventListener('load', () => { restore(); setTimeout(restore, 300); setTimeout(restore, 1200); });
+  })();
+
   window.NOVA_BROWSER = { ENGINES };
 })();
