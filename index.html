@@ -2028,6 +2028,107 @@
     }, secs * 1000 + 600);
   }
 
+
+  /* ================= v27.9: real HTML files + real storage numbers ================= */
+  function fsBytes() {
+    let bytes = 0, files = 0, folders = 0;
+    const walk = dir => {
+      let d = null;
+      try { d = FS.dir(dir); } catch (e) { return; }
+      if (!d || !d.children) return;
+      d.children.forEach(ch => {
+        const full = (dir === '/' ? '' : dir) + '/' + ch.name;
+        if (ch.type === 'folder') { folders++; walk(full); return; }
+        files++;
+        const n = (function () { try { return FS.get(full); } catch (e) { return null; } })() || ch;
+        const txt = n.content || '';
+        try { bytes += new Blob([txt]).size; } catch (e) { bytes += txt.length; }
+      });
+    };
+    walk('/');
+    return { bytes: bytes, files: files, folders: folders };
+  }
+  function fmtBytes(b) {
+    if (b >= 1073741824) return (b / 1073741824).toFixed(2) + ' GB';
+    if (b >= 1048576) return (b / 1048576).toFixed(1) + ' MB';
+    if (b >= 1024) return (b / 1024).toFixed(1) + ' KB';
+    return b + ' B';
+  }
+  function decorateStorage(main) {
+    const rows = qa('.set-row', main);
+    for (let i = 0; i < rows.length; i++) {
+      const b = q('b', rows[i]), p = q('p', rows[i]);
+      if (!b || !p) continue;
+      const t = (b.textContent || '').trim();
+      if (t !== 'Storage' && t !== 'التخزين') continue;
+      const u = fsBytes();
+      const ar = lang() === 'ar';
+      p.textContent = (ar ? 'المستخدم ' : '') + fmtBytes(u.bytes) + (ar ? ' من 128 جيجابايت · ' : ' of 128 GB · ')
+        + u.files + (ar ? ' ملف · ' : ' files · ') + u.folders + (ar ? ' مجلد' : ' folders');
+      return;
+    }
+  }
+
+  /* A real .html file opens as a page: the markup runs inside a sandboxed frame,
+     the file stays in the same file system Notepad and the terminal use, and it
+     survives a reload because that file system is saved. */
+  function isHtmlPath(p) { return /\.(html?|htm)$/i.test(String(p || '')); }
+  function openWebPage(path) {
+    const id = 'webpage';
+    if (!Apps[id]) {
+      Apps[id] = {
+        icon: 'browser', size: [880, 640], kw: 'html web page preview',
+        mount(body, win, opts) {
+          const file = (opts && opts.path) || '';
+          body.innerHTML = '<div style="display:flex;flex-direction:column;height:100%">'
+            + '<div style="display:flex;align-items:center;gap:8px;padding:6px 10px;border-bottom:1px solid var(--line);font-size:11.5px">'
+            + '<span class="wpv-path" style="opacity:.75;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1"></span>'
+            + '<button class="btn ghost" data-a="edit" style="font-size:11px;padding:2px 10px">' + (lang() === 'ar' ? 'تعديل' : 'Edit') + '</button>'
+            + '<button class="btn ghost" data-a="reload" style="font-size:11px;padding:2px 10px">' + (lang() === 'ar' ? 'تحديث' : 'Reload') + '</button>'
+            + '<button class="btn ghost" data-a="ext" style="font-size:11px;padding:2px 10px">' + (lang() === 'ar' ? 'افتح في المتصفح' : 'Open in browser') + '</button>'
+            + '</div><div class="wpv-view" style="flex:1;background:#fff;min-height:0"></div></div>';
+          q('.wpv-path', body).textContent = file;
+          const view = q('.wpv-view', body);
+          const load = () => {
+            let n = null;
+            try { n = FS.get(file); } catch (e) { }
+            const html = (n && n.content) ? n.content
+              : '<!doctype html><meta charset="utf-8"><body style="font-family:system-ui;padding:24px;color:#333">This file is empty.</body>';
+            const f = document.createElement('iframe');
+            f.setAttribute('sandbox', 'allow-scripts allow-modals allow-forms allow-popups');
+            f.setAttribute('srcdoc', html);
+            f.style.cssText = 'width:100%;height:100%;border:0;display:block;background:#fff';
+            view.innerHTML = '';
+            view.appendChild(f);
+          };
+          q('[data-a="reload"]', body).onclick = load;
+          q('[data-a="edit"]', body).onclick = () => { try { WM.open('notepad', { path: file }); } catch (e) { } };
+          q('[data-a="ext"]', body).onclick = () => {
+            let n = null;
+            try { n = FS.get(file); } catch (e) { }
+            const url = URL.createObjectURL(new Blob([(n && n.content) || ''], { type: 'text/html' }));
+            window.open(url, '_blank', 'noopener');
+          };
+          win.onClose = () => { };
+          load();
+          try { WM.setTitle(win, file.split('/').pop() + (lang() === 'ar' ? ' — صفحة' : ' - Web page')); } catch (e) { }
+        }
+      };
+    }
+    const w = WM.open(id, { path: path });
+    return w;
+  }
+  function patchOpenPath() {
+    if (typeof window.openPath !== 'function' || window.openPath._v27html) return;
+    const orig = window.openPath;
+    const wrapped = function (path) {
+      if (isHtmlPath(path)) { try { return openWebPage(path); } catch (e) { } }
+      return orig.apply(null, arguments);
+    };
+    wrapped._v27html = true;
+    window.openPath = wrapped;
+  }
+
   /* ---------- the two Settings rows ---------- */
   function decorateSystemPane(main) {
     const h = q('h2.set-h', main);
@@ -2045,6 +2146,7 @@
       + '<p>' + (ar ? 'يكبّر أو يصغّر الواجهة كلها — النوافذ وشريط المهام وكل التطبيقات. الحالي ' : 'Scales the whole desktop — windows, taskbar and every app. Currently ')
       + Math.round(cur * 100) + '%</p></div>'
       + '<div class="seg">' + scales.map(x => '<button data-sc="' + x[0] + '" class="' + (Math.abs(Number(x[0]) - cur) < 0.01 ? 'on' : '') + '">' + x[1] + '</button>').join('') + '</div>';
+    try { decorateStorage(main); } catch (e) { }
     const anchor = q('.set-row', main);
     if (anchor && anchor.parentNode) { anchor.parentNode.insertBefore(row, anchor); }
     else { main.appendChild(row); }
@@ -2065,6 +2167,7 @@
     patchBrowser();
     patchQuickSettings();
     patchFocusAssist();
+    patchOpenPath();
     patchWindowMath();
     applyScale();
     patchSettingsNav();
