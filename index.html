@@ -1214,6 +1214,7 @@
     'PowerShell': 'PowerShell'
   });
   const AR_RULES = [
+    [/^(\d+) items$/, (m, n) => n + ' عناصر'],
     [/^(Sunday|Monday|Tuesday|Wednesday|Thursday|Friday|Saturday) (\d{1,2}) (January|February|March|April|May|June|July|August|September|October|November|December)$/, (m, d, n, mo) => AR_DAYS[d] + ' ' + n + ' ' + AR_MONTHS[mo]],
     [/^(\d+) photos?$/, (m, n) => n + ' صورة'],
     [/^(\d+) items?$/, (m, n) => n + ' عنصر'],
