@@ -5,9 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1, user-scalable=no">
 <meta name="theme-color" content="#0b1220">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<title>NOVA v27.6</title>
-<link rel="stylesheet" href="style.css?v=27.6">
-<link rel="stylesheet" href="v2.css?v=27.6">
+<title>NOVA v27.7</title>
+<link rel="stylesheet" href="style.css?v=27.7">
+<link rel="stylesheet" href="v2.css?v=27.7">
 <style>
 /* ============================================================
    NOVA — v3 layer (CSS)
@@ -369,10 +369,10 @@
     <div class="boot-spin"></div>
   </div>
 </div>
-<script src="app.js?v=27.6"></script>
-<script src="apps.js?v=27.6"></script>
-<script src="apps2.js?v=27.6"></script>
-<script src="v2.js?v=27.6"></script>
+<script src="app.js?v=27.7"></script>
+<script src="apps.js?v=27.7"></script>
+<script src="apps2.js?v=27.7"></script>
+<script src="v2.js?v=27.7"></script>
 <script>
 /* ============================================================
    NOVA — v3 layer (behaviour)
@@ -383,7 +383,7 @@
    Loads after v2.js; nothing earlier is removed.
    ============================================================ */
 (function () {
-  const VER = '27.6';
+  const VER = '27.7';
   window.NOVA_VER = VER;
   const q = (s, r = document) => r.querySelector(s);
   const qa = (s, r = document) => Array.from(r.querySelectorAll(s));
@@ -563,10 +563,12 @@
         }
         fixVersion(main);
         enhanceAppsPage(main);
+        try { decorateSystemPane(main); } catch (e) { }
       });
       patchSettingsScroll(body, main, nav);
       enhanceAppsPage(main);
       fixVersion(main);
+      try { decorateSystemPane(main); } catch (e) { }
       // v27.5: the Sound slider drives the running media player, not just the next one
       if (!main._v27vol) {
         main._v27vol = true;
@@ -1903,6 +1905,191 @@
     window.notify = wrapped;
   }
 
+
+  /* ================= v27.7: screen size + a lock screen that opens itself ================= */
+  function uiScale() {
+    const k = (typeof State === 'object' && State.scale) ? Number(State.scale) : 1;
+    return (k >= 0.6 && k <= 1.6) ? k : 1;
+  }
+  function applyScale() {
+    const k = uiScale();
+    const scr = q('#screen');
+    if (!scr) return;
+    if (k === 1) {
+      scr.style.zoom = '';
+      scr.style.width = '';
+      scr.style.height = '';
+    } else {
+      scr.style.zoom = String(k);
+      scr.style.width = 'calc(100vw / ' + k + ')';
+      scr.style.height = 'calc(100vh / ' + k + ')';
+    }
+  }
+  /* The window manager works in unscaled pixels, so pointer coordinates are divided
+     back into that space while a scale is active; without this a drag lags the
+     cursor by the scale factor. */
+  function patchWindowMath() {
+    if (typeof WM !== 'object' || WM._v27scale) return;
+    WM._v27scale = true;
+    const origDrag = WM.startDrag, origResize = WM.startResize;
+    WM.startDrag = function (e, w) {
+      const k = uiScale();
+      if (k === 1) return origDrag.call(this, e, w);
+      if (e.target.closest('.win-ctrls')) return;
+      const self = this, a = this.area();
+      const cx = ev => ev.clientX / k, cy = ev => ev.clientY / k;
+      let startX = cx(e), startY = cy(e);
+      let orig = Object.assign({}, w.rect);
+      if (w.max && !NARROW()) {
+        const ratio = cx(e) / a.w;
+        this.toggleMax(w);
+        w.rect.x = clamp(cx(e) - w.rect.w * ratio, -w.rect.w * .5, a.w - w.rect.w * .5);
+        this.applyRect(w);
+        orig = Object.assign({}, w.rect);
+        startX = cx(e); startY = cy(e);
+      }
+      if (w.max && NARROW()) return;
+      w.el.setPointerCapture(e.pointerId);
+      let snap = null;
+      const move = ev => {
+        const dx = cx(ev) - startX, dy = cy(ev) - startY;
+        w.rect.x = clamp(orig.x + dx, -w.rect.w + 120, a.w - 120);
+        w.rect.y = clamp(orig.y + dy, 0, a.h - 40);
+        self.applyRect(w);
+        if (!NARROW()) {
+          const edge = 18, px = cx(ev), py = cy(ev);
+          let sn = null;
+          if (py < edge) sn = { x: 0, y: 0, w: a.w, h: a.h };
+          else if (px < edge) sn = { x: 0, y: 0, w: Math.round(a.w / 2), h: a.h };
+          else if (px > a.w - edge) sn = { x: Math.round(a.w / 2), y: 0, w: Math.round(a.w / 2), h: a.h };
+          const p = q('#snapPreview');
+          if (sn) { snap = sn; p.style.display = 'block'; p.style.left = sn.x + 'px'; p.style.top = sn.y + 'px'; p.style.width = sn.w + 'px'; p.style.height = sn.h + 'px'; }
+          else { snap = null; p.style.display = 'none'; }
+        }
+      };
+      const up = () => {
+        w.el.removeEventListener('pointermove', move);
+        w.el.removeEventListener('pointerup', up);
+        w.el.removeEventListener('pointercancel', up);
+        q('#snapPreview').style.display = 'none';
+        if (snap) {
+          w.savedRect = Object.assign({}, orig);
+          w.rect = Object.assign({}, snap);
+          w.max = snap.w === a.w && snap.h === a.h;
+          w.el.classList.toggle('max', w.max);
+          self.applyRect(w);
+        }
+      };
+      w.el.addEventListener('pointermove', move);
+      w.el.addEventListener('pointerup', up);
+      w.el.addEventListener('pointercancel', up);
+      e.preventDefault();
+    };
+    WM.startResize = function (e, w) {
+      const k = uiScale();
+      if (k === 1) return origResize.call(this, e, w);
+      const self = this, startX = e.clientX / k, startY = e.clientY / k, orig = Object.assign({}, w.rect);
+      w.el.setPointerCapture(e.pointerId);
+      const move = ev => {
+        w.rect.w = Math.max(280, orig.w + (ev.clientX / k - startX));
+        w.rect.h = Math.max(200, orig.h + (ev.clientY / k - startY));
+        self.applyRect(w);
+      };
+      const up = () => { w.el.removeEventListener('pointermove', move); w.el.removeEventListener('pointerup', up); w.el.removeEventListener('pointercancel', up); };
+      w.el.addEventListener('pointermove', move);
+      w.el.addEventListener('pointerup', up);
+      w.el.addEventListener('pointercancel', up);
+      e.preventDefault();
+    };
+  }
+
+  /* ---------- the lock screen opens by itself after a short load ---------- */
+  function lockCountdownUI() {
+    const l = q('#lockScreen');
+    if (!l) return null;
+    let box = q('#bootCountdown', l);
+    if (!box) {
+      box = document.createElement('div');
+      box.id = 'bootCountdown';
+      box.style.cssText = 'position:absolute;left:50%;transform:translateX(-50%);bottom:96px;'
+        + 'display:flex;flex-direction:column;align-items:center;gap:8px;font-size:12px;color:#c8d4ff;letter-spacing:.2px';
+      box.innerHTML = '<span class="bc-text"></span><span style="display:block;width:132px;height:3px;border-radius:2px;background:rgba(255,255,255,.18);overflow:hidden">'
+        + '<i class="bc-bar" style="display:block;height:100%;width:0%;background:linear-gradient(90deg,#5b8cff,#9ec1ff)"></i></span>';
+      l.appendChild(box);
+    }
+    box.style.display = 'flex';
+    return box;
+  }
+  function runLockCountdown() {
+    const seconds = (typeof State === 'object' && typeof State.lockDelay === 'number') ? State.lockDelay : 5;
+    if (!seconds || typeof locked === 'undefined' || !locked) return;
+    const box = lockCountdownUI();
+    if (!box) return;
+    const txt = box.querySelector('.bc-text'), bar = box.querySelector('.bc-bar');
+    const started = Date.now(), total = seconds * 1000;
+    const tick = () => {
+      if (typeof locked === 'undefined' || !locked) { box.style.display = 'none'; return; }
+      const left = Math.max(0, total - (Date.now() - started));
+      if (txt) txt.textContent = (lang() === 'ar' ? 'جارٍ الفتح بعد ' : 'Opening in ') + Math.ceil(left / 1000) + (lang() === 'ar' ? ' ثوانٍ' : 's');
+      if (bar) bar.style.width = (100 - (left / total) * 100).toFixed(1) + '%';
+      if (left <= 0) { box.style.display = 'none'; try { unlock(); } catch (e) { } return; }
+      setTimeout(tick, 100);
+    };
+    tick();
+  }
+  function patchBootLock() {
+    if (typeof window.bootSequence !== 'function' || window.bootSequence._v27lock) return;
+    const orig = window.bootSequence;
+    const wrapped = function () {
+      orig.apply(null, arguments);
+      setTimeout(() => { try { runLockCountdown(); } catch (e) { } }, 2600);
+    };
+    wrapped._v27lock = true;
+    window.bootSequence = wrapped;
+  }
+
+  /* ---------- the two Settings rows ---------- */
+  function decorateSystemPane(main) {
+    const h = q('h2.set-h', main);
+    if (!h) return;
+    const title = (h.textContent || '').trim();
+    if (title !== 'System' && title !== 'النظام') return;
+    if (q('[data-v27scale]', main)) return;
+    const ar = lang() === 'ar';
+    const scales = [['0.8', '80%'], ['0.9', '90%'], ['1', '100%'], ['1.1', '110%'], ['1.25', '125%']];
+    const locks = [['5', ar ? '٥ ثوانٍ' : '5 seconds'], ['2', ar ? 'ثانيتان' : '2 seconds'], ['0', ar ? 'بدون' : 'Off']];
+    const cur = uiScale();
+    const lockCur = (typeof State === 'object' && typeof State.lockDelay === 'number') ? State.lockDelay : 5;
+    const row = document.createElement('div');
+    row.className = 'set-row';
+    row.setAttribute('data-v27scale', '1');
+    row.innerHTML = '<div class="grow"><b>' + (ar ? 'حجم الشاشة' : 'Screen size') + '</b>'
+      + '<p>' + (ar ? 'يكبّر أو يصغّر الواجهة كلها — النوافذ وشريط المهام وكل التطبيقات. الحالي ' : 'Scales the whole desktop — windows, taskbar and every app. Currently ')
+      + Math.round(cur * 100) + '%</p></div>'
+      + '<div class="seg">' + scales.map(x => '<button data-sc="' + x[0] + '" class="' + (Math.abs(Number(x[0]) - cur) < 0.01 ? 'on' : '') + '">' + x[1] + '</button>').join('') + '</div>';
+    const row2 = document.createElement('div');
+    row2.className = 'set-row';
+    row2.innerHTML = '<div class="grow"><b>' + (ar ? 'شاشة القفل عند التشغيل' : 'Lock screen on start') + '</b>'
+      + '<p>' + (ar ? 'بتظهر أول ما الجهاز يفتح وتفتح لوحدها بعد المدة دي' : 'Shows when the device starts, then opens itself after this long') + '</p></div>'
+      + '<div class="seg">' + locks.map(x => '<button data-lk="' + x[0] + '" class="' + (Number(x[0]) === lockCur ? 'on' : '') + '">' + x[1] + '</button>').join('') + '</div>';
+    const anchor = q('.set-row', main);
+    if (anchor && anchor.parentNode) { anchor.parentNode.insertBefore(row, anchor); anchor.parentNode.insertBefore(row2, anchor); }
+    else { main.appendChild(row); main.appendChild(row2); }
+    qa('[data-sc]', row).forEach(b => b.onclick = () => {
+      State.scale = Number(b.dataset.sc);
+      try { saveState(); } catch (e) { }
+      applyScale();
+      qa('[data-sc]', row).forEach(x => x.classList.toggle('on', x === b));
+      const p = q('p', row);
+      if (p) p.textContent = (ar ? 'يكبّر أو يصغّر الواجهة كلها — النوافذ وشريط المهام وكل التطبيقات. الحالي ' : 'Scales the whole desktop — windows, taskbar and every app. Currently ') + Math.round(uiScale() * 100) + '%';
+    });
+    qa('[data-lk]', row2).forEach(b => b.onclick = () => {
+      State.lockDelay = Number(b.dataset.lk);
+      try { saveState(); } catch (e) { }
+      qa('[data-lk]', row2).forEach(x => x.classList.toggle('on', x === b));
+    });
+  }
+
   function init() {
     rotateGate();
     patchSettings();
@@ -1910,6 +2097,9 @@
     patchBrowser();
     patchQuickSettings();
     patchFocusAssist();
+    patchWindowMath();
+    patchBootLock();
+    applyScale();
     patchSettingsNav();
     patchTapFallbacks();
     patchStorageHonesty();
