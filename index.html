@@ -2402,7 +2402,7 @@
               const { dt, tm } = winDate(mtimeOf(full, it));
               if (it.type === 'folder') {
                 dirs++;
-                print(dt + '  ' + tm + '    <DIR>          ' + esc(it.name));
+                print(dt + '  ' + tm + '    &lt;DIR&gt;          ' + esc(it.name));
               } else {
                 const b = bytesOf(it.content);
                 files++; fbytes += b;
@@ -2440,9 +2440,12 @@
             if (FS.get(p)) { print(esc(arg) + ' already exists.', 'err'); return; }
             FS.writeFile(p, '') ? print('Created ' + esc(toWin(p))) : print('Could not create ' + esc(arg), 'err');
           },
-          write(arg, text) {
+          write(arg, text, quiet) {
             const p = parsePath(arg, cwd);
-            FS.writeFile(p, text) ? (touchNode(p), print('Wrote ' + esc(toWin(p)))) : print('Could not write ' + esc(arg), 'err');
+            const ok = FS.writeFile(p, text);
+            if (ok) touchNode(p);
+            if (!ok) print('Could not write ' + esc(arg), 'err');
+            else if (!quiet) print('Wrote ' + esc(toWin(p)));
           },
           del(arg) {
             if (!arg) { print('The syntax of the command is incorrect.', 'err'); return; }
@@ -2585,7 +2588,7 @@
           if (!raw) return;
           hist.push(raw); hi = hist.length;
           const redir = raw.match(/^(?:echo|write-output)\s+([\s\S]+?)\s*>\s*(\S+)$/i);
-          if (redir) { op.write(redir[2], redir[1].replace(/^["']|["']$/g, '') + '\n'); return; }
+          if (redir) { op.write(redir[2], redir[1].replace(/^["']|["']$/g, '') + '\n', true); return; }
           const echo = raw.match(/^(?:echo|write-output)\s+([\s\S]*)$/i);
           if (echo) { print(esc(echo[1].replace(/^["']|["']$/g, ''))); return; }
           if (/^echo\.?$/i.test(raw) && cfg.kind === 'cmd') { blank(); return; }
@@ -2673,11 +2676,22 @@
       const openItem = id => {
         const it = CP_ITEMS.find(x => x.id === id);
         if (!it) return;
-        WM.open('settings', { page: it.page });
+        const live = WM.wins.filter(x => x.appId === 'settings').pop();
+        if (live) {
+          const nav = live.body.querySelector('.set-nav button[data-p="' + it.page + '"]');
+          if (nav) nav.click();
+          else { WM.close(live); WM.open('settings', { page: it.page }); }
+          WM.restore(live); WM.focus(live);
+        } else WM.open('settings', { page: it.page });
         if (it.row) flashRow(it.row, it.rowAr);
       };
-      qa('[data-i]', body).forEach(b => { b.onclick = () => openItem(b.dataset.i); });
-      qa('[data-side]', body).forEach(b => { b.onclick = () => openItem(b.dataset.side); });
+      const tap = (el, fn) => {
+        let fired = 0;
+        el.addEventListener('pointerup', e => { if (e.pointerType === 'touch' || COARSE) { fired = Date.now(); fn(); } });
+        el.addEventListener('click', () => { if (Date.now() - fired < 700) return; fn(); });
+      };
+      qa('[data-i]', body).forEach(b => tap(b, () => openItem(b.dataset.i)));
+      qa('[data-side]', body).forEach(b => tap(b, () => openItem(b.dataset.side)));
       const all = q('[data-all]', body);
       if (all) all.onclick = () => { WM.open('settings', { page: 'apps' }); flashRow('Apps', 'التطبيقات'); };
     }
