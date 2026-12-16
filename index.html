@@ -5,9 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1, user-scalable=no">
 <meta name="theme-color" content="#0b1220">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<title>NOVA v27.8</title>
-<link rel="stylesheet" href="style.css?v=27.8">
-<link rel="stylesheet" href="v2.css?v=27.8">
+<title>NOVA v27.9</title>
+<link rel="stylesheet" href="style.css?v=27.9">
+<link rel="stylesheet" href="v2.css?v=27.9">
 <style>
 /* ============================================================
    NOVA — v3 layer (CSS)
@@ -369,10 +369,10 @@
     <div class="boot-spin"></div>
   </div>
 </div>
-<script src="app.js?v=27.8"></script>
-<script src="apps.js?v=27.8"></script>
-<script src="apps2.js?v=27.8"></script>
-<script src="v2.js?v=27.8"></script>
+<script src="app.js?v=27.9"></script>
+<script src="apps.js?v=27.9"></script>
+<script src="apps2.js?v=27.9"></script>
+<script src="v2.js?v=27.9"></script>
 <script>
 /* ============================================================
    NOVA — v3 layer (behaviour)
@@ -383,7 +383,7 @@
    Loads after v2.js; nothing earlier is removed.
    ============================================================ */
 (function () {
-  const VER = '27.8';
+  const VER = '27.9';
   window.NOVA_VER = VER;
   const q = (s, r = document) => r.querySelector(s);
   const qa = (s, r = document) => Array.from(r.querySelectorAll(s));
@@ -2005,39 +2005,27 @@
   }
 
   /* ---------- the lock screen opens by itself after a short load ---------- */
-  function runLockCountdown() {
-    // v27.8: the lock screen simply holds for five seconds and opens itself.
-    // No counter, no progress bar - just the NOVA lock screen.
-    if (typeof locked === 'undefined' || !locked) return;
-    const stale = q('#bootCountdown');
-    if (stale) stale.style.display = 'none';
-    setTimeout(() => {
-      if (typeof locked === 'undefined' || !locked) return;
-      try { unlock(); } catch (e) { }
-    }, 5000);
+  /* ================= v27.9: power on waits, then stops at the lock screen =================
+     The splash holds for the configured boot time (5 minutes by default, or ?boot=SECONDS
+     for a quick test), then the device parks on the lock screen and stays there: no timer
+     opens it, only a tap or a swipe does. */
+  function bootSeconds() {
+    try {
+      const p = new URLSearchParams(location.search).get('boot');
+      if (p !== null && p !== '' && !isNaN(Number(p))) return Math.max(1, Number(p));
+    } catch (e) { }
+    return 300;
   }
-  function patchBootLock() {
-    if (window._v27lockWatch) return;
-    window._v27lockWatch = true;
-    let started = false, done = false;
-    setInterval(() => {
-      if (done) return;
-      if (typeof locked === 'undefined') return;
-      if (!locked) {
-        if (started) { done = true; }
-        started = false;
-        const b = q('#bootCountdown');
-        if (b) b.style.display = 'none';
-        return;
-      }
-      if (started) return;
-      const l = q('#lockScreen');
-      if (!l || getComputedStyle(l).display === 'none') return;
-      const boot = q('#bootScreen');
-      if (boot && !boot.classList.contains('done')) return;   // still on the splash
-      started = true;
-      runLockCountdown();
-    }, 200);
+  function v27BootSequence() {
+    const b = q('#bootScreen'), l = q('#lockScreen');
+    const secs = bootSeconds();
+    if (l) { l.classList.add('hidden'); l.style.display = 'none'; }
+    if (b) { b.style.display = ''; b.classList.remove('done'); b.style.opacity = '1'; }
+    setTimeout(() => { if (b) b.classList.add('done'); }, secs * 1000);
+    setTimeout(() => {
+      if (b) { b.style.display = 'none'; }
+      try { lockNow(); } catch (e) { }
+    }, secs * 1000 + 600);
   }
 
   /* ---------- the two Settings rows ---------- */
@@ -2078,7 +2066,6 @@
     patchQuickSettings();
     patchFocusAssist();
     patchWindowMath();
-    patchBootLock();
     applyScale();
     patchSettingsNav();
     patchTapFallbacks();
@@ -2104,6 +2091,16 @@
     window.addEventListener('orientationchange', () => setTimeout(() => WM.wins.forEach(clampWin), 240));
     WM.wins.forEach(clampWin);
   }
+
+  // take over the power-on sequence now: app.js runs its own boot() on DOMContentLoaded,
+  // which is before this layer's init(), so the swap has to happen while parsing
+  try {
+    if (typeof window.bootSequence === 'function' && !window.bootSequence._v27boot) {
+      const wrapped = function () { return v27BootSequence(); };
+      wrapped._v27boot = true;
+      window.bootSequence = wrapped;
+    }
+  } catch (e) { }
 
   if (document.readyState === 'complete') init();
   else window.addEventListener('load', init);
