@@ -1,0 +1,123 @@
+/* ============================================================
+   NOVA v27.15 — browser styles
+   ============================================================ */
+.nb{ display:flex; flex-direction:column; height:100%; min-height:0; background:var(--app-bg); color:var(--text) }
+.nb button{ font:inherit; color:inherit }
+
+/* tabs */
+.nb-tabstrip{ display:flex; align-items:center; gap:4px; padding:6px 6px 0; background:linear-gradient(180deg,rgba(20,32,58,.96),rgba(12,20,38,.96)); flex:none }
+.nb-tabs{ display:flex; gap:4px; overflow-x:auto; scrollbar-width:none }
+.nb-tabs::-webkit-scrollbar{ display:none }
+.nb-tab{ display:flex; align-items:center; gap:7px; max-width:190px; padding:7px 9px; border-radius:9px 9px 0 0;
+  background:rgba(255,255,255,.06); border:1px solid rgba(120,175,255,.12); border-bottom:0; font-size:11.5px; color:#cfe0f8 }
+.nb-tab.on{ background:var(--app-bg); border-color:rgba(120,185,255,.34); color:#fff }
+.nb-tabname{ overflow:hidden; text-overflow:ellipsis; white-space:nowrap; max-width:130px }
+.nb-tabx{ opacity:.55; padding:0 2px; border-radius:4px }
+.nb-tabx:hover{ opacity:1; background:rgba(255,255,255,.16) }
+.nb-newtab{ width:26px; height:26px; border-radius:8px; background:rgba(255,255,255,.07); font-size:15px; line-height:1; flex:none }
+.nb-newtab:hover{ background:rgba(120,180,255,.22) }
+.nb-fav{ display:inline-flex; align-items:center; justify-content:center; border-radius:4px; background:var(--c,#3b82f6); color:#fff; font-weight:700; flex:none; overflow:hidden }
+.nb-spin{ width:12px; height:12px; border-radius:50%; border:2px solid rgba(140,190,255,.35); border-top-color:#7fb4ff; animation:nbSpin .8s linear infinite; flex:none }
+@keyframes nbSpin{ to{ transform:rotate(360deg) } }
+
+/* toolbar */
+.nb-toolbar{ display:flex; align-items:center; gap:5px; padding:6px 8px; background:var(--app-bg); border-bottom:1px solid var(--border); flex:none }
+.nb-btn{ width:30px; height:30px; border-radius:50%; display:grid; place-items:center; flex:none }
+.nb-btn:hover{ background:var(--hover) }
+.nb-btn[disabled]{ opacity:.32 }
+.nb-btn svg{ width:16px; height:16px; fill:none; stroke:currentColor; stroke-width:1.7; stroke-linecap:round; stroke-linejoin:round }
+.nb-btn.stop svg{ stroke:#ff8080 }
+.nb-omni{ flex:1; min-width:0; display:flex; align-items:center; gap:7px; padding:6px 12px; border-radius:999px;
+  background:rgba(255,255,255,.07); border:1px solid rgba(120,175,255,.18) }
+.nb-omni:focus-within{ border-color:rgba(120,185,255,.5); box-shadow:0 0 0 3px rgba(58,130,255,.16) }
+.nb-lock{ font-size:11px; opacity:.8; width:12px; text-align:center }
+.nb-url{ flex:1; min-width:0; background:none; border:0; outline:none; font:inherit; font-size:12.5px; color:var(--text) }
+
+/* suggestions */
+.nb-suggest{ display:none; position:absolute; z-index:30; left:14px; right:14px; top:88px; max-height:280px; overflow:auto;
+  border-radius:12px; border:1px solid rgba(120,185,255,.28); background:linear-gradient(180deg,rgba(16,28,52,.99),rgba(9,16,30,.99));
+  box-shadow:0 22px 60px rgba(0,0,0,.55) }
+.nb-suggest.open{ display:block }
+.nb-sug{ display:flex; align-items:center; gap:10px; width:100%; padding:9px 12px; text-align:start; font-size:12px }
+.nb-sug:hover, .nb-sug:focus{ background:rgba(58,130,255,.22); outline:none }
+.nb-sugic{ width:18px; text-align:center; opacity:.8 }
+.nb-sugt{ flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap }
+.nb-sugs{ font-size:11px; color:var(--text-dim); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; max-width:45% }
+
+/* bookmarks bar */
+.nb-bmbar{ display:flex; align-items:center; gap:4px; padding:3px 10px; min-height:26px; flex:none;
+  border-bottom:1px solid var(--border); overflow-x:auto; scrollbar-width:none; font-size:11px }
+.nb-bmbar::-webkit-scrollbar{ display:none }
+.nb-bm{ display:flex; align-items:center; gap:6px; padding:3px 8px; border-radius:6px; white-space:nowrap; color:var(--text-dim) }
+.nb-bm:hover{ background:var(--hover); color:var(--text) }
+.nb-bmhint{ color:var(--text-dim); opacity:.7 }
+
+/* view */
+.nb-view{ flex:1; position:relative; min-height:0; background:#fff; overflow:auto }
+.nb-frame{ width:100%; height:100%; border:0; display:block; background:#fff }
+.nb-status{ flex:none; padding:4px 10px; font-size:10.5px; color:var(--text-dim); border-top:1px solid var(--border); background:var(--app-bg) }
+
+/* new tab page */
+.nb-start{ min-height:100%; padding:26px 22px 34px; color:#e9f1ff; background:radial-gradient(90% 80% at 80% 0%,#123059 0%,rgba(18,48,89,0) 60%),linear-gradient(165deg,#0b1526,#0a1220 60%,#070d18) }
+.nb-clock{ text-align:center; margin:6px 0 18px }
+.nb-time{ font-size:34px; font-weight:300; letter-spacing:.5px }
+.nb-date{ font-size:12px; color:#93a7c6; margin-top:2px }
+.nb-searchbig{ display:flex; align-items:center; gap:10px; max-width:560px; margin:0 auto 26px; padding:11px 16px; border-radius:999px;
+  background:rgba(255,255,255,.08); border:1px solid rgba(120,185,255,.28) }
+.nb-searchbig svg{ width:17px; height:17px; fill:none; stroke:#8fb6ff; stroke-width:1.7 }
+.nb-searchbig input{ flex:1; min-width:0; background:none; border:0; outline:none; font:inherit; font-size:13px; color:#eaf2ff }
+.nb-sec{ font-size:10.5px; letter-spacing:1.6px; text-transform:uppercase; color:#7f93b3; margin:18px 0 8px }
+.nb-tiles{ display:grid; grid-template-columns:repeat(auto-fill,minmax(96px,1fr)); gap:8px }
+.nb-tile{ display:flex; flex-direction:column; align-items:center; gap:7px; padding:12px 6px; border-radius:12px;
+  background:rgba(255,255,255,.05); border:1px solid rgba(120,175,255,.12); font-size:11px; color:#dbe7f8 }
+.nb-tile:hover{ background:rgba(120,180,255,.16) }
+.nb-tile span{ max-width:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap }
+.nb-recent{ display:flex; flex-direction:column; gap:2px }
+.nb-rrow{ display:flex; align-items:center; gap:10px; padding:7px 10px; border-radius:8px; text-align:start; font-size:11.5px }
+.nb-rrow:hover{ background:rgba(120,180,255,.14) }
+.nb-rt{ flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap }
+.nb-ru{ color:#8ea6c8; font-size:10.5px; max-width:45%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap }
+.nb-empty{ color:#8ea6c8; font-size:12px; padding:8px 2px }
+
+/* error page */
+.nb-err{ min-height:100%; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:10px; padding:34px 26px; text-align:center;
+  background:linear-gradient(170deg,#0d1626,#0a111d); color:#e6eefb }
+.nb-erric{ width:54px; height:54px; border-radius:50%; display:grid; place-items:center; font-size:26px; font-weight:600;
+  background:rgba(255,120,120,.14); color:#ff9d9d; border:1px solid rgba(255,120,120,.35) }
+.nb-err h2{ font-size:18px; margin:6px 0 0; font-weight:600 }
+.nb-err p{ margin:0; font-size:13px; color:#b9c9e0 }
+.nb-errwhy{ max-width:620px; font-size:11.5px; line-height:1.6; color:#93a7c6; background:rgba(255,255,255,.04);
+  border:1px solid rgba(120,175,255,.14); border-radius:10px; padding:11px 13px; text-align:start }
+.nb-erractions{ display:flex; gap:8px; flex-wrap:wrap; justify-content:center; margin-top:4px }
+.nb-erru{ font-size:10.5px; color:#7f93b3; word-break:break-all; max-width:640px }
+
+/* internal pages */
+.nb-page{ padding:22px 24px 34px; color:var(--text); background:var(--app-bg); min-height:100% }
+.nb-page h1{ font-size:19px; margin:0 0 14px; font-weight:600 }
+.nb-page h3{ font-size:12.5px; margin:0 0 8px; font-weight:600 }
+.nb-page section{ padding:12px 14px; border-radius:10px; background:var(--surface-2); border:1px solid var(--border); margin-bottom:10px }
+.nb-hint{ font-size:11px; line-height:1.55; color:var(--text-dim); margin:8px 0 0 }
+.nb-row{ display:flex; gap:8px; flex-wrap:wrap; align-items:center }
+.nb-row input{ flex:1; min-width:160px; padding:7px 10px; border-radius:7px; border:1px solid var(--field-b); background:var(--field); color:var(--text); font:inherit; font-size:12px }
+.nb-seg{ display:flex; gap:6px; flex-wrap:wrap }
+.nb-seg button{ padding:6px 11px; border-radius:7px; font-size:11.5px; border:1px solid var(--border); background:rgba(255,255,255,.05) }
+.nb-seg button.on{ background:rgba(58,130,255,.3); border-color:rgba(120,185,255,.5); color:#fff }
+.nb-brow{ display:flex; align-items:center; gap:10px; padding:7px 8px; border-radius:7px; font-size:11.5px }
+.nb-brow:hover{ background:var(--hover) }
+.nb-bt{ flex:0 1 auto; max-width:38%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap }
+.nb-bu{ flex:1; min-width:0; color:var(--text-dim); font-size:10.5px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap }
+.nb-hd{ font-size:10.5px; color:var(--text-dim); white-space:nowrap }
+.nb-ba{ display:flex; gap:4px; flex:none }
+.nb-ba .btn{ font-size:10.5px; padding:3px 9px; min-height:0 }
+.nb-chip{ display:inline-flex; align-items:center; gap:6px; padding:3px 8px; border-radius:999px; background:rgba(255,255,255,.07); font-size:11px; margin:2px 4px 2px 0 }
+.nb-chip button{ opacity:.7 }
+
+@media (max-width:760px){
+  .nb-tab{ max-width:130px; padding:6px 7px }
+  .nb-tabname{ max-width:84px }
+  .nb-toolbar{ gap:3px; padding:5px 6px }
+  .nb-btn{ width:27px; height:27px }
+  .nb-suggest{ top:80px; left:6px; right:6px }
+  .nb-time{ font-size:26px }
+  .nb-page{ padding:14px 12px 24px }
+}
