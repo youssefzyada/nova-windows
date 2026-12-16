@@ -518,4 +518,21 @@
     };
     A._ult = true;
   })();
+
+  /* ---------- keep the installed app on the newest shell ----------
+     When a new service worker takes over, the page may still be running the previous version's
+     scripts out of the cache. One reload fixes that; the guard stops it from looping. */
+  (function swUpdateGuard() {
+    if (!('serviceWorker' in navigator)) return;
+    const hadController = !!navigator.serviceWorker.controller;
+    let done = false;
+    navigator.serviceWorker.addEventListener('controllerchange', () => {
+      if (!hadController || done) return;
+      done = true;
+      try {
+        const key = 'nova.sw.reloaded.27.14';
+        if (!sessionStorage.getItem(key)) { sessionStorage.setItem(key, '1'); location.reload(); }
+      } catch (e) { }
+    });
+  })();
 })();
