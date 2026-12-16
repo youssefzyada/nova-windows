@@ -5,9 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1, user-scalable=no">
 <meta name="theme-color" content="#0b1220">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<title>NOVA v27.10</title>
-<link rel="stylesheet" href="style.css?v=27.10">
-<link rel="stylesheet" href="v2.css?v=27.10">
+<title>NOVA v27.11</title>
+<link rel="stylesheet" href="style.css?v=27.11">
+<link rel="stylesheet" href="v2.css?v=27.11">
 <style>
 /* ============================================================
    NOVA — v3 layer (CSS)
@@ -263,6 +263,49 @@
 .wp-th{ height:72px }
 .swatches{ gap:10px }
 
+/* ---------- v27.11: Control Panel + consoles ---------- */
+.cp{display:flex;flex-direction:column;height:100%;min-height:0;background:#f4f4f4;color:#1b1b1b;
+  font-family:"Segoe UI",system-ui,-apple-system,sans-serif}
+.cp-bar{display:flex;align-items:center;gap:10px;padding:7px 10px;background:linear-gradient(#fdfdfd,#ececec);
+  border-bottom:1px solid #cfcfcf;font-size:12px;flex:0 0 auto}
+.cp-crumb{font-weight:600;color:#0b3d91}
+.cp-sp{flex:1}
+.cp-view{font-size:11.5px;padding:4px 9px;border-radius:4px;border:1px solid #c6c6c6;background:#fff;color:#1b1b1b}
+.cp-view:hover{background:#eaf2fd;border-color:#9dc2ee}
+.cp-main{flex:1;display:flex;min-height:0}
+.cp-side{width:190px;flex:0 0 auto;background:#eef3f9;border-inline-end:1px solid #d6dde6;padding:10px 8px;overflow:auto}
+.cp-side b{display:block;font-size:11.5px;color:#0b3d91;margin:0 0 8px;padding-inline-start:6px}
+.cp-side button{display:block;width:100%;text-align:start;padding:6px 8px;border-radius:4px;font-size:11.5px;color:#1b1b1b}
+.cp-side button:hover{background:#dbe7f7}
+.cp-grid{flex:1;overflow:auto;padding:14px;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));
+  gap:4px;align-content:start}
+.cp-item{display:flex;align-items:center;gap:10px;padding:9px;border-radius:6px;text-align:start;
+  border:1px solid transparent;background:none;color:#1b1b1b}
+.cp-item:hover{background:#e4eefb;border-color:#b9d5f4}
+.cp-item .lbl{font-size:11.5px;line-height:1.3}
+.cp-foot{padding:5px 10px;background:#ececec;border-top:1px solid #cfcfcf;font-size:11px;color:#3c3c3c;flex:0 0 auto}
+.cp-flash{outline:2px solid #2563eb;outline-offset:-2px;animation:cpflash 1.7s ease}
+@keyframes cpflash{0%,100%{background:transparent}18%{background:rgba(37,99,235,.2)}}
+@media (max-width:760px){
+  .cp-side{width:150px}
+  .cp-grid{grid-template-columns:repeat(auto-fill,minmax(128px,1fr));padding:10px}
+}
+.term.cp-term{flex:1;overflow:auto}
+.term.ps-console{background:#012456;color:#eeedf0}
+.term.ps-console .ps{color:#eeedf0}
+.term.ps-console .dim{color:#9fb8d8}
+.term.ps-console .err{color:#ff9d9d}
+.term.ps-console .term-in input{color:#ffffff}
+.term.cmd-console{background:#000000;color:#c8c8c8}
+.term.cmd-console .ps{color:#c8c8c8}
+.term.cmd-console .dim{color:#8a8a8a}
+.term.cmd-console .err{color:#ff6b6b}
+.term.cmd-console .term-in input{color:#ffffff}
+.theme-light .term.ps-console{background:#012456;color:#eeedf0}
+.theme-light .term.cmd-console{background:#000000;color:#c8c8c8}
+.theme-light .term.ps-console .term-in input,
+.theme-light .term.cmd-console .term-in input{color:#ffffff}
+
 </style>
 </head>
 <body>
@@ -369,10 +412,10 @@
     <div class="boot-spin"></div>
   </div>
 </div>
-<script src="app.js?v=27.10"></script>
-<script src="apps.js?v=27.10"></script>
-<script src="apps2.js?v=27.10"></script>
-<script src="v2.js?v=27.10"></script>
+<script src="app.js?v=27.11"></script>
+<script src="apps.js?v=27.11"></script>
+<script src="apps2.js?v=27.11"></script>
+<script src="v2.js?v=27.11"></script>
 <script>
 /* ============================================================
    NOVA — v3 layer (behaviour)
@@ -383,7 +426,7 @@
    Loads after v2.js; nothing earlier is removed.
    ============================================================ */
 (function () {
-  const VER = '27.10';
+  const VER = '27.11';
   window.NOVA_VER = VER;
   const q = (s, r = document) => r.querySelector(s);
   const qa = (s, r = document) => Array.from(r.querySelectorAll(s));
@@ -1158,6 +1201,18 @@
   const AR_DAYS = { Sunday: 'الأحد', Monday: 'الاثنين', Tuesday: 'الثلاثاء', Wednesday: 'الأربعاء', Thursday: 'الخميس', Friday: 'الجمعة', Saturday: 'السبت' };
   const AR_MONTHS = { January: 'يناير', February: 'فبراير', March: 'مارس', April: 'أبريل', May: 'مايو', June: 'يونيو', July: 'يوليو', August: 'أغسطس', September: 'سبتمبر', October: 'أكتوبر', November: 'نوفمبر', December: 'ديسمبر' };
   const AR_DOW = ['ح', 'ن', 'ث', 'ر', 'خ', 'ج', 'س'];
+
+  /* v27.11 additions */
+  Object.assign(AR, {
+    'Control Panel': 'لوحة التحكم',
+    'Control Panel Home': 'الصفحة الرئيسية للوحة التحكم',
+    'All Control Panel Items': 'كل عناصر لوحة التحكم',
+    'Date and Time': 'التاريخ والوقت',
+    'Programs and Features': 'البرامج والميزات',
+    'User Accounts': 'حسابات المستخدمين',
+    'Command Prompt': 'موجه الأوامر',
+    'PowerShell': 'PowerShell'
+  });
   const AR_RULES = [
     [/^(Sunday|Monday|Tuesday|Wednesday|Thursday|Friday|Saturday) (\d{1,2}) (January|February|March|April|May|June|July|August|September|October|November|December)$/, (m, d, n, mo) => AR_DAYS[d] + ' ' + n + ' ' + AR_MONTHS[mo]],
     [/^(\d+) photos?$/, (m, n) => n + ' صورة'],
@@ -2225,6 +2280,427 @@
   else window.addEventListener('load', init);
 
   window.NOVA_V3 = { version: VER, clampWin, removeApp, restoreApp, setLang, applyLang };
+})();
+
+/* ================= v27.11: Control Panel, PowerShell, Command Prompt ================= */
+(function () {
+  if (window.__v2711) return;
+  window.__v2711 = true;
+  const q = (s, r = document) => r.querySelector(s);
+  const qa = (s, r = document) => Array.from(r.querySelectorAll(s));
+
+  /* ---------- icons ---------- */
+  Object.assign(ICONS, {
+    control: { bg: 'linear-gradient(150deg,#f1f5f9,#94a3b8)', svg: '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 8.5h18"/><circle cx="7.6" cy="13" r="1.3"/><circle cx="12" cy="13" r="1.3"/><circle cx="16.4" cy="13" r="1.3"/><path d="M7.6 17h8.8"/>' },
+    powershell: { bg: 'linear-gradient(150deg,#0d5aa7,#012456)', svg: '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 9.5l3 2.5-3 2.5"/><path d="M12.5 15h4"/>' },
+    cmd: { bg: 'linear-gradient(150deg,#4b5563,#000000)', svg: '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 9.5l3 2.5-3 2.5"/><path d="M12.5 15h4"/>' },
+    users: { bg: 'linear-gradient(150deg,#a5b4fc,#4f46e5)', svg: '<circle cx="9" cy="9" r="3"/><path d="M3.6 19a5.4 5.4 0 0 1 10.8 0"/><path d="M16 7.2a3 3 0 0 1 0 5.6M17.2 19a5.4 5.4 0 0 0-2-4.2"/>' }
+  });
+
+  /* ---------- Windows-style paths over the real file system ---------- */
+  const HOME = 'C:\\Users\\Youssef';
+  const TOTAL = 137438953472; /* 128 GB */
+  function normDots(p) {
+    const out = [];
+    String(p).split('/').forEach(s => {
+      if (!s || s === '.') return;
+      if (s === '..') { out.pop(); return; }
+      out.push(s);
+    });
+    return '/' + out.join('/');
+  }
+  function toWin(p) { const n = normDots(p); return n === '/' ? HOME : HOME + n.replace(/\//g, '\\'); }
+  function parsePath(arg, cwd) {
+    let v = String(arg == null ? '' : arg).trim().replace(/^["']|["']$/g, '');
+    if (!v) return cwd;
+    v = v.replace(/\//g, '\\');
+    const up = v.toUpperCase();
+    if (up === 'C:' || up === 'C:\\' || up === '\\' || up === '~') return '/';
+    if (/^C:\\USERS\\YOUSSEF(\\|$)/.test(up)) return normDots('/' + v.slice(HOME.length).replace(/\\/g, '/'));
+    if (/^C:\\/.test(up)) return normDots('/' + v.slice(3).replace(/\\/g, '/'));
+    if (v.charAt(0) === '\\') return normDots('/' + v.slice(1).replace(/\\/g, '/'));
+    return normDots(cwd + '/' + v.replace(/\\/g, '/'));
+  }
+  const bytesOf = s => { try { return new Blob([s || '']).size; } catch (e) { return (s || '').length; } };
+  function usedBytes() { let b = 0; FS.walk(n => { if (n.type === 'file') b += bytesOf(n.content); }); return b; }
+  function mtimeOf(p, node) {
+    if (node && node.mtime) return node.mtime;
+    let h = 0; const s = String(p);
+    for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) >>> 0;
+    return Date.now() - (h % (40 * 86400000)) - 3600000;
+  }
+  function winDate(ts) {
+    const d = new Date(ts);
+    const dt = new Intl.DateTimeFormat('en-GB', { timeZone: TZ, day: '2-digit', month: '2-digit', year: 'numeric' }).format(d);
+    const tm = new Intl.DateTimeFormat('en-US', { timeZone: TZ, hour: '2-digit', minute: '2-digit', hour12: true }).format(d);
+    return { dt, tm };
+  }
+  function sortItems(list) {
+    return (list || []).slice().sort((a, b) => (a.type === b.type ? a.name.localeCompare(b.name) : a.type === 'folder' ? -1 : 1));
+  }
+  function touchNode(p) { const n = FS.get(p); if (n) { n.mtime = Date.now(); FS.save(); } }
+  const GROUP_SEP = n => (n >= 1000 ? String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ',') : String(n));
+
+  /* ---------- shared console shell ---------- */
+  function consoleApp(cfg) {
+    return {
+      name: cfg.name, icon: cfg.icon, size: [780, 470], kw: cfg.kw,
+      mount(body, win) {
+        let cwd = '/';
+        const hist = []; let hi = -1;
+        body.innerHTML = '<div class="term cp-term ' + (cfg.kind === 'ps' ? 'ps-console' : 'cmd-console') + ' no-i18n">'
+          + '<div class="out"></div>'
+          + '<div class="term-in"><span class="ps"></span><input autocomplete="off" spellcheck="false" autocapitalize="off" autocorrect="off"></div></div>';
+        const term = q('.term', body), out = q('.out', body), inp = q('input', body), psEl = q('.ps', body);
+        const print = (html, cls) => {
+          const d = document.createElement('div');
+          d.className = 'ln ' + (cls || '');
+          d.innerHTML = html;
+          out.appendChild(d);
+          term.scrollTop = term.scrollHeight;
+        };
+        const blank = () => print('&nbsp;');
+        const setPs = () => { psEl.textContent = (cfg.kind === 'ps' ? 'PS ' + toWin(cwd) : toWin(cwd)) + '> '; };
+
+        /* --- helpers that touch the real file system --- */
+        const op = {
+          lsWin(arg, showPath) {
+            const p = parsePath(arg, cwd);
+            const d = FS.dir(p);
+            if (!d) { print('Cannot find path \'' + esc(toWin(p)) + '\' because it does not exist.', 'err'); return; }
+            if (showPath) blank();
+            if (showPath) print('<span class="dim">&nbsp; &nbsp; Directory: ' + esc(toWin(p)) + '</span>');
+            blank();
+            print('<span class="dim">Mode                 LastWriteTime         Length Name</span>');
+            print('<span class="dim">----                 -------------         ------ ----</span>');
+            const items = sortItems(d.children);
+            if (!items.length) { blank(); return; }
+            items.forEach(it => {
+              const full = (p === '/' ? '' : p) + '/' + it.name;
+              const { dt, tm } = winDate(mtimeOf(full, it));
+              const mode = it.type === 'folder' ? 'd-----' : '-a----';
+              const stamp = dt + '  ' + tm;
+              const len = it.type === 'folder' ? '            ' : String(bytesOf(it.content)).padStart(12);
+              print(mode + '         ' + stamp + ' ' + len + ' ' + esc(it.name));
+            });
+            blank();
+          },
+          lsDos(arg) {
+            const p = parsePath(arg, cwd);
+            const d = FS.dir(p);
+            if (!d) { print('File Not Found', 'err'); return; }
+            blank();
+            print(' Volume in drive C has no label.');
+            print(' Volume Serial Number is 27A1-10B4');
+            blank();
+            print(' Directory of ' + esc(toWin(p)));
+            blank();
+            const items = sortItems(d.children);
+            let files = 0, dirs = 0, fbytes = 0;
+            items.forEach(it => {
+              const full = (p === '/' ? '' : p) + '/' + it.name;
+              const { dt, tm } = winDate(mtimeOf(full, it));
+              if (it.type === 'folder') {
+                dirs++;
+                print(dt + '  ' + tm + '    <DIR>          ' + esc(it.name));
+              } else {
+                const b = bytesOf(it.content);
+                files++; fbytes += b;
+                print(dt + '  ' + tm + ' ' + String(GROUP_SEP(b)).padStart(16) + ' ' + esc(it.name));
+              }
+            });
+            const free = Math.max(0, TOTAL - usedBytes());
+            print(String(files).padStart(16) + ' File(s) ' + String(GROUP_SEP(fbytes)).padStart(16) + ' bytes');
+            print(String(dirs).padStart(16) + ' Dir(s)  ' + String(GROUP_SEP(free)).padStart(16) + ' bytes free');
+            blank();
+          },
+          cd(arg, quiet) {
+            const p = arg ? parsePath(arg, cwd) : '/';
+            if (FS.dir(p)) { cwd = p; setPs(); return true; }
+            print('The system cannot find the path specified: ' + esc(arg || ''), 'err');
+            return false;
+          },
+          read(arg) {
+            if (!arg) { print('The syntax of the command is incorrect.', 'err'); return; }
+            const p = parsePath(arg, cwd);
+            const n = FS.get(p);
+            if (!n) { print('File not found: ' + esc(arg), 'err'); return; }
+            if (n.type === 'folder') { print('Access is denied: ' + esc(arg) + ' is a directory.', 'err'); return; }
+            print(esc(n.content || '').replace(/\n/g, '<br>') || '<span class="dim">(empty file)</span>');
+          },
+          mkdir(arg) {
+            if (!arg) { print('The syntax of the command is incorrect.', 'err'); return; }
+            const p = parsePath(arg, cwd);
+            if (FS.dir(p)) { print('A subdirectory or file ' + esc(arg) + ' already exists.', 'err'); return; }
+            FS.mkdir(p) ? print('Created ' + esc(toWin(p))) : print('Could not create ' + esc(arg), 'err');
+          },
+          mkfile(arg) {
+            if (!arg) { print('The syntax of the command is incorrect.', 'err'); return; }
+            const p = parsePath(arg, cwd);
+            if (FS.get(p)) { print(esc(arg) + ' already exists.', 'err'); return; }
+            FS.writeFile(p, '') ? print('Created ' + esc(toWin(p))) : print('Could not create ' + esc(arg), 'err');
+          },
+          write(arg, text) {
+            const p = parsePath(arg, cwd);
+            FS.writeFile(p, text) ? (touchNode(p), print('Wrote ' + esc(toWin(p)))) : print('Could not write ' + esc(arg), 'err');
+          },
+          del(arg) {
+            if (!arg) { print('The syntax of the command is incorrect.', 'err'); return; }
+            const p = parsePath(arg, cwd);
+            const n = FS.get(p);
+            if (!n) { print('Could Not Find ' + esc(arg), 'err'); return; }
+            if (n.type === 'folder' && (n.children || []).length) { print('The directory is not empty: ' + esc(arg), 'err'); return; }
+            FS.remove(p) ? print('Deleted ' + esc(toWin(p))) : print('Could not delete ' + esc(arg), 'err');
+          },
+          ren(a, b) {
+            if (!a || !b) { print('The syntax of the command is incorrect.', 'err'); return; }
+            const p = parsePath(a, cwd);
+            if (!FS.get(p)) { print('File not found: ' + esc(a), 'err'); return; }
+            FS.rename(p, b) ? print('Renamed to ' + esc(b)) : print('Could not rename', 'err');
+          },
+          copy(a, b) {
+            if (!a || !b) { print('The syntax of the command is incorrect.', 'err'); return; }
+            const src = parsePath(a, cwd);
+            const n = FS.get(src);
+            if (!n || n.type !== 'file') { print('File not found: ' + esc(a), 'err'); return; }
+            let dst = parsePath(b, cwd);
+            if (FS.dir(dst)) dst = normDots(dst + '/' + n.name);
+            FS.writeFile(dst, n.content || '', n.kind) ? (touchNode(dst), print('        1 file(s) copied.')) : print('Could not copy', 'err');
+          },
+          launch(name) {
+            const id = String(name || '').toLowerCase();
+            const hit = Apps[id] ? id : appList().find(a => Apps[a].name.toLowerCase() === id || (Apps[a].kw || '').split(/\s+/).includes(id));
+            if (hit) { WM.open(hit); print('Started ' + esc(Apps[hit].name)); }
+            else print('Cannot find the app \'' + esc(name || '') + '\'. Try: apps', 'err');
+          }
+        };
+
+        const stamp = () => { const d = new Date(); return winDate(d.getTime()); };
+
+        /* --- PowerShell command table --- */
+        const psHelp = [
+          ['help, Get-Help', 'this list'],
+          ['ls, dir, gci, Get-ChildItem [path]', 'list a folder'],
+          ['cd, Set-Location <path>', 'change folder (.. to go up, C:\\ to go to the root)'],
+          ['pwd, Get-Location', 'print the current folder'],
+          ['cat, type, Get-Content <file>', 'print a file'],
+          ['echo, Write-Output <text>', 'print text, or echo text > file to write a file'],
+          ['mkdir, md, New-Item <name>', 'create a folder'],
+          ['ni <file>', 'create an empty file'],
+          ['rm, del, Remove-Item <name>', 'delete a file or empty folder'],
+          ['ren <old> <new> · cp <src> <dst>', 'rename · copy'],
+          ['cls, clear, Clear-Host', 'clear the screen'],
+          ['Get-Date · whoami · ver', 'date, user, version'],
+          ['start, open <app> · apps', 'launch an app · list apps'],
+          ['exit', 'close this window']
+        ];
+        const ps = {
+          'help': () => { psHelp.forEach(r => print('  <b>' + esc(r[0]) + '</b>  — ' + esc(r[1]))); },
+          'get-help': function () { ps.help(); },
+          'ls': a => op.lsWin(a[0], true),
+          'dir': a => op.lsWin(a[0], true),
+          'gci': a => op.lsWin(a[0], true),
+          'get-childitem': a => op.lsWin(a[0], true),
+          'cd': a => op.cd(a[0]),
+          'set-location': a => op.cd(a[0]),
+          'pwd': () => print(esc(toWin(cwd))),
+          'get-location': () => print(esc(toWin(cwd))),
+          'cat': a => op.read(a[0]),
+          'type': a => op.read(a[0]),
+          'get-content': a => op.read(a[0]),
+          'mkdir': a => op.mkdir(a[0]),
+          'md': a => op.mkdir(a[0]),
+          'new-item': a => op.mkdir(a[0]),
+          'ni': a => op.mkfile(a[0]),
+          'rm': a => op.del(a[0]),
+          'del': a => op.del(a[0]),
+          'remove-item': a => op.del(a[0]),
+          'ren': a => op.ren(a[0], a[1]),
+          'rename-item': a => op.ren(a[0], a[1]),
+          'cp': a => op.copy(a[0], a[1]),
+          'copy': a => op.copy(a[0], a[1]),
+          'copy-item': a => op.copy(a[0], a[1]),
+          'cls': () => { out.innerHTML = ''; },
+          'clear': () => { out.innerHTML = ''; },
+          'clear-host': () => { out.innerHTML = ''; },
+          'get-date': () => { const s = stamp(); print(s.dt + ' ' + s.tm + ' (Africa/Cairo)'); },
+          'date': () => ps['get-date'](),
+          'whoami': () => print('nova\\youssef'),
+          'ver': () => print('NOVA PowerShell 7.4.1 · Desktop ' + (window.NOVA_VER || '27.11')),
+          'start': a => op.launch(a[0]),
+          'open': a => op.launch(a[0]),
+          'apps': () => print(appList().join(' · ')),
+          'get-process': () => print(WM.wins.length ? WM.wins.map(w => w.appId + '  ' + (Apps[w.appId] ? Apps[w.appId].name : w.appId)).join('<br>') : 'No windows are open.'),
+          'exit': () => WM.close(win)
+        };
+
+        /* --- Command Prompt command table --- */
+        const cmdHelp = [
+          ['DIR [path]', 'list the folder'],
+          ['CD <path>', 'change folder (CD .. to go up)'],
+          ['TYPE <file>', 'print a file'],
+          ['ECHO <text>', 'print text, or ECHO text > file to write a file'],
+          ['MD <name>', 'create a folder'],
+          ['DEL <name>', 'delete a file'],
+          ['REN <old> <new>', 'rename'],
+          ['COPY <src> <dst>', 'copy a file'],
+          ['CLS', 'clear the screen'],
+          ['VER · DATE · TIME · WHOAMI', 'version, date, time, user'],
+          ['START <app>', 'launch an app'],
+          ['EXIT', 'close this window']
+        ];
+        const cmd = {
+          'help': () => { cmdHelp.forEach(r => print('  ' + esc(r[0]) + '    ' + esc(r[1]))); blank(); },
+          'dir': a => op.lsDos(a[0]),
+          'ls': a => op.lsDos(a[0]),
+          'cd': a => { if (!a[0] || a[0] === '\\' || a[0] === '/') { cwd = '/'; setPs(); return; } op.cd(a[0]); },
+          'chdir': a => cmd['cd'](a),
+          'type': a => op.read(a[0]),
+          'cat': a => op.read(a[0]),
+          'md': a => op.mkdir(a[0]),
+          'mkdir': a => op.mkdir(a[0]),
+          'del': a => op.del(a[0]),
+          'erase': a => op.del(a[0]),
+          'ren': a => op.ren(a[0], a[1]),
+          'rename': a => op.ren(a[0], a[1]),
+          'copy': a => op.copy(a[0], a[1]),
+          'cls': () => { out.innerHTML = ''; },
+          'clear': () => { out.innerHTML = ''; },
+          'ver': () => { blank(); print('NOVA Desktop [Version 27.11.16384]'); blank(); },
+          'date': () => { const s = stamp(); print('The current date is: ' + s.dt); },
+          'time': () => { const s = stamp(); print('The current time is: ' + s.tm + ' (Africa/Cairo)'); },
+          'whoami': () => print('nova\\youssef'),
+          'start': a => op.launch(a[0]),
+          'apps': () => print(appList().join('  ')),
+          'exit': () => WM.close(win)
+        };
+
+        const table = cfg.kind === 'ps' ? ps : cmd;
+
+        /* --- one line in, results out --- */
+        function run(line) {
+          const raw = line.trim();
+          if (cfg.kind === 'ps') print('<span class="ps">' + esc('PS ' + toWin(cwd) + '>') + '</span> ' + esc(line));
+          else print('<span class="ps">' + esc(toWin(cwd) + '>') + '</span>' + esc(line));
+          if (!raw) return;
+          hist.push(raw); hi = hist.length;
+          const redir = raw.match(/^(?:echo|write-output)\s+([\s\S]+?)\s*>\s*(\S+)$/i);
+          if (redir) { op.write(redir[2], redir[1].replace(/^["']|["']$/g, '') + '\n'); return; }
+          const echo = raw.match(/^(?:echo|write-output)\s+([\s\S]*)$/i);
+          if (echo) { print(esc(echo[1].replace(/^["']|["']$/g, ''))); return; }
+          if (/^echo\.?$/i.test(raw) && cfg.kind === 'cmd') { blank(); return; }
+          const parts = raw.match(/"[^"]*"|\S+/g) || [];
+          const name = parts[0].toLowerCase();
+          const args = parts.slice(1).map(s => s.replace(/^"|"$/g, ''));
+          const fn = table[name];
+          if (fn) { try { fn(args); } catch (e) { print('Error: ' + esc(e.message), 'err'); } }
+          else if (cfg.kind === 'ps') print('<span class="err">' + esc(parts[0]) + '</span> : The term \'' + esc(parts[0]) + '\' is not recognized as a name of a cmdlet, function or operable program.<br>Type <b>help</b> for the list of commands.', 'err');
+          else print('\'' + esc(parts[0]) + '\' is not recognized as an internal or external command,<br>operable program or batch file.', 'err');
+        }
+
+        /* --- start screen --- */
+        if (cfg.kind === 'ps') {
+          print('<span style="color:#7fb8ff">NOVA PowerShell</span> · 7.4.1 · type <b>help</b> for the command list.');
+          print('<span class="dim">Files are the same ones in File Explorer and Notepad.</span>');
+        } else {
+          print('NOVA Desktop [Version 27.11.16384]');
+          print('<span class="dim">(c) NOVA. All rights reserved.</span>');
+          blank();
+        }
+        setPs();
+
+        inp.addEventListener('keydown', e => {
+          if (e.key === 'Enter') { run(inp.value); inp.value = ''; e.preventDefault(); }
+          else if (e.key === 'ArrowUp') { e.preventDefault(); if (hi > 0) { hi--; inp.value = hist[hi] || ''; } }
+          else if (e.key === 'ArrowDown') { e.preventDefault(); if (hi < hist.length - 1) { hi++; inp.value = hist[hi] || ''; } else { hi = hist.length; inp.value = ''; } }
+          else if (e.key === 'Tab') { e.preventDefault(); }
+        });
+        term.addEventListener('pointerup', e => {
+          if (e.target === inp) return;
+          if (!getSelection().toString()) { try { inp.focus(); } catch (err) { } }
+        });
+        setTimeout(() => { if (!COARSE) { try { inp.focus(); } catch (e) { } } }, 140);
+      }
+    };
+  }
+
+  Apps.powershell = consoleApp({ kind: 'ps', name: 'PowerShell', icon: 'powershell', kw: 'powershell ps shell command terminal console blue' });
+  Apps.cmd = consoleApp({ kind: 'cmd', name: 'Command Prompt', icon: 'cmd', kw: 'cmd command prompt dos shell console black dir cd echo type' });
+
+  /* ================= Control Panel ================= */
+  const CP_ITEMS = [
+    { id: 'system', label: 'System', icon: 'thispc', page: 'system', row: 'System', rowAr: 'النظام' },
+    { id: 'display', label: 'Display', icon: 'photos', page: 'system', row: 'Display', rowAr: 'العرض' },
+    { id: 'sound', label: 'Sound', icon: 'media', page: 'system', row: 'Sound', rowAr: 'الصوت' },
+    { id: 'network', label: 'Network', icon: 'browser', page: 'system', row: 'Network', rowAr: 'الشبكة' },
+    { id: 'datetime', label: 'Date and Time', icon: 'clock', page: 'time' },
+    { id: 'programs', label: 'Programs and Features', icon: 'store', page: 'apps' },
+    { id: 'users', label: 'User Accounts', icon: 'users', page: 'about', row: 'Device name', rowAr: 'اسم الجهاز' },
+    { id: 'personalize', label: 'Personalization', icon: 'paint', page: 'personalization' }
+  ];
+
+  /* flash the matching row once the Settings pane has rendered it */
+  function flashRow(rowEn, rowAr, tries) {
+    const left = tries == null ? 8 : tries;
+    const w = WM.wins.filter(x => x.appId === 'settings').pop();
+    if (!w) { if (left > 0) setTimeout(() => flashRow(rowEn, rowAr, left - 1), 140); return; }
+    const rows = qa('.set-row', w.body);
+    const hit = rows.find(r => {
+      const b = r.querySelector('b');
+      if (!b) return false;
+      const t = b.textContent.trim();
+      return t === rowEn || (rowAr && t === rowAr);
+    });
+    if (!hit) { if (left > 0) setTimeout(() => flashRow(rowEn, rowAr, left - 1), 140); return; }
+    try { hit.scrollIntoView({ block: 'center' }); } catch (e) { }
+    hit.classList.add('cp-flash');
+    setTimeout(() => hit.classList.remove('cp-flash'), 1700);
+  }
+
+  Apps.control = {
+    name: 'Control Panel', icon: 'control', size: [820, 560], kw: 'control panel system network display sound users programs date time settings classic',
+    mount(body) {
+      body.innerHTML = '<div class="cp">'
+        + '<div class="cp-bar"><span class="cp-crumb">Control Panel</span><span class="cp-sp"></span>'
+        + '<button class="cp-view" data-all="1">All Control Panel Items</button></div>'
+        + '<div class="cp-main"><div class="cp-side"><b>Control Panel Home</b>'
+        + CP_ITEMS.map(it => '<button data-side="' + it.id + '">' + esc(it.label) + '</button>').join('')
+        + '</div><div class="cp-grid">'
+        + CP_ITEMS.map(it => '<button class="cp-item" data-i="' + it.id + '">' + icon(it.icon) + '<span class="lbl">' + esc(it.label) + '</span></button>').join('')
+        + '</div></div>'
+        + '<div class="cp-foot">' + CP_ITEMS.length + ' items</div></div>';
+
+      const openItem = id => {
+        const it = CP_ITEMS.find(x => x.id === id);
+        if (!it) return;
+        WM.open('settings', { page: it.page });
+        if (it.row) flashRow(it.row, it.rowAr);
+      };
+      qa('[data-i]', body).forEach(b => { b.onclick = () => openItem(b.dataset.i); });
+      qa('[data-side]', body).forEach(b => { b.onclick = () => openItem(b.dataset.side); });
+      const all = q('[data-all]', body);
+      if (all) all.onclick = () => { WM.open('settings', { page: 'apps' }); flashRow('Apps', 'التطبيقات'); };
+    }
+  };
+
+  /* ================= put both consoles and the panel on the desktop ================= */
+  const NEW_APPS = ['control', 'powershell', 'cmd'];
+  try {
+    const flag = 'nova.win.v2711apps';
+    if (!localStorage.getItem(flag)) {
+      State.desktop = (State.desktop || []).slice();
+      State.pinned = (State.pinned || []).slice();
+      NEW_APPS.forEach(id => {
+        if (State.desktop.indexOf(id) < 0) State.desktop.push(id);
+        if (State.pinned.indexOf(id) < 0) State.pinned.push(id);
+      });
+      if (typeof saveState === 'function') saveState();
+      localStorage.setItem(flag, '1');
+      setTimeout(() => {
+        try { renderDesktopIcons(); renderTaskbar(); } catch (e) { }
+      }, 0);
+    }
+  } catch (e) { }
 })();
 
 </script>
