@@ -2249,7 +2249,9 @@
     patchTerminal();
     patchTerminalShell();
     patchPhotos();
-    patchTaskmgr();
+    /* v27.12: Task Manager now reports honestly inside the app itself (open windows,
+       shell services, no invented CPU or memory), so the older layer override that
+       used to replace its window is retired - it was hiding the app's own version. */
     patchMedia();
     patchDesktopIcons();
     patchWindowControls();
