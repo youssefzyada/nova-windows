@@ -569,6 +569,7 @@
       enhanceAppsPage(main);
       fixVersion(main);
       try { decorateSystemPane(main); } catch (e) { }
+      if (!main._v27dec) { main._v27dec = true; new MutationObserver(() => { try { decorateSystemPane(main); } catch (e) { } }).observe(main, { childList: true, subtree: true }); }
       // v27.5: the Sound slider drives the running media player, not just the next one
       if (!main._v27vol) {
         main._v27vol = true;
