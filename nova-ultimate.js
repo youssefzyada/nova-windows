@@ -147,7 +147,8 @@
         <span><kbd>Esc</kbd> Close</span>
       </div>
     </section>`;
-  document.body.appendChild(overlay);
+  /* inside #screen so the language layer translates it like the rest of the desktop */
+  (document.getElementById('screen') || document.body).appendChild(overlay);
   const input = $('#nsInput', overlay);
   const bodyEl = $('#nsBody', overlay);
 
