@@ -4,10 +4,16 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1, user-scalable=no">
 <meta name="theme-color" content="#0b1220">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<title>NOVA v27.12</title>
-<link rel="stylesheet" href="style.css?v=27.12">
-<link rel="stylesheet" href="v2.css?v=27.12">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="NOVA">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>NOVA Desktop v27.13</title>
+<link rel="stylesheet" href="style.css?v=27.13">
+<link rel="stylesheet" href="v2.css?v=27.13">
+<link rel="stylesheet" href="nova-studio.css?v=27.13">
 <style>
 /* ============================================================
    NOVA — v3.1 layer (CSS)
@@ -412,10 +418,10 @@
     <div class="boot-spin"></div>
   </div>
 </div>
-<script src="app.js?v=27.12"></script>
-<script src="apps.js?v=27.12"></script>
-<script src="apps2.js?v=27.12"></script>
-<script src="v2.js?v=27.12"></script>
+<script src="app.js?v=27.13"></script>
+<script src="apps.js?v=27.13"></script>
+<script src="apps2.js?v=27.13"></script>
+<script src="v2.js?v=27.13"></script>
 <script>
 /* ============================================================
    NOVA — v3.1 layer (behaviour)
@@ -426,7 +432,7 @@
    Loads after v2.js; nothing earlier is removed.
    ============================================================ */
 (function () {
-  const VER = '27.12';
+  const VER = '27.13';
   window.NOVA_VER = VER;
   const q = (s, r = document) => r.querySelector(s);
   const qa = (s, r = document) => Array.from(r.querySelectorAll(s));
@@ -2249,9 +2255,9 @@
     patchTerminal();
     patchTerminalShell();
     patchPhotos();
-    /* v27.12: Task Manager now reports honestly inside the app itself (open windows,
-       shell services, no invented CPU or memory), so the older layer override that
-       used to replace its window is retired - it was hiding the app's own version. */
+    /* v27.13: Task Manager reports honestly inside the app itself (open windows, shell
+       services, no invented CPU or memory), so the older layer override that used to
+       replace its window is retired - it was hiding the app's own version. */
     patchMedia();
     patchDesktopIcons();
     patchWindowControls();
@@ -2532,7 +2538,7 @@
           'get-date': () => { const s = stamp(); print(s.dt + ' ' + s.tm + ' (Africa/Cairo)'); },
           'date': () => ps['get-date'](),
           'whoami': () => print('nova\\youssef'),
-          'ver': () => print('NOVA PowerShell 7.4.1 · Desktop ' + (window.NOVA_VER || '27.12')),
+          'ver': () => print('NOVA PowerShell 7.4.1 · Desktop ' + (window.NOVA_VER || '27.13')),
           'start': a => op.launch(a[0]),
           'open': a => op.launch(a[0]),
           'apps': () => print(appList().join(' · ')),
@@ -2572,7 +2578,7 @@
           'copy': a => op.copy(a[0], a[1]),
           'cls': () => { out.innerHTML = ''; },
           'clear': () => { out.innerHTML = ''; },
-          'ver': () => { blank(); print('NOVA Desktop [Version 27.12.16384]'); blank(); },
+          'ver': () => { blank(); print('NOVA Desktop [Version 27.13.16384]'); blank(); },
           'date': () => { const s = stamp(); print('The current date is: ' + s.dt); },
           'time': () => { const s = stamp(); print('The current time is: ' + s.tm + ' (Africa/Cairo)'); },
           'whoami': () => print('nova\\youssef'),
@@ -2609,7 +2615,7 @@
           print('<span style="color:#7fb8ff">NOVA PowerShell</span> · 7.4.1 · type <b>help</b> for the command list.');
           print('<span class="dim">Files are the same ones in File Explorer and Notepad.</span>');
         } else {
-          print('NOVA Desktop [Version 27.12.16384]');
+          print('NOVA Desktop [Version 27.13.16384]');
           print('<span class="dim">(c) NOVA. All rights reserved.</span>');
           blank();
         }
@@ -2728,5 +2734,6 @@
 })();
 
 </script>
+<script src="nova-studio.js?v=27.13"></script>
 </body>
 </html>

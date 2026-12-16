@@ -1,0 +1,18 @@
+{
+  "id": "./",
+  "name": "NOVA Desktop",
+  "short_name": "NOVA",
+  "description": "A futuristic browser-based desktop environment by NOVA.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "display_override": ["standalone", "fullscreen", "minimal-ui"],
+  "background_color": "#070d1b",
+  "theme_color": "#0b1220",
+  "orientation": "any",
+  "icons": [
+    { "src": "nova-mark-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
