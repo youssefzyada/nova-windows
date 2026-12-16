@@ -5,9 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1, user-scalable=no">
 <meta name="theme-color" content="#0b1220">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<title>NOVA v27.7</title>
-<link rel="stylesheet" href="style.css?v=27.7">
-<link rel="stylesheet" href="v2.css?v=27.7">
+<title>NOVA v27.8</title>
+<link rel="stylesheet" href="style.css?v=27.8">
+<link rel="stylesheet" href="v2.css?v=27.8">
 <style>
 /* ============================================================
    NOVA — v3 layer (CSS)
@@ -369,10 +369,10 @@
     <div class="boot-spin"></div>
   </div>
 </div>
-<script src="app.js?v=27.7"></script>
-<script src="apps.js?v=27.7"></script>
-<script src="apps2.js?v=27.7"></script>
-<script src="v2.js?v=27.7"></script>
+<script src="app.js?v=27.8"></script>
+<script src="apps.js?v=27.8"></script>
+<script src="apps2.js?v=27.8"></script>
+<script src="v2.js?v=27.8"></script>
 <script>
 /* ============================================================
    NOVA — v3 layer (behaviour)
@@ -383,7 +383,7 @@
    Loads after v2.js; nothing earlier is removed.
    ============================================================ */
 (function () {
-  const VER = '27.7';
+  const VER = '27.8';
   window.NOVA_VER = VER;
   const q = (s, r = document) => r.querySelector(s);
   const qa = (s, r = document) => Array.from(r.querySelectorAll(s));
@@ -2005,38 +2005,16 @@
   }
 
   /* ---------- the lock screen opens by itself after a short load ---------- */
-  function lockCountdownUI() {
-    const l = q('#lockScreen');
-    if (!l) return null;
-    let box = q('#bootCountdown', l);
-    if (!box) {
-      box = document.createElement('div');
-      box.id = 'bootCountdown';
-      box.style.cssText = 'position:absolute;left:50%;transform:translateX(-50%);top:46%;'
-        + 'display:flex;flex-direction:column;align-items:center;gap:8px;font-size:12px;color:#c8d4ff;letter-spacing:.2px';
-      box.innerHTML = '<span class="bc-text"></span><span style="display:block;width:132px;height:3px;border-radius:2px;background:rgba(255,255,255,.18);overflow:hidden">'
-        + '<i class="bc-bar" style="display:block;height:100%;width:0%;background:linear-gradient(90deg,#5b8cff,#9ec1ff)"></i></span>';
-      l.appendChild(box);
-    }
-    box.style.display = 'flex';
-    return box;
-  }
   function runLockCountdown() {
-    const seconds = (typeof State === 'object' && typeof State.lockDelay === 'number') ? State.lockDelay : 5;
-    if (!seconds || typeof locked === 'undefined' || !locked) return;
-    const box = lockCountdownUI();
-    if (!box) return;
-    const txt = box.querySelector('.bc-text'), bar = box.querySelector('.bc-bar');
-    const started = Date.now(), total = seconds * 1000;
-    const tick = () => {
-      if (typeof locked === 'undefined' || !locked) { box.style.display = 'none'; return; }
-      const left = Math.max(0, total - (Date.now() - started));
-      if (txt) txt.textContent = (lang() === 'ar' ? 'جارٍ الفتح بعد ' : 'Opening in ') + Math.ceil(left / 1000) + (lang() === 'ar' ? ' ثوانٍ' : 's');
-      if (bar) bar.style.width = (100 - (left / total) * 100).toFixed(1) + '%';
-      if (left <= 0) { box.style.display = 'none'; try { unlock(); } catch (e) { } return; }
-      setTimeout(tick, 100);
-    };
-    tick();
+    // v27.8: the lock screen simply holds for five seconds and opens itself.
+    // No counter, no progress bar - just the NOVA lock screen.
+    if (typeof locked === 'undefined' || !locked) return;
+    const stale = q('#bootCountdown');
+    if (stale) stale.style.display = 'none';
+    setTimeout(() => {
+      if (typeof locked === 'undefined' || !locked) return;
+      try { unlock(); } catch (e) { }
+    }, 5000);
   }
   function patchBootLock() {
     if (window._v27lockWatch) return;
@@ -2071,9 +2049,7 @@
     if (q('[data-v27scale]', main)) return;
     const ar = lang() === 'ar';
     const scales = [['0.8', '80%'], ['0.9', '90%'], ['1', '100%'], ['1.1', '110%'], ['1.25', '125%']];
-    const locks = [['5', ar ? '٥ ثوانٍ' : '5 seconds'], ['2', ar ? 'ثانيتان' : '2 seconds'], ['0', ar ? 'بدون' : 'Off']];
     const cur = uiScale();
-    const lockCur = (typeof State === 'object' && typeof State.lockDelay === 'number') ? State.lockDelay : 5;
     const row = document.createElement('div');
     row.className = 'set-row';
     row.setAttribute('data-v27scale', '1');
@@ -2081,14 +2057,9 @@
       + '<p>' + (ar ? 'يكبّر أو يصغّر الواجهة كلها — النوافذ وشريط المهام وكل التطبيقات. الحالي ' : 'Scales the whole desktop — windows, taskbar and every app. Currently ')
       + Math.round(cur * 100) + '%</p></div>'
       + '<div class="seg">' + scales.map(x => '<button data-sc="' + x[0] + '" class="' + (Math.abs(Number(x[0]) - cur) < 0.01 ? 'on' : '') + '">' + x[1] + '</button>').join('') + '</div>';
-    const row2 = document.createElement('div');
-    row2.className = 'set-row';
-    row2.innerHTML = '<div class="grow"><b>' + (ar ? 'شاشة القفل عند التشغيل' : 'Lock screen on start') + '</b>'
-      + '<p>' + (ar ? 'بتظهر أول ما الجهاز يفتح وتفتح لوحدها بعد المدة دي' : 'Shows when the device starts, then opens itself after this long') + '</p></div>'
-      + '<div class="seg">' + locks.map(x => '<button data-lk="' + x[0] + '" class="' + (Number(x[0]) === lockCur ? 'on' : '') + '">' + x[1] + '</button>').join('') + '</div>';
     const anchor = q('.set-row', main);
-    if (anchor && anchor.parentNode) { anchor.parentNode.insertBefore(row, anchor); anchor.parentNode.insertBefore(row2, anchor); }
-    else { main.appendChild(row); main.appendChild(row2); }
+    if (anchor && anchor.parentNode) { anchor.parentNode.insertBefore(row, anchor); }
+    else { main.appendChild(row); }
     qa('[data-sc]', row).forEach(b => b.onclick = () => {
       State.scale = Number(b.dataset.sc);
       try { saveState(); } catch (e) { }
@@ -2096,11 +2067,6 @@
       qa('[data-sc]', row).forEach(x => x.classList.toggle('on', x === b));
       const p = q('p', row);
       if (p) p.textContent = (ar ? 'يكبّر أو يصغّر الواجهة كلها — النوافذ وشريط المهام وكل التطبيقات. الحالي ' : 'Scales the whole desktop — windows, taskbar and every app. Currently ') + Math.round(uiScale() * 100) + '%';
-    });
-    qa('[data-lk]', row2).forEach(b => b.onclick = () => {
-      State.lockDelay = Number(b.dataset.lk);
-      try { saveState(); } catch (e) { }
-      qa('[data-lk]', row2).forEach(x => x.classList.toggle('on', x === b));
     });
   }
 
