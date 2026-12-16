@@ -5,12 +5,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1, user-scalable=no">
 <meta name="theme-color" content="#0b1220">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<title>NOVA v27.11</title>
-<link rel="stylesheet" href="style.css?v=27.11">
-<link rel="stylesheet" href="v2.css?v=27.11">
+<title>NOVA v27.12</title>
+<link rel="stylesheet" href="style.css?v=27.12">
+<link rel="stylesheet" href="v2.css?v=27.12">
 <style>
 /* ============================================================
-   NOVA — v3 layer (CSS)
+   NOVA — v3.1 layer (CSS)
    Landscape-only on phones + fit fixes so the whole desktop is
    visible on short landscape screens (844x390, 915x412).
    Loads after style.css and v2.css; nothing earlier is removed.
@@ -263,7 +263,7 @@
 .wp-th{ height:72px }
 .swatches{ gap:10px }
 
-/* ---------- v27.11: Control Panel + consoles ---------- */
+/* ---------- v27.12: Control Panel + consoles ---------- */
 .cp{display:flex;flex-direction:column;height:100%;min-height:0;background:#f4f4f4;color:#1b1b1b;
   font-family:"Segoe UI",system-ui,-apple-system,sans-serif}
 .cp-bar{display:flex;align-items:center;gap:10px;padding:7px 10px;background:linear-gradient(#fdfdfd,#ececec);
@@ -412,21 +412,21 @@
     <div class="boot-spin"></div>
   </div>
 </div>
-<script src="app.js?v=27.11"></script>
-<script src="apps.js?v=27.11"></script>
-<script src="apps2.js?v=27.11"></script>
-<script src="v2.js?v=27.11"></script>
+<script src="app.js?v=27.12"></script>
+<script src="apps.js?v=27.12"></script>
+<script src="apps2.js?v=27.12"></script>
+<script src="v2.js?v=27.12"></script>
 <script>
 /* ============================================================
-   NOVA — v3 layer (behaviour)
+   NOVA — v3.1 layer (behaviour)
    1. landscape-only gate on phones (rotate screen in portrait)
    2. keeps every window inside the desktop on any screen shape
    3. Settings > System update keeps working after other nav clicks
-   4. About / neofetch report the running version (2.0)
+   4. About / neofetch report the running version (27.12)
    Loads after v2.js; nothing earlier is removed.
    ============================================================ */
 (function () {
-  const VER = '27.11';
+  const VER = '27.12';
   window.NOVA_VER = VER;
   const q = (s, r = document) => r.querySelector(s);
   const qa = (s, r = document) => Array.from(r.querySelectorAll(s));
@@ -1202,7 +1202,7 @@
   const AR_MONTHS = { January: 'يناير', February: 'فبراير', March: 'مارس', April: 'أبريل', May: 'مايو', June: 'يونيو', July: 'يوليو', August: 'أغسطس', September: 'سبتمبر', October: 'أكتوبر', November: 'نوفمبر', December: 'ديسمبر' };
   const AR_DOW = ['ح', 'ن', 'ث', 'ر', 'خ', 'ج', 'س'];
 
-  /* v27.11 additions */
+  /* v27.12 additions */
   Object.assign(AR, {
     'Control Panel': 'لوحة التحكم',
     'Control Panel Home': 'الصفحة الرئيسية للوحة التحكم',
@@ -2283,7 +2283,7 @@
   window.NOVA_V3 = { version: VER, clampWin, removeApp, restoreApp, setLang, applyLang };
 })();
 
-/* ================= v27.11: Control Panel, PowerShell, Command Prompt ================= */
+/* ================= v27.12: Control Panel, PowerShell, Command Prompt ================= */
 (function () {
   if (window.__v2711) return;
   window.__v2711 = true;
@@ -2530,7 +2530,7 @@
           'get-date': () => { const s = stamp(); print(s.dt + ' ' + s.tm + ' (Africa/Cairo)'); },
           'date': () => ps['get-date'](),
           'whoami': () => print('nova\\youssef'),
-          'ver': () => print('NOVA PowerShell 7.4.1 · Desktop ' + (window.NOVA_VER || '27.11')),
+          'ver': () => print('NOVA PowerShell 7.4.1 · Desktop ' + (window.NOVA_VER || '27.12')),
           'start': a => op.launch(a[0]),
           'open': a => op.launch(a[0]),
           'apps': () => print(appList().join(' · ')),
@@ -2570,7 +2570,7 @@
           'copy': a => op.copy(a[0], a[1]),
           'cls': () => { out.innerHTML = ''; },
           'clear': () => { out.innerHTML = ''; },
-          'ver': () => { blank(); print('NOVA Desktop [Version 27.11.16384]'); blank(); },
+          'ver': () => { blank(); print('NOVA Desktop [Version 27.12.16384]'); blank(); },
           'date': () => { const s = stamp(); print('The current date is: ' + s.dt); },
           'time': () => { const s = stamp(); print('The current time is: ' + s.tm + ' (Africa/Cairo)'); },
           'whoami': () => print('nova\\youssef'),
@@ -2607,7 +2607,7 @@
           print('<span style="color:#7fb8ff">NOVA PowerShell</span> · 7.4.1 · type <b>help</b> for the command list.');
           print('<span class="dim">Files are the same ones in File Explorer and Notepad.</span>');
         } else {
-          print('NOVA Desktop [Version 27.11.16384]');
+          print('NOVA Desktop [Version 27.12.16384]');
           print('<span class="dim">(c) NOVA. All rights reserved.</span>');
           blank();
         }

@@ -401,40 +401,56 @@ Apps.weather = {
 
 /* ================= Task manager ================= */
 Apps.taskmgr = {
-  name: 'Task manager', icon: 'taskmgr', size: [720, 520], kw: 'processes performance cpu memory', single: true,
+  name: 'Task manager', icon: 'taskmgr', size: [760, 540], kw: 'processes performance cpu memory', single: true,
   mount(body, win) {
-    let fps = 60, last = performance.now(), frames = 0;
+    const startedAt = performance.now();
+    let fps = 0, lastFrame = performance.now(), frameCount = 0, raf = 0;
     body.innerHTML = `<div class="tm">
       <div class="tm-head">
-        <div class="tm-stat"><b id="sCpu">—</b><span>CPU</span></div>
-        <div class="tm-stat"><b id="sMem">—</b><span>Memory</span></div>
-        <div class="tm-stat"><b id="sFps">—</b><span>Frame rate</span></div>
-        <div class="tm-stat"><b id="sUp">—</b><span>Uptime</span></div>
+        <div class="tm-stat"><b id="sCpu">N/A</b><span>Host CPU · unavailable in browser</span></div>
+        <div class="tm-stat"><b id="sMem">—</b><span>Browser JS heap · when supported</span></div>
+        <div class="tm-stat"><b id="sFps">—</b><span>Shell frame rate</span></div>
+        <div class="tm-stat"><b id="sUp">—</b><span>Session uptime</span></div>
       </div>
-      <div class="tm-table"><div class="tm-row head"><span>Name</span><span>Status</span><span>CPU</span><span>Memory</span></div><div class="rows"></div></div>
+      <div class="tm-toolbar"><div><b>Apps running in NOVA</b><span class="muted" id="tmCount"> — </span></div><button class="btn" id="tmRefresh" type="button">Refresh</button></div>
+      <div class="tm-table"><div class="tm-row head"><span>Application</span><span>Status</span><span>Kind</span><span>Memory</span></div><div class="rows"></div></div>
+      <div class="tm-footnote">NOVA is running inside your web browser. Browser security does not expose real Windows CPU usage or per-process memory, so unavailable values are not estimated.</div>
     </div>`;
     const rows = $('.rows', body);
-    let raf;
     function frame() {
-      frames++;
+      frameCount++;
       const now = performance.now();
-      if (now - last > 500) { fps = Math.round(frames * 1000 / (now - last)); frames = 0; last = now; }
+      if (now - lastFrame >= 1000) {
+        fps = Math.round(frameCount * 1000 / (now - lastFrame));
+        frameCount = 0; lastFrame = now;
+      }
       raf = requestAnimationFrame(frame);
     }
     frame();
     function draw() {
-      const mem = performance.memory ? (performance.memory.usedJSHeapSize / 1048576) : null;
-      $('#sCpu', body).textContent = Math.min(100, Math.round(6 + (60 - Math.min(60, fps)) * 1.4 + WM.wins.length * 2)) + '%';
-      $('#sMem', body).textContent = mem ? mem.toFixed(0) + ' MB' : 'n/a';
-      $('#sFps', body).textContent = fps + ' fps';
-      $('#sUp', body).textContent = Math.round(performance.now() / 1000) + 's';
-      const procs = WM.wins.map(w => ({ id: w.id, name: w.title, app: w.appId, icon: (Apps[w.appId] || {}).icon || 'folder', live: !w.min }));
-      const sys = [{ name: 'Desktop Window Manager', icon: 'settings' }, { name: 'NOVA Shell', icon: 'settings' }, { name: 'Audio Device Graph', icon: 'media' }];
-      rows.innerHTML = procs.map(p => `<div class="tm-row"><span class="nm">${icon(p.icon)}<span>${esc(p.name)}</span></span><span class="muted">${p.live ? 'Running' : 'Suspended'}</span><span>${(Math.random() * 3).toFixed(1)}%</span><span>${(8 + Math.random() * 26).toFixed(0)} MB</span></div>`).join('')
-        + sys.map(s => `<div class="tm-row"><span class="nm">${icon(s.icon)}<span>${esc(s.name)}</span></span><span class="muted">Running</span><span>${(Math.random() * 2).toFixed(1)}%</span><span>${(12 + Math.random() * 20).toFixed(0)} MB</span></div>`).join('');
+      const heap = performance.memory && Number.isFinite(performance.memory.usedJSHeapSize)
+        ? `${(performance.memory.usedJSHeapSize / 1048576).toFixed(1)} MB` : 'Unavailable';
+      $('#sMem', body).textContent = heap;
+      $('#sFps', body).textContent = `${fps || '—'} fps`;
+      const elapsed = Math.floor((performance.now() - startedAt) / 1000);
+      const hours = Math.floor(elapsed / 3600), minutes = Math.floor((elapsed % 3600) / 60), seconds = elapsed % 60;
+      $('#sUp', body).textContent = `${pad(hours)}:${pad(minutes)}:${pad(seconds)}`;
+      const windows = WM.wins.map(w => ({
+        name: w.title, icon: (Apps[w.appId] || {}).icon || 'folder',
+        status: w.min ? 'Minimized' : 'Running', kind: 'NOVA app'
+      }));
+      const services = [
+        { name: 'NOVA Desktop Shell', icon: 'settings', status: 'Running', kind: 'System' },
+        { name: 'Virtual File System', icon: 'explorer', status: 'Ready', kind: 'System' },
+        { name: 'Window Manager', icon: 'thispc', status: 'Running', kind: 'System' }
+      ];
+      const all = [...windows, ...services];
+      $('#tmCount', body).textContent = `${all.length} entries`;
+      rows.innerHTML = all.map(p => `<div class="tm-row"><span class="nm">${icon(p.icon)}<span>${esc(p.name)}</span></span><span class="muted">${p.status}</span><span>${p.kind}</span><span>Shared browser</span></div>`).join('');
     }
+    $('#tmRefresh', body).addEventListener('click', draw);
     draw();
-    const iv = setInterval(draw, 1400);
+    const iv = setInterval(draw, 1000);
     win.onClose = () => { clearInterval(iv); cancelAnimationFrame(raf); };
   }
 };
