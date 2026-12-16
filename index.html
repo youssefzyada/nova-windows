@@ -563,13 +563,13 @@
         }
         fixVersion(main);
         enhanceAppsPage(main);
-        try { decorateSystemPane(main); } catch (e) { }
+        try { decorateSystemPane(main); decorateAboutPane(main); } catch (e) { }
       });
       patchSettingsScroll(body, main, nav);
       enhanceAppsPage(main);
       fixVersion(main);
-      try { decorateSystemPane(main); } catch (e) { }
-      if (!main._v27dec) { main._v27dec = true; new MutationObserver(() => { try { decorateSystemPane(main); } catch (e) { } }).observe(main, { childList: true, subtree: true }); }
+      try { decorateSystemPane(main); decorateAboutPane(main); } catch (e) { }
+      if (!main._v27dec) { main._v27dec = true; new MutationObserver(() => { try { decorateSystemPane(main); decorateAboutPane(main); } catch (e) { } }).observe(main, { childList: true, subtree: true }); }
       // v27.5: the Sound slider drives the running media player, not just the next one
       if (!main._v27vol) {
         main._v27vol = true;
@@ -2127,6 +2127,22 @@
     };
     wrapped._v27html = true;
     window.openPath = wrapped;
+  }
+
+  function decorateAboutPane(main) {
+    const h = q('h2.set-h', main);
+    if (!h) return;
+    const title = (h.textContent || '').trim();
+    if (title !== 'About' && title !== 'حول') return;
+    if (q('[data-v27model]', main)) return;
+    const ar = lang() === 'ar';
+    const row = document.createElement('div');
+    row.className = 'set-row';
+    row.setAttribute('data-v27model', '1');
+    row.innerHTML = '<div class="grow"><b>' + (ar ? 'الموديل' : 'Model') + '</b><p>27.20</p></div>';
+    const anchor = q('.set-row', main);
+    if (anchor && anchor.parentNode) anchor.parentNode.insertBefore(row, anchor);
+    else main.appendChild(row);
   }
 
   /* ---------- the two Settings rows ---------- */
