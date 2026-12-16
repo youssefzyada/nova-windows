@@ -271,6 +271,52 @@
     push('Commands', cmdHits.map(x => x.row).filter(r => !best.has(r)).slice(0, 4));
     push('Recent searches', history.filter(h => norm(h).includes(q)).slice(0, 3).map(historyRow));
     render(groups);
+    if (q.length >= 2) queueWeb(raw);
+  }
+
+  /* ---------- real web results (Wikipedia + DuckDuckGo, both CORS-open) ---------- */
+  let webToken = 0;
+  function openWeb(url) {
+    try {
+      if (window.NOVA_BROWSER && window.NOVA_BROWSER.open) { window.NOVA_BROWSER.open(url); return; }
+    } catch (e) { }
+    window.open(url, '_blank', 'noopener');
+  }
+  async function queueWeb(raw) {
+    if (!window.NOVA_WEB) return;
+    const token = ++webToken;
+    const box = document.createElement('div');
+    box.className = 'ns-webbox';
+    box.innerHTML = '<div class="ns-group">Web results <span class="ns-webnote">Wikipedia · DuckDuckGo</span></div>'
+      + '<div class="ns-webstatus">Searching the web…</div>';
+    bodyEl.appendChild(box);
+    let res;
+    try { res = await window.NOVA_WEB.search(raw); } catch (e) { res = { results: [], sources: {}, errors: [String(e.message)] }; }
+    if (token !== webToken) return;              /* a newer query replaced this one */
+    if (!box.isConnected) return;
+    if (!res.results.length) {
+      box.querySelector('.ns-webstatus').textContent = 'The web sources returned nothing for this search.';
+      return;
+    }
+    const status = box.querySelector('.ns-webstatus');
+    status.remove();
+    let html = '';
+    res.results.forEach(r => {
+      const idx = rows.length;
+      rows.push({ cat: 'Web', type: 'web', name: r.title, desc: r.snippet, icon: 'browser', url: r.url, run: () => { close(); openWeb(r.url); } });
+      html += '<button class="ns-row" data-i="' + idx + '" type="button">'
+        + '<span class="ns-ic">' + icon('browser') + '</span>'
+        + '<span class="ns-txt"><span class="ns-name">' + esc(r.title) + '</span>'
+        + '<span class="ns-desc">' + esc(r.snippet) + '</span></span>'
+        + '<span class="ns-cat">' + esc(r.source) + '</span></button>';
+    });
+    const wrap = document.createElement('div');
+    wrap.innerHTML = html;
+    Array.from(wrap.children).forEach(el => {
+      box.appendChild(el);
+      el.addEventListener('click', () => { const r = rows[+el.dataset.i]; if (r) r.run(); });
+      el.addEventListener('pointermove', () => setActive(+el.dataset.i, false));
+    });
   }
 
   function render(groups) {

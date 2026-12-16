@@ -121,3 +121,13 @@
   .nb-time{ font-size:26px }
   .nb-page{ padding:14px 12px 24px }
 }
+
+/* ---------- v27.16: web results ---------- */
+.ns-webnote{ font-size:9.5px; letter-spacing:.4px; color:#7f93b3; text-transform:none; margin-inline-start:6px }
+.ns-webstatus{ padding:9px 12px; font-size:11.5px; color:#8fa3c0 }
+.ns-webbox .ns-row .ns-name{ font-weight:600 }
+.nb-srcnote{ font-size:11.5px; line-height:1.6; color:var(--text-dim); max-width:760px }
+.nb-wrow{ align-items:flex-start }
+.nb-wrow .nb-bt{ flex:0 0 34%; font-weight:600; white-space:normal; line-height:1.35 }
+.nb-wrow .nb-bu{ white-space:normal; line-height:1.45; font-size:11px; color:var(--text-dim) }
+.nb-wrow .nb-ba{ align-self:center }

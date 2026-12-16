@@ -141,7 +141,7 @@
         let url;
         if (raw.indexOf('nova://') === 0) url = raw;
         else if (looksLikeUrl(raw)) url = toUrl(raw) || raw;
-        else url = ENGINES[st.engine].q + encodeURIComponent(raw);
+        else url = 'nova://search?q=' + encodeURIComponent(raw);
 
         if (!(opts && opts.replace)) pushHist(t, url);
         else { t.hist[t.hi] = url; }
@@ -181,6 +181,7 @@
         if (t.url.indexOf('nova://') === 0) {
           const page = t.url.replace('nova://', '').split('?')[0];
           if (page === 'newtab') return drawNewTab();
+          if (page === 'search') return drawSearchPage(t);
           if (page === 'settings') return drawSettings();
           if (page === 'bookmarks') return drawBookmarksPage();
           if (page === 'history') return drawHistoryPage();
@@ -242,6 +243,34 @@
         const sb = $('#nbNewSearch', viewEl);
         sb.addEventListener('keydown', e => { if (e.key === 'Enter' && sb.value.trim()) go(sb.value); });
         $$('[data-go]', viewEl).forEach(b => b.onclick = () => go(b.dataset.go));
+      }
+
+      /* ---------- NOVA's own web results ---------- */
+      async function drawSearchPage(t) {
+        const q = decodeURIComponent((t.url.split('q=')[1] || '').split('&')[0] || '');
+        const engine = ENGINES[st.engine];
+        viewEl.innerHTML = '<div class="nb-page nb-srch">'
+          + '<h1>' + esc(q) + '</h1>'
+          + '<div class="nb-srcnote">Results from Wikipedia and DuckDuckGo — the sources that allow a page to read them. '
+          + 'Full ' + esc(engine.name) + ' results cannot be shown inside another site, so the button below opens them in your real browser.</div>'
+          + '<div class="nb-row" style="margin:10px 0 4px"><button class="btn" data-full="' + esc(engine.q + encodeURIComponent(q)) + '">Open full results in ' + esc(engine.name) + '</button>'
+          + '<button class="btn ghost" data-engine="' + esc(engine.q + encodeURIComponent(q)) + '">Try loading it inside NOVA</button></div>'
+          + '<div id="nbWebRes"><div class="nb-empty">Searching the web…</div></div></div>';
+        $$('[data-full]', viewEl).forEach(b => b.onclick = () => window.open(b.dataset.full, '_blank', 'noopener'));
+        $$('[data-engine]', viewEl).forEach(b => b.onclick = () => { const u = b.dataset.engine; t.url = u; t.err = null; t.loading = true; pushHist(t, u); recordVisit(u, u); drawTabs(); render(); });
+        const host = $('#nbWebRes', viewEl);
+        let res;
+        try { res = await window.NOVA_WEB ? await window.NOVA_WEB.search(q) : { results: [] }; } catch (e) { res = { results: [] }; }
+        if (!host || !host.isConnected) return;
+        if (!res.results.length) { host.innerHTML = '<div class="nb-empty">The web sources returned nothing for this search.</div>'; return; }
+        host.innerHTML = res.results.map(r => '<div class="nb-brow nb-wrow" data-url="' + esc(r.url) + '">' + favicon(r.url, 14)
+          + '<span class="nb-bt">' + esc(r.title) + '</span><span class="nb-bu">' + esc(r.snippet) + '</span>'
+          + '<span class="nb-hd">' + esc(r.source) + '</span>'
+          + '<span class="nb-ba"><button class="btn ghost" data-open-w="' + esc(r.url) + '">Open</button></span></div>').join('');
+        $$('[data-open-w]', viewEl).forEach(b => b.onclick = () => {
+          const u = b.dataset.openW;
+          const tab = cur(); tab.url = u; tab.err = null; tab.loading = true; pushHist(tab, u); recordVisit(u, u); drawTabs(); render();
+        });
       }
 
       /* ---------- error page ---------- */
@@ -470,5 +499,15 @@
     window.addEventListener('load', () => { restore(); setTimeout(restore, 300); setTimeout(restore, 1200); });
   })();
 
-  window.NOVA_BROWSER = { ENGINES };
+  window.NOVA_BROWSER = {
+    ENGINES,
+    /* open a URL in the NOVA browser window (used by the NOVA search panel) */
+    open(url) {
+      let w = WM.wins.filter(x => x.appId === 'browser').pop();
+      if (!w) w = WM.open('browser');
+      setTimeout(() => {
+        try { WM.focus(w); const inp = w.body.querySelector('.nb-url'); if (inp) { inp.value = url; inp.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true })); } } catch (e) { }
+      }, 260);
+    }
+  };
 })();
