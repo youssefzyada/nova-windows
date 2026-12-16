@@ -70,6 +70,7 @@
   const INTERNAL = { newtab: 'nova://newtab', settings: 'nova://settings', bookmarks: 'nova://bookmarks', history: 'nova://history', downloads: 'nova://downloads' };
 
   Apps.browser = {
+    _v27real: true,   /* keeps the older v27.6 browser patch from replacing this mount */
     name: 'Browser', icon: 'browser', size: [1080, 700], kw: 'internet web chrome edge search tabs bookmarks history downloads',
     mount(body, win) {
       const st = load();
