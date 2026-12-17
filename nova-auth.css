@@ -9,6 +9,7 @@ html.nova-locked, html.nova-locked body { overflow: hidden !important; }
 .ng-title { font-size: 21px; margin: 0 0 6px; font-weight: 700; }
 .ng-sub { font-size: 12.5px; line-height: 1.7; color: #9fb0cc; margin: 0 0 16px; }
 .ng-step { display: flex; flex-direction: column; gap: 8px; }
+.ng-step[hidden] { display: none !important; }
 .ng-lbl { font-size: 11px; color: #8fa1bf; }
 .ng-in { width: 100%; padding: 12px 13px; border-radius: 11px; border: 1px solid rgba(255,255,255,.14);
   background: rgba(255,255,255,.06); color: inherit; font: inherit; font-size: 14px; outline: none; }
