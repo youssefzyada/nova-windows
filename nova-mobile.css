@@ -1,0 +1,68 @@
+/* ============================================================
+   NOVA v27.33 - phone shell
+   On a phone viewport NOVA is a phone system: home screen, dock,
+   status bar, full-screen apps with a home bar. Desktop untouched.
+   ============================================================ */
+#novaPhone{ display:none }
+
+@media (max-width: 900px) and (pointer: coarse), (max-width: 900px) and (display-mode: standalone){
+  #screen > .desktop, #screen > .taskbar, #rotateGate, #novaAiFab{ display:none !important }
+
+  #novaPhone{
+    display:flex; flex-direction:column; position:fixed; inset:0; z-index:9200;
+    background:radial-gradient(120% 80% at 20% 0%, #1b2a52 0%, #0a1124 45%, #060a15 100%);
+    color:#eef3ff; font-family:"Segoe UI", system-ui, -apple-system, sans-serif;
+    padding:calc(6px + env(safe-area-inset-top)) 0 calc(6px + env(safe-area-inset-bottom));
+    overflow:hidden;
+  }
+  #novaPhone.hidden{ display:none !important }
+
+  .np-status{ display:flex; align-items:center; justify-content:space-between; padding:2px 18px 6px; font-size:12px; color:#dbe6ff }
+  .np-status .np-right{ display:flex; align-items:center; gap:6px }
+  .np-status svg{ width:15px; height:15px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round }
+  .np-batt{ display:flex; align-items:center; gap:4px; font-size:11px }
+
+  .np-pages{ flex:1 1 auto; display:flex; overflow-x:auto; overflow-y:hidden; scroll-snap-type:x mandatory;
+    -webkit-overflow-scrolling:touch; scrollbar-width:none }
+  .np-pages::-webkit-scrollbar{ display:none }
+  .np-page{ flex:0 0 100%; scroll-snap-align:start; padding:8px 14px 4px; box-sizing:border-box;
+    display:grid; grid-template-columns:repeat(4,1fr); grid-auto-rows:min-content; gap:16px 10px; align-content:start }
+
+  .np-app{ display:flex; flex-direction:column; align-items:center; gap:7px; background:none; border:0; padding:2px;
+    color:#eaf0fb; font:inherit; cursor:pointer; touch-action:manipulation }
+  .np-app .np-ic{ width:60px; height:60px; border-radius:16px; display:grid; place-items:center;
+    background:rgba(255,255,255,.08); border:1px solid rgba(255,255,255,.12); box-shadow:0 8px 18px rgba(0,0,0,.35) }
+  .np-app .np-ic svg{ width:30px; height:30px; fill:none; stroke:#cfe0ff; stroke-width:1.6; stroke-linecap:round; stroke-linejoin:round }
+  .np-app span{ font-size:10.5px; line-height:1.2; text-align:center; max-width:74px;
+    overflow:hidden; text-overflow:ellipsis; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical }
+  .np-app:active .np-ic{ transform:scale(.94) }
+
+  .np-hero{ grid-column:1 / -1; display:flex; align-items:center; gap:12px; padding:14px 16px; margin-bottom:2px;
+    border-radius:20px; border:1px solid rgba(122,162,255,.45);
+    background:linear-gradient(135deg,#2f6bff 0%,#5b8bff 55%,#7aa2ff 100%);
+    color:#fff; box-shadow:0 14px 34px rgba(35,80,200,.45); font:inherit; cursor:pointer; touch-action:manipulation }
+  .np-hero svg{ width:34px; height:34px; flex:0 0 auto; fill:none; stroke:#fff; stroke-width:1.7; stroke-linecap:round; stroke-linejoin:round }
+  .np-hero .np-htx{ display:flex; flex-direction:column; align-items:flex-start; gap:2px; text-align:start }
+  .np-hero b{ font-size:15px; font-weight:700; letter-spacing:.2px }
+  .np-hero small{ font-size:11px; color:rgba(255,255,255,.85) }
+
+  .np-dots{ display:flex; justify-content:center; gap:6px; padding:4px 0 8px }
+  .np-dot{ width:6px; height:6px; border-radius:50%; background:rgba(255,255,255,.28) }
+  .np-dot.on{ background:#eef3ff }
+  .np-dock{ display:flex; justify-content:center; gap:18px; margin:0 12px 6px; padding:10px 12px;
+    border-radius:22px; background:rgba(255,255,255,.09); border:1px solid rgba(255,255,255,.12);
+    backdrop-filter:blur(18px); -webkit-backdrop-filter:blur(18px) }
+  .np-dock .np-app .np-ic{ width:54px; height:54px; border-radius:15px; background:rgba(255,255,255,.12) }
+
+  .np-homebar{ display:none; position:fixed; left:0; right:0; bottom:0; height:calc(26px + env(safe-area-inset-bottom));
+    z-index:9600; align-items:flex-end; justify-content:center; padding-bottom:calc(6px + env(safe-area-inset-bottom));
+    background:linear-gradient(180deg, rgba(6,10,21,0) 0%, rgba(6,10,21,.85) 60%) }
+  #novaPhone.app-open .np-homebar{ display:flex }
+  .np-homebar button{ width:120px; height:5px; border-radius:99px; border:0; background:rgba(255,255,255,.75); cursor:pointer }
+
+  /* apps fill the screen on the phone */
+  .win:not(.min){ left:0 !important; top:0 !important; width:100vw !important;
+    height:calc(100vh - var(--kb,0px)) !important; border-radius:0 !important; max-width:none !important }
+  .win-bar{ height:44px }
+  .win-ctrls button{ width:44px; height:44px }
+}
