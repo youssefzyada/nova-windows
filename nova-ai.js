@@ -12,6 +12,8 @@
   const STORE = 'nova.ai.chat';
   const STT = 'https://flat-moon-35a6.youssefzyada4292.workers.dev/stt';
   const TTS = 'https://flat-moon-35a6.youssefzyada4292.workers.dev/tts';
+  const VISION = 'https://flat-moon-35a6.youssefzyada4292.workers.dev/vision';
+  const IMAGE = 'https://flat-moon-35a6.youssefzyada4292.workers.dev/image';
   const SYSTEM = 'You are NOVA, the assistant built into the NOVA desktop environment. '
     + 'Answer in the language the user writes in. Be direct and useful, no filler. '
     + 'When the user asks for something the desktop does, name the app (Browser, Files, Settings, Terminal).';
@@ -32,7 +34,12 @@
       return Array.isArray(v) ? v.slice(-40) : [];
     } catch { return []; }
   };
-  const save = msgs => { try { localStorage.setItem(STORE, JSON.stringify(msgs.slice(-40))); } catch {} };
+  const save = msgs => {
+    try {
+      const slim = msgs.slice(-40).map(m => m.img ? { role: m.role, content: m.content, ts: m.ts, hadImage: true } : m);
+      localStorage.setItem(STORE, JSON.stringify(slim));
+    } catch {}
+  };
 
   let history = [];
   let busy = false;
@@ -44,7 +51,10 @@
       + '  <div class="na-top"><span class="na-title">NOVA AI</span><span class="na-model">gemini · via NOVA</span>'
       + '    <span class="na-spacer"></span><button class="na-speak" id="naSpeak" type="button" title="Answer out loud">🔊</button><button class="na-new" type="button">New chat</button></div>'
       + '  <div class="na-log" id="naLog"></div>'
+      + '  <div class="na-attached" id="naAttached" hidden><img alt=""><span class="na-attname"></span><button type="button" class="na-attx" aria-label="Remove image">✕</button></div>'
       + '  <div class="na-compose">'
+      + '    <button class="na-attach" id="naAttach" type="button" aria-label="Send an image" title="Send an image"><svg viewBox="0 0 24 24"><path d="M21 12.5l-8.5 8.5a5 5 0 0 1-7-7L14 5.5a3.5 3.5 0 0 1 5 5l-8.5 8.5a2 2 0 0 1-3-3L16 7.5"/></svg></button>'
+      + '    <input type="file" id="naFile" accept="image/*" hidden>'
       + '    <button class="na-mic" id="naMic" type="button" aria-label="Talk to NOVA" title="Talk to NOVA"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0"/><path d="M12 18v3"/></svg></button>'
       + '    <textarea class="na-in" id="naIn" rows="1" placeholder="Ask NOVA anything…" autocomplete="off" spellcheck="false"></textarea>'
       + '    <button class="na-send" id="naSend" type="button" aria-label="Send"><svg viewBox="0 0 24 24"><path d="M4 12l16-8-6 8 6 8z"/></svg></button>'
@@ -62,22 +72,24 @@
         + '<button class="na-chip" type="button">اشرحلي الفرق بين SSD و HDD</button>'
         + '<button class="na-chip" type="button">Summarize what a service worker does</button>'
         + '<button class="na-chip" type="button">اكتبلي خطة مذاكرة أسبوع</button>'
+        + '<button class="na-chip" type="button">/image a NOVA logo on a dark blue background</button>'
         + '</div></div>';
       log.querySelectorAll('.na-chip').forEach(c => c.onclick = () => { input.value = c.textContent; sendNow(); });
     };
 
-    const bubble = (role, text, ts) => {
+    const bubble = (role, text, ts, img) => {
       const el = document.createElement('div');
       el.className = 'na-msg ' + (role === 'user' ? 'me' : 'ai');
+      const pic = img ? '<img class="na-shot" src="' + img + '" alt="attached image">' : '';
       el.innerHTML = '<div class="na-av">' + (role === 'user' ? 'Y' : 'N') + '</div>'
-        + '<div><div class="na-bub">' + fmt(text) + '</div><div class="na-time">' + clock(ts || Date.now()) + '</div></div>';
+        + '<div>' + pic + '<div class="na-bub">' + fmt(text) + '</div><div class="na-time">' + clock(ts || Date.now()) + '</div></div>';
       return el;
     };
 
     const render = () => {
       if (!history.length) { empty(); return; }
       log.innerHTML = '';
-      history.forEach(m => log.appendChild(bubble(m.role === 'user' ? 'user' : 'assistant', m.content, m.ts)));
+      history.forEach(m => log.appendChild(bubble(m.role === 'user' ? 'user' : 'assistant', m.content, m.ts, m.img)));
       log.scrollTop = log.scrollHeight;
     };
 
@@ -93,14 +105,16 @@
 
     async function sendNow() {
       const text = input.value.trim();
-      if (!text || busy) return;
+      const pic = attached ? attached.data : null;
+      if ((!text && !pic) || busy) return;
       clearError();
       busy = true;
       send.disabled = true;
       input.value = '';
       input.style.height = 'auto';
 
-      history.push({ role: 'user', content: text, ts: Date.now() });
+      setAttached(null);
+      history.push({ role: 'user', content: text || 'What is in this image?', ts: Date.now(), img: pic || undefined });
       save(history);
       render();
       log.scrollTop = log.scrollHeight;
@@ -111,10 +125,61 @@
       log.appendChild(thinking);
       log.scrollTop = log.scrollHeight;
 
+      if (!pic && /^\/image\s+/i.test(text)) {
+        try {
+          const r = await fetch(IMAGE, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'X-NOVA-Client': CLIENT },
+            body: JSON.stringify({ prompt: text.replace(/^\/image\s+/i, '').slice(0, 800) })
+          });
+          const j = await r.json().catch(() => ({}));
+          if (r.status === 404 || r.status === 405) throw new Error('Image generation is not switched on at the server yet.');
+          if (!r.ok || !j.image) throw new Error(j.error || 'Could not make that image.');
+          history.push({ role: 'assistant', content: 'Here is the image I made.', ts: Date.now(), img: j.image });
+          save(history);
+          thinking.remove();
+          render();
+          log.scrollTop = log.scrollHeight;
+        } catch (e) {
+          thinking.remove();
+          showError(String(e && e.message || e));
+          render();
+        } finally {
+          busy = false; send.disabled = false; input.focus();
+        }
+        return;
+      }
+
       const payload = {
         messages: history.map(m => ({ role: m.role, content: m.content })),
         system: SYSTEM
       };
+
+      if (pic) {
+        try {
+          const r = await fetch(VISION, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'X-NOVA-Client': CLIENT },
+            body: JSON.stringify({ image: pic, prompt: text || 'Explain what this image shows. If there is text in it, read it. Answer in the language the user is writing in.' })
+          });
+          const j = await r.json().catch(() => ({}));
+          if (r.status === 404 || r.status === 405) throw new Error('Image understanding is not switched on at the server yet.');
+          if (!r.ok || !j.reply) throw new Error(j.error || 'NOVA could not read that image.');
+          history.push({ role: 'assistant', content: j.reply, ts: Date.now() });
+          save(history);
+          thinking.remove();
+          render();
+          log.scrollTop = log.scrollHeight;
+          if (typeof body.__naSpeak === 'function' && body.__naVoiceOn && body.__naVoiceOn()) body.__naSpeak(j.reply);
+        } catch (e) {
+          thinking.remove();
+          showError(String(e && e.message || e));
+          render();
+        } finally {
+          busy = false; send.disabled = false; input.focus();
+        }
+        return;
+      }
 
       try {
         const r = await fetch(ENDPOINT, {
@@ -158,6 +223,54 @@
     body.querySelector('.na-new').onclick = () => {
       history = []; save(history); clearError(); render(); input.focus();
     };
+
+    /* ---------- images in ---------- */
+    const attachBtn = body.querySelector('#naAttach');
+    const fileIn = body.querySelector('#naFile');
+    const chip = body.querySelector('#naAttached');
+    let attached = null;
+
+    const setAttached = (data, name) => {
+      attached = data ? { data, name: name || 'image' } : null;
+      if (!attached) { chip.hidden = true; return; }
+      chip.querySelector('img').src = data;
+      chip.querySelector('.na-attname').textContent = attached.name;
+      chip.hidden = false;
+    };
+    const readFile = f => new Promise(res => {
+      if (!f || !/^image\//.test(f.type)) { res(null); return; }
+      if (f.size > 6 * 1024 * 1024) { showError('That image is larger than 6 MB.'); res(null); return; }
+      const r = new FileReader();
+      r.onload = () => res({ data: String(r.result), name: f.name || 'pasted image' });
+      r.onerror = () => res(null);
+      r.readAsDataURL(f);
+    });
+    attachBtn.onclick = () => fileIn.click();
+    fileIn.onchange = async () => {
+      const f = fileIn.files && fileIn.files[0];
+      const got = await readFile(f);
+      if (got) setAttached(got.data, got.name);
+      fileIn.value = '';
+    };
+    chip.querySelector('.na-attx').onclick = () => setAttached(null);
+    input.addEventListener('paste', async e => {
+      const items = (e.clipboardData && e.clipboardData.items) || [];
+      for (const it of items) {
+        if (it.kind === 'file' && /^image\//.test(it.type)) {
+          e.preventDefault();
+          const got = await readFile(it.getAsFile());
+          if (got) setAttached(got.data, 'pasted image');
+          return;
+        }
+      }
+    });
+    log.addEventListener('dragover', e => { e.preventDefault(); });
+    log.addEventListener('drop', async e => {
+      e.preventDefault();
+      const f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+      const got = await readFile(f);
+      if (got) setAttached(got.data, got.name);
+    });
 
     /* ---------- voice out ---------- */
     const speakBtn = body.querySelector('#naSpeak');

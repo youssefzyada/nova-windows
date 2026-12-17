@@ -54,3 +54,14 @@
 .na-speak{ border:1px solid rgba(120,185,255,.22); background:transparent; border-radius:9px; width:30px; height:26px;
   font-size:12px; cursor:pointer; color:#cfe0ff; touch-action:manipulation }
 .na-speak.on{ background:rgba(58,130,255,.25); border-color:rgba(120,185,255,.5) }
+
+/* v27.22 — images */
+.na-attach{ flex:0 0 auto; width:40px; height:38px; border-radius:11px; border:1px solid rgba(120,185,255,.25);
+  background:rgba(58,130,255,.12); color:#cfe0ff; display:grid; place-items:center; cursor:pointer; touch-action:manipulation }
+.na-attach svg{ width:16px; height:16px; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round }
+.na-attached{ display:flex; align-items:center; gap:9px; padding:8px 12px 0; }
+.na-attached[hidden]{ display:none }
+.na-attached img{ width:44px; height:44px; object-fit:cover; border-radius:8px; border:1px solid rgba(120,185,255,.3) }
+.na-attname{ font-size:11px; color:#9fb0c9; flex:1 1 auto; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap }
+.na-attx{ border:0; background:transparent; color:#9fb0c9; cursor:pointer; font-size:12px; padding:4px 6px }
+.na-shot{ max-width:min(280px,70%); border-radius:10px; margin-bottom:6px; border:1px solid rgba(120,185,255,.25); display:block }
