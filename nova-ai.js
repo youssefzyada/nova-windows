@@ -8,8 +8,49 @@
   if (window.NOVA_AI) return;
 
   const ENDPOINT = 'https://flat-moon-35a6.youssefzyada4292.workers.dev/chat';
-  const CLIENT = 'nova-windows-v27.36';
+  const CLIENT = 'nova-windows-v27.40';
   const STORE = 'nova.ai.chat';
+  const MEMKEY = 'nova.ai.memory';
+  const loadMem = () => { try { const v = JSON.parse(localStorage.getItem(MEMKEY) || '[]'); return Array.isArray(v) ? v : []; } catch (e) { return []; } };
+  const saveMem = list => { try { localStorage.setItem(MEMKEY, JSON.stringify(list.slice(-40))); } catch (e) {} };
+  const addMem = (text, kind) => {
+    const t = String(text || '').replace(/\s+/g, ' ').trim().slice(0, 160);
+    if (!t) return false;
+    const list = loadMem();
+    if (list.some(m => m.text === t)) return false;
+    list.push({ text: t, kind: kind || 'fact', ts: Date.now() });
+    saveMem(list);
+    return true;
+  };
+  const learnFrom = text => {
+    const t = String(text || '');
+    const hits = [];
+    const rules = [
+      [/^(?:اسمي|أنا اسمي|انا اسمي)\s+(.{2,40})$/i, 'الاسم'],
+      [/(?:my name is|i am|i'm)\s+([A-Za-z\u0600-\u06FF][^.,\n]{1,40})/i, 'الاسم'],
+      [/(?:ساكن|عايش|بسكن)\s+(?:في|ف)\s+(.{2,40})/i, 'السكن'],
+      [/i live in\s+([^.,\n]{2,40})/i, 'السكن'],
+      [/(?:بشتغل|شغال|اشتغل)\s+(?:في|ب)\s*(.{2,50})/i, 'الشغل'],
+      [/(?:بحب|أحب|باحب)\s+(.{2,60})/i, 'بيفضّل'],
+      [/i (?:like|love)\s+([^.,\n]{2,60})/i, 'بيفضّل'],
+      [/(?:remember|احفظ|افتكر|خد بالك)\s*(?:that|إن|ان|:)?\s*(.{3,140})/i, 'ملاحظة']
+    ];
+    rules.forEach(pair => {
+      const m = t.match(pair[0]);
+      if (m && m[1]) {
+        const v = m[1].trim().replace(/[.،,]$/, '');
+        if (v.length > 1) hits.push(pair[1] + ': ' + v);
+      }
+    });
+    hits.forEach(h => addMem(h, 'auto'));
+  };
+  const factBlock = () => {
+    const list = loadMem();
+    if (!list.length) return '';
+    return '\n\nKnown facts about the user, remembered from earlier conversations. Use them when they are relevant; never invent new ones: '
+      + list.map(m => '- ' + m.text).join(' ');
+  };
+
   const STT = 'https://flat-moon-35a6.youssefzyada4292.workers.dev/stt';
   const TTS = 'https://flat-moon-35a6.youssefzyada4292.workers.dev/tts';
   const VISION = 'https://flat-moon-35a6.youssefzyada4292.workers.dev/vision';
@@ -53,8 +94,9 @@
     body.innerHTML = ''
       + '<div class="na">'
       + '  <div class="na-top"><span class="na-title">NOVA AI</span><span class="na-model">gemini · via NOVA</span>'
-      + '    <span class="na-spacer"></span><button class="na-speak" id="naSpeak" type="button" title="اقرأ الإجابة بصوت">🔊</button><button class="na-new" type="button">محادثة جديدة</button></div>'
+      + '    <span class="na-spacer"></span><button class="na-speak" id="naSpeak" type="button" title="اقرأ الإجابة بصوت">🔊</button><button class="na-mem" id="naMem" type="button" title="ذاكرة NOVA">الذاكرة <b id="naMemN">0</b></button><button class="na-new" type="button">محادثة جديدة</button></div>'
       + '  <div class="na-log" id="naLog"></div>'
+      + '  <div class="na-mempanel" id="naMemPanel"></div>'
       + '  <div class="na-attached" id="naAttached" hidden><img alt=""><span class="na-attname"></span><button type="button" class="na-attx" aria-label="شيل الصورة">✕</button></div>'
       + '  <div class="na-compose">'
       + '    <button class="na-attach" id="naAttach" type="button" aria-label="ابعت صورة" title="ابعت صورة"><svg viewBox="0 0 24 24"><path d="M21 12.5l-8.5 8.5a5 5 0 0 1-7-7L14 5.5a3.5 3.5 0 0 1 5 5l-8.5 8.5a2 2 0 0 1-3-3L16 7.5"/></svg></button>'
@@ -141,6 +183,7 @@
 
       setAttached(null);
       history.push({ role: 'user', content: text || 'إيه اللي في الصورة دي؟', ts: Date.now(), img: pic || undefined });
+      if (text) { try { learnFrom(text); paintMemBadge(); } catch (e) {} }
       save(history);
       render();
       log.scrollTop = log.scrollHeight;
@@ -179,7 +222,7 @@
 
       const payload = {
         messages: history.map(m => ({ role: m.role, content: m.content })),
-        system: SYSTEM,
+        system: SYSTEM + factBlock(),
         grounded: true          /* Worker runs the search and passes the results as context */
       };
 
@@ -262,6 +305,33 @@
       input.style.height = Math.min(132, input.scrollHeight) + 'px';
     });
     send.onclick = sendNow;
+    function paintMemBadge() {
+      const n = loadMem().length;
+      const b = body.querySelector('#naMemN');
+      if (b) b.textContent = String(n);
+    }
+    function paintMemPanel() {
+      const p = body.querySelector('.na-mempanel');
+      if (!p) return;
+      const list = loadMem();
+      p.innerHTML = '<div class="na-mp-head"><b>ذاكرة NOVA</b><span>الحاجات اللي NOVA فاكرها عنك، وبتتستخدم في كل محادثة.</span></div>'
+        + (list.length
+          ? '<div class="na-mp-list">' + list.map((m, i) => '<div class="na-mp-row"><span>' + esc(m.text) + '</span><button type="button" data-mi="' + i + '">✕</button></div>').join('') + '</div>'
+            + '<button class="na-mp-clear" type="button">امسح الكل</button>'
+          : '<div class="na-mp-empty">لسه فاضي. اكتب مثلاً «اسمي يوسف» أو «افتكر إن بحب القهوة السادة» وهو هيفضل فاكرها.</div>');
+      p.querySelectorAll('[data-mi]').forEach(b => b.onclick = () => {
+        const l = loadMem(); l.splice(+b.dataset.mi, 1); saveMem(l); paintMemPanel(); paintMemBadge();
+      });
+      const c = p.querySelector('.na-mp-clear');
+      if (c) c.onclick = () => { saveMem([]); paintMemPanel(); paintMemBadge(); };
+    }
+    const memBtn = body.querySelector('#naMem');
+    if (memBtn) memBtn.onclick = () => {
+      const p = body.querySelector('.na-mempanel');
+      p.classList.toggle('open');
+      if (p.classList.contains('open')) paintMemPanel();
+    };
+    paintMemBadge();
     body.querySelector('.na-new').onclick = () => {
       history = []; save(history); clearError(); render(); input.focus();
     };

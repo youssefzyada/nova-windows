@@ -87,3 +87,23 @@
   }
   #novaAiFab svg{ width:17px; height:17px; stroke:#fff }
 }
+
+/* v27.40 — NOVA AI memory */
+.na-mem{ display:inline-flex; align-items:center; gap:5px; background:rgba(120,180,255,.14); color:#dbe8ff;
+  border:1px solid rgba(120,180,255,.3); border-radius:9px; padding:5px 9px; font:inherit; font-size:12px; cursor:pointer }
+.na-mem b{ background:rgba(120,180,255,.35); border-radius:20px; padding:0 6px; font-size:11px }
+.na-mempanel{ display:none; position:absolute; inset:44px 10px auto 10px; z-index:6; max-height:70%;
+  background:#0d1526; border:1px solid rgba(120,180,255,.28); border-radius:14px; padding:12px; overflow:auto;
+  box-shadow:0 18px 40px rgba(0,0,0,.55) }
+.na-mempanel.open{ display:block }
+.na-mp-head{ display:flex; flex-direction:column; gap:3px; margin-bottom:10px }
+.na-mp-head b{ font-size:13px; color:#eaf1ff }
+.na-mp-head span{ font-size:11.5px; color:#9fb2d4 }
+.na-mp-list{ display:flex; flex-direction:column; gap:6px }
+.na-mp-row{ display:flex; align-items:center; gap:8px; background:rgba(255,255,255,.05); border-radius:9px; padding:7px 9px }
+.na-mp-row span{ flex:1 1 auto; font-size:12.5px; color:#e6eeff; line-height:1.35 }
+.na-mp-row button{ flex:0 0 auto; width:24px; height:24px; border-radius:7px; border:0; background:rgba(255,90,90,.16);
+  color:#ffb3b3; cursor:pointer; font-size:12px }
+.na-mp-empty{ font-size:12.5px; color:#9fb2d4; line-height:1.5 }
+.na-mp-clear{ margin-top:10px; width:100%; padding:8px; border-radius:9px; border:1px solid rgba(255,120,120,.35);
+  background:rgba(255,90,90,.12); color:#ffc2c2; font:inherit; font-size:12px; cursor:pointer }
