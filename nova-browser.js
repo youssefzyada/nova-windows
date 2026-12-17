@@ -253,8 +253,8 @@
         const engine = ENGINES[st.engine];
         viewEl.innerHTML = '<div class="nb-page nb-srch">'
           + '<h1>' + esc(q) + '</h1>'
-          + '<div class="nb-srcnote">Results from Wikipedia and DuckDuckGo — the sources that allow a page to read them. '
-          + 'Full ' + esc(engine.name) + ' results cannot be shown inside another site, so the button below opens them in your real browser.</div>'
+          + '<div class="nb-srcnote">Live web results from NOVA&#39;s own search service, with Wikipedia and DuckDuckGo as a fallback. '
+          + 'Another site&#39;s full ' + esc(engine.name) + ' page cannot be shown inside NOVA, so the button below opens it in your real browser.</div>'
           + '<div class="nb-row" style="margin:10px 0 4px"><button class="btn" data-full="' + esc(engine.q + encodeURIComponent(q)) + '">Open full results in ' + esc(engine.name) + '</button>'
           + '<button class="btn ghost" data-engine="' + esc(engine.q + encodeURIComponent(q)) + '">Try loading it inside NOVA</button></div>'
           + '<div id="nbWebRes" class="no-i18n"><div class="nb-empty">Searching the web…</div></div></div>';
@@ -262,10 +262,10 @@
         $$('[data-engine]', viewEl).forEach(b => b.onclick = () => { const u = b.dataset.engine; t.url = u; t.err = null; t.loading = true; pushHist(t, u); recordVisit(u, u); drawTabs(); render(); });
         const host = $('#nbWebRes', viewEl);
         let res;
-        try { res = await window.NOVA_WEB ? await window.NOVA_WEB.search(q) : { results: [] }; } catch (e) { res = { results: [] }; }
+        try { res = await window.NOVA_WEB ? await window.NOVA_WEB.search(q) : { results: [] }; } catch (e) { res = { results: [], note: '' }; }
         if (!host || !host.isConnected) return;
-        if (!res.results.length) { host.innerHTML = '<div class="nb-empty">The web sources returned nothing for this search.</div>'; return; }
-        host.innerHTML = res.results.map(r => '<div class="nb-brow nb-wrow" data-url="' + esc(r.url) + '">' + favicon(r.url, 14)
+        if (!res.results.length) { host.innerHTML = '<div class="nb-empty">' + esc(res.note || 'The web sources returned nothing for this search.') + '</div>'; return; }
+        host.innerHTML = (res.mode === 'fallback' && res.note ? '<div style="font-size:11.5px;color:#a9a9b2;margin:0 0 8px">' + esc(res.note) + '</div>' : '') + res.results.map(r => '<div class="nb-brow nb-wrow" data-url="' + esc(r.url) + '">' + favicon(r.url, 14)
           + '<span class="nb-bt">' + esc(r.title) + '</span><span class="nb-bu">' + esc(r.snippet) + '</span>'
           + '<span class="nb-hd">' + esc(r.source) + '</span>'
           + '<span class="nb-ba"><button class="btn ghost" data-open-w="' + esc(r.url) + '">Open</button></span></div>').join('');

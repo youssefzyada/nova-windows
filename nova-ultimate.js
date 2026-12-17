@@ -285,21 +285,26 @@
   async function queueWeb(raw) {
     if (!window.NOVA_WEB) return;
     const token = ++webToken;
+    await new Promise(r => setTimeout(r, 300));          /* debounce: one request per pause, not per keystroke */
+    if (token !== webToken) return;
     const box = document.createElement('div');
     box.className = 'ns-webbox no-i18n';
-    box.innerHTML = '<div class="ns-group">Web results <span class="ns-webnote">Wikipedia · DuckDuckGo</span></div>'
+    box.innerHTML = '<div class="ns-group">Web results <span class="ns-webnote">searching…</span></div>'
       + '<div class="ns-webstatus">Searching the web…</div>';
     bodyEl.appendChild(box);
     let res;
     try { res = await window.NOVA_WEB.search(raw); } catch (e) { res = { results: [], sources: {}, errors: [String(e.message)] }; }
     if (token !== webToken) return;              /* a newer query replaced this one */
     if (!box.isConnected) return;
+    const noteEl = box.querySelector('.ns-webnote');
+    if (noteEl) noteEl.textContent = res.mode === 'web' ? 'live web' : (res.mode === 'fallback' ? 'Wikipedia · DuckDuckGo' : 'unavailable');
     if (!res.results.length) {
-      box.querySelector('.ns-webstatus').textContent = 'The web sources returned nothing for this search.';
+      box.querySelector('.ns-webstatus').textContent = res.note || 'The web sources returned nothing for this search.';
       return;
     }
     const status = box.querySelector('.ns-webstatus');
-    status.remove();
+    if (res.mode === 'fallback' && res.note) status.textContent = res.note;
+    else status.remove();
     let html = '';
     res.results.forEach(r => {
       const idx = rows.length;
