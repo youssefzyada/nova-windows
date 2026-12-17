@@ -2,11 +2,11 @@
    v27.14: the page asks for style.css?v=27.14 and app.js?v=27.14, so the cache is filled with
    those exact URLs and matched exactly first. A loose (query-ignoring) match is only used as a
    last resort when the network is gone, so a new version never serves the previous version's code. */
-const VERSION = '27.59';
-const CACHE_NAME = 'nova-desktop-shell-v' + VERSION + '-r46';   /* r2: bump whenever any asset changes */
+const VERSION = '27.60';
+const CACHE_NAME = 'nova-desktop-shell-v' + VERSION + '-r47';   /* r2: bump whenever any asset changes */
 const V = '?v=' + VERSION;
 const CORE = [
-  './', './index.html',
+  './', './index.html', './desktop.html',
   './style.css' + V, './v2.css' + V, './nova-studio.css' + V, './nova-ultimate.css' + V, './nova-browser.css' + V, './nova-phone.css' + V, './nova-install.css' + V, './nova-ai.css' + V, './nova-v7.css' + V, './nova-files.css' + V, './nova-downloads.css' + V, './nova-offline.css' + V, './nova-page.css' + V, './nova-sync.css' + V,
   './app.js' + V, './apps.js' + V, './apps2.js' + V, './v2.js' + V,
   './nova-studio.js' + V, './nova-ultimate.js' + V, './nova-browser.js' + V, './nova-websearch.js' + V, './nova-phone.js' + V, './nova-install.js' + V, './nova-ai.js' + V, './nova-v7.js' + V, './nova-files.js' + V, './nova-downloads.js' + V, './nova-offline.js' + V, './nova-page.js' + V, './nova-sync.js' + V, './nova-version.js' + V,

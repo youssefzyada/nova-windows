@@ -7,6 +7,8 @@
 (() => {
   'use strict';
   if (window.NOVA_PHONE_SHELL) return;
+  /* the computer page has its own shell: never mount the phone here */
+  if (document.documentElement.getAttribute('data-shell') === 'desktop') return;
   window.NOVA_PHONE_SHELL = true;
 
   const isPhone = () => window.innerWidth <= 900;
