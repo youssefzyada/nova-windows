@@ -43,6 +43,10 @@
 
   let history = [];
   let busy = false;
+  /* iOS/Android: never move focus ourselves after an async send. A programmatic focus
+     that lands while the keyboard is dismissing leaves the field focused-but-dead:
+     the next tap then closes the keyboard instead of opening it. */
+  const TOUCH = (window.matchMedia && window.matchMedia('(hover:none)').matches) || ('ontouchstart' in window) || navigator.maxTouchPoints > 0;
 
   function mount(body) {
     history = load();
@@ -146,7 +150,7 @@
           showError(m.indexOf('Failed to fetch') >= 0 ? 'Image generation is not switched on at the server yet.' : m);
           render();
         } finally {
-          busy = false; send.disabled = false; input.focus();
+          busy = false; send.disabled = false; if (!TOUCH) input.focus();
         }
         return;
       }
@@ -178,7 +182,7 @@
           showError(m.indexOf('Failed to fetch') >= 0 ? 'Image understanding is not switched on at the server yet.' : m);
           render();
         } finally {
-          busy = false; send.disabled = false; input.focus();
+          busy = false; send.disabled = false; if (!TOUCH) input.focus();
         }
         return;
       }
@@ -210,9 +214,22 @@
       } finally {
         busy = false;
         send.disabled = false;
-        input.focus();
+        if (!TOUCH) if (!TOUCH) input.focus();
       }
     }
+
+    /* tapping the composer always wins: inside the gesture, so iOS opens the keyboard */
+    const revive = () => {
+      if (input.disabled) input.disabled = false;
+      if (input.readOnly) input.readOnly = false;
+      input.removeAttribute('disabled');
+      input.removeAttribute('readonly');
+      input.style.pointerEvents = 'auto';
+      if (document.activeElement !== input) { try { input.focus(); } catch (e) {} }
+    };
+    input.addEventListener('pointerup', revive);
+    input.addEventListener('touchend', revive, { passive: true });
+    input.addEventListener('click', revive);
 
     input.addEventListener('keydown', e => {
       if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendNow(); }

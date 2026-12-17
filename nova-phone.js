@@ -60,14 +60,14 @@
       el.setAttribute('enterkeyhint', 'go');
   };
 
+  /* On touch, the tap itself focuses the field: forcing focus here (and moving the caret)
+     is what left iOS fields focused but unable to take typing after the first send. */
   const focusField = el => {
     if (!el) return;
     if (document.activeElement === el) return;
+    const touch = (window.matchMedia && window.matchMedia('(hover:none)').matches) || ('ontouchstart' in window);
+    if (touch) return;
     try { el.focus({ preventScroll: true }); } catch (_) { try { el.focus(); } catch (__) {} }
-    try {
-      const n = el.value ? el.value.length : 0;
-      el.setSelectionRange(n, n);
-    } catch (_) {}
   };
 
   const onTap = e => {
