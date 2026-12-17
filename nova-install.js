@@ -31,7 +31,7 @@
     bar.innerHTML = '<div class="ni-ic">N</div>'
       + '<div class="ni-tx"><b></b><span></span></div>'
       + (actionLabel ? '<button class="ni-go" type="button"></button>' : '')
-      + '<button class="ni-x" type="button" aria-label="Dismiss">✕</button>';
+      + '<button class="ni-x" type="button" aria-label="اقفل">✕</button>';
     bar.querySelector('b').textContent = title;
     bar.querySelector('span').textContent = text;
     const go = bar.querySelector('.ni-go');
@@ -61,7 +61,7 @@
     deferred = e;
     window.__novaInstallPrompt = true;
     if (installed()) return;
-    build('Install NOVA', 'Add it to your home screen and open it like an app.', 'Install',
+    build('ثبّت NOVA', 'ضيفه على الشاشة الرئيسية وافتحه زي أي تطبيق.', 'ثبّت',
       async () => {
         if (!deferred) return;
         deferred.prompt();
@@ -79,10 +79,10 @@
   /* ---- iOS Safari: no prompt exists, so show the two taps ---- */
   const iosHint = () => {
     if (installed() || dismissedRecently() || !isIOS()) return;
-    build('Add NOVA to your Home Screen', 'Tap Share, then "Add to Home Screen". It opens full screen, like an app.',
-      'Show me', () => {
+    build('ضيف NOVA على الشاشة الرئيسية', 'دوس زر المشاركة، بعدين «إضافة إلى الشاشة الرئيسية». هيفتح ملء الشاشة زي أي تطبيق.',
+      'وريني إزاي', () => {
         if (bar) bar.querySelector('.ni-tx span').textContent =
-          'Tap the Share button at the bottom of Safari (square with an arrow), scroll, then tap "Add to Home Screen".';
+          'دوس زر المشاركة تحت في Safari (المربع اللي فيه سهم)، انزل لتحت، وبعدين «إضافة إلى الشاشة الرئيسية».';
       });
   };
 

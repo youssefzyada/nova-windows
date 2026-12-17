@@ -407,14 +407,14 @@ Apps.taskmgr = {
     let fps = 0, lastFrame = performance.now(), frameCount = 0, raf = 0;
     body.innerHTML = `<div class="tm">
       <div class="tm-head">
-        <div class="tm-stat"><b id="sCpu">N/A</b><span>Host CPU · unavailable in browser</span></div>
+        <div class="tm-stat"><b id="sCpu">N/A</b><span>معالج الجهاز · مش متاح من المتصفح</span></div>
         <div class="tm-stat"><b id="sMem">—</b><span>Browser JS heap · when supported</span></div>
         <div class="tm-stat"><b id="sFps">—</b><span>Shell frame rate</span></div>
         <div class="tm-stat"><b id="sUp">—</b><span>Session uptime</span></div>
       </div>
       <div class="tm-toolbar"><div><b>Apps running in NOVA</b><span class="muted" id="tmCount"> — </span></div><button class="btn" id="tmRefresh" type="button">Refresh</button></div>
-      <div class="tm-table"><div class="tm-row head"><span>Application</span><span>Status</span><span>Kind</span><span>Memory</span></div><div class="rows"></div></div>
-      <div class="tm-footnote">NOVA is running inside your web browser. Browser security does not expose real Windows CPU usage or per-process memory, so unavailable values are not estimated.</div>
+      <div class="tm-table"><div class="tm-row head"><span>التطبيق</span><span>الحالة</span><span>النوع</span><span>الذاكرة</span></div><div class="rows"></div></div>
+      <div class="tm-footnote">NOVA شغال جوه متصفح الويب. حماية المتصفح مش بتسمح بقراءة استهلاك المعالج الحقيقي ولا ذاكرة كل برنامج، فالقيم غير المتاحة مش مقدّرة.</div>
     </div>`;
     const rows = $('.rows', body);
     function frame() {

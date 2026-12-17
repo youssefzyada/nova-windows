@@ -212,10 +212,10 @@
 
     if (!q) {
       const recApps = recents.map(id => appRow(id, 'Recent apps', 'Recently opened')).filter(Boolean);
-      push('Recent apps', recApps.slice(0, 5));
-      push('Recent searches', history.map(historyRow));
+      push('تطبيقات حديثة', recApps.slice(0, 5));
+      push('عمليات بحث حديثة', history.map(historyRow));
       const pinned = (State.pinned || []).map(id => appRow(id, 'Pinned')).filter(Boolean);
-      push('Pinned', pinned.slice(0, 8));
+      push('مثبتة', pinned.slice(0, 8));
       render(groups);
       return;
     }
@@ -262,14 +262,14 @@
     cmdHits.sort((a, b) => b.s - a.s);
 
     const all = [...appHits, ...setHits, ...fileHits, ...toolHits, ...cmdHits].sort((a, b) => b.s - a.s);
-    push('Best match', all.slice(0, 3).map(x => x.row));
+    push('الأنسب', all.slice(0, 3).map(x => x.row));
     const best = new Set(all.slice(0, 3).map(x => x.row));
-    push('Applications', appHits.map(x => x.row).filter(r => !best.has(r)).slice(0, 6));
-    push('Files', fileHits.map(x => x.row).filter(r => !best.has(r)).slice(0, 6));
-    push('Settings', setHits.map(x => x.row).filter(r => !best.has(r)).slice(0, 5));
-    push('System tools', toolHits.map(x => x.row).filter(r => !best.has(r)).slice(0, 4));
-    push('Commands', cmdHits.map(x => x.row).filter(r => !best.has(r)).slice(0, 4));
-    push('Recent searches', history.filter(h => norm(h).includes(q)).slice(0, 3).map(historyRow));
+    push('التطبيقات', appHits.map(x => x.row).filter(r => !best.has(r)).slice(0, 6));
+    push('الملفات', fileHits.map(x => x.row).filter(r => !best.has(r)).slice(0, 6));
+    push('الإعدادات', setHits.map(x => x.row).filter(r => !best.has(r)).slice(0, 5));
+    push('أدوات النظام', toolHits.map(x => x.row).filter(r => !best.has(r)).slice(0, 4));
+    push('الأوامر', cmdHits.map(x => x.row).filter(r => !best.has(r)).slice(0, 4));
+    push('عمليات بحث حديثة', history.filter(h => norm(h).includes(q)).slice(0, 3).map(historyRow));
     render(groups);
     if (q.length >= 2) queueWeb(raw);
   }
@@ -289,17 +289,17 @@
     if (token !== webToken) return;
     const box = document.createElement('div');
     box.className = 'ns-webbox no-i18n';
-    box.innerHTML = '<div class="ns-group">Web results <span class="ns-webnote">searching…</span></div>'
-      + '<div class="ns-webstatus">Searching the web…</div>';
+    box.innerHTML = '<div class="ns-group">نتائج من الويب <span class="ns-webnote">بيدوّر…</span></div>'
+      + '<div class="ns-webstatus">بيدوّر في الويب…</div>';
     bodyEl.appendChild(box);
     let res;
     try { res = await window.NOVA_WEB.search(raw); } catch (e) { res = { results: [], sources: {}, errors: [String(e.message)] }; }
     if (token !== webToken) return;              /* a newer query replaced this one */
     if (!box.isConnected) return;
     const noteEl = box.querySelector('.ns-webnote');
-    if (noteEl) noteEl.textContent = res.mode === 'web' ? 'live web' : (res.mode === 'fallback' ? 'Wikipedia · DuckDuckGo' : 'unavailable');
+    if (noteEl) noteEl.textContent = res.mode === 'web' ? 'من الويب' : (res.mode === 'fallback' ? 'Wikipedia · DuckDuckGo' : 'مش متاح');
     if (!res.results.length) {
-      box.querySelector('.ns-webstatus').textContent = res.note || 'The web sources returned nothing for this search.';
+      box.querySelector('.ns-webstatus').textContent = res.note || 'مصادر الويب مارجعتش حاجة للبحث ده.';
       return;
     }
     const status = box.querySelector('.ns-webstatus');

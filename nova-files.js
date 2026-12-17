@@ -89,17 +89,17 @@
     body.innerHTML = ''
       + '<div class="nf">'
       + '  <div class="nf-bar">'
-      + '    <button class="nf-btn" data-a="up" title="Up">Up</button>'
+      + '    <button class="nf-btn" data-a="up" title="أعلى">أعلى</button>'
       + '    <div class="nf-crumbs" id="nfCrumbs"></div>'
       + '    <span class="nf-spacer"></span>'
-      + '    <button class="nf-btn" data-a="newfolder" title="New folder">New folder</button>'
-      + '    <button class="nf-btn" data-a="upload" title="Upload files">Upload</button>'
+      + '    <button class="nf-btn" data-a="newfolder" title="مجلد جديد">مجلد جديد</button>'
+      + '    <button class="nf-btn" data-a="upload" title="ارفع ملفات">ارفع ملفات</button>'
       + '    <input type="file" id="nfInput" multiple hidden>'
-      + '    <button class="nf-btn" data-a="refresh" title="Refresh">Refresh</button>'
+      + '    <button class="nf-btn" data-a="refresh" title="تحديث">تحديث</button>'
       + '  </div>'
       + '  <div class="nf-body">'
       + '    <div class="nf-list" id="nfList"></div>'
-      + '    <div class="nf-prev" id="nfPrev"><div class="nf-empty">Pick a file to look at it.<br><span>Files stay on this device.</span></div></div>'
+      + '    <div class="nf-prev" id="nfPrev"><div class="nf-empty">اختار ملف تشوفه.<br><span>الملفات بتفضل على الجهاز ده.</span></div></div>'
       + '  </div>'
       + '  <div class="nf-foot"><span id="nfCount"></span><span class="nf-spacer"></span><span id="nfUsage"></span></div>'
       + '</div>';
@@ -123,7 +123,7 @@
     const usage = async () => {
       try {
         const est = await navigator.storage.estimate();
-        body.querySelector('#nfUsage').textContent = fmtSize(est.usage || 0) + ' used of ' + fmtSize(est.quota || 0);
+        body.querySelector('#nfUsage').textContent = fmtSize(est.usage || 0) + ' مستخدم من ' + fmtSize(est.quota || 0);
       } catch (e) { body.querySelector('#nfUsage').textContent = ''; }
     };
 
@@ -131,10 +131,10 @@
       crumbs();
       let items = [];
       try { items = await listDir(path); }
-      catch (e) { listEl.innerHTML = '<div class="nf-empty">Could not read the folder.<br><span>' + esc(String(e.message || e)) + '</span></div>'; return; }
-      body.querySelector('#nfCount').textContent = items.length + (items.length === 1 ? ' item' : ' items');
+      catch (e) { listEl.innerHTML = '<div class="nf-empty">مقدرتش أقرأ المجلد.<br><span>' + esc(String(e.message || e)) + '</span></div>'; return; }
+      body.querySelector('#nfCount').textContent = items.length + (items.length === 1 ? ' عنصر' : ' عناصر');
       if (!items.length) {
-        listEl.innerHTML = '<div class="nf-empty">Nothing here yet.<br><span>Use Upload, or drag files into this window.</span></div>';
+        listEl.innerHTML = '<div class="nf-empty">مفيش حاجة هنا لسه.<br><span>استخدم «ارفع ملفات» أو اسحب ملفات على الشباك ده.</span></div>';
         usage();
         return;
       }
@@ -174,13 +174,13 @@
           prevEl.innerHTML = '<div class="nf-pinfo"><b>' + esc(it.name) + '</b><span>' + fmtSize(f.size) + '</span></div>' + tag;
         } else {
           prevEl.innerHTML = '<div class="nf-pinfo"><b>' + esc(it.name) + '</b><span>' + fmtSize(f.size) + '</span></div>'
-            + '<div class="nf-empty">No preview for this type.<br><span>You can download it.</span></div>';
+            + '<div class="nf-empty">مفيش معاينة للنوع ده.<br><span>تقدر تنزّله.</span></div>';
         }
         const acts = document.createElement('div');
         acts.className = 'nf-pacts';
-        acts.innerHTML = '<button class="nf-btn" data-x="dl">Download</button>'
-          + '<button class="nf-btn" data-x="ren">Rename</button>'
-          + '<button class="nf-btn danger" data-x="del">Delete</button>';
+        acts.innerHTML = '<button class="nf-btn" data-x="dl">تنزيل</button>'
+          + '<button class="nf-btn" data-x="ren">إعادة تسمية</button>'
+          + '<button class="nf-btn danger" data-x="del">حذف</button>';
         prevEl.appendChild(acts);
         acts.querySelector('[data-x="dl"]').onclick = async () => {
           const file = await readFile(path, it.name);
@@ -191,7 +191,7 @@
           setTimeout(() => URL.revokeObjectURL(a.href), 4000);
         };
         acts.querySelector('[data-x="ren"]').onclick = async () => {
-          const nn = prompt('New name', it.name);
+          const nn = prompt('الاسم الجديد', it.name);
           if (!nn || nn === it.name) return;
           const blob = await readFile(path, it.name);
           await writeFile(path, nn, blob);
@@ -199,14 +199,14 @@
           sel = nn; render();
         };
         acts.querySelector('[data-x="del"]').onclick = async () => {
-          if (!confirm('Delete ' + it.name + '?')) return;
+          if (!confirm('تحذف ' + it.name + '؟')) return;
           await removeEntry(path, it.name, false);
           sel = null;
-          prevEl.innerHTML = '<div class="nf-empty">Deleted.<br><span>Files stay on this device.</span></div>';
+          prevEl.innerHTML = '<div class="nf-empty">اتحذف.<br><span>الملفات بتفضل على الجهاز ده.</span></div>';
           render();
         };
       } catch (e) {
-        prevEl.innerHTML = '<div class="nf-empty">Could not open that file.<br><span>' + esc(String(e.message || e)) + '</span></div>';
+        prevEl.innerHTML = '<div class="nf-empty">مقدرتش أفتح الملف ده.<br><span>' + esc(String(e.message || e)) + '</span></div>';
       }
     }
 
@@ -217,7 +217,7 @@
         try { await writeFile(path, f.name, f); n++; } catch (e) {}
       }
       if (n) render();
-      if (n < files.length) alert('Saved ' + n + ' of ' + files.length + ' files.');
+      if (n < files.length) alert('اتحفظ ' + n + ' من ' + files.length + ' ملف.');
     };
 
     body.querySelectorAll('[data-a]').forEach(b => b.onclick = async () => {
@@ -226,9 +226,9 @@
       if (a === 'refresh') render();
       if (a === 'upload') inputEl.click();
       if (a === 'newfolder') {
-        const nn = prompt('Folder name');
+        const nn = prompt('اسم المجلد');
         if (!nn) return;
-        try { await dirAt(path.concat(nn), true); render(); } catch (e) { alert('Could not create the folder.'); }
+        try { await dirAt(path.concat(nn), true); render(); } catch (e) { alert('مقدرتش أعمل المجلد.'); }
       }
     });
     inputEl.onchange = async () => { await upload(Array.from(inputEl.files || [])); inputEl.value = ''; };

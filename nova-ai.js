@@ -8,7 +8,7 @@
   if (window.NOVA_AI) return;
 
   const ENDPOINT = 'https://flat-moon-35a6.youssefzyada4292.workers.dev/chat';
-  const CLIENT = 'nova-windows-v27.26';
+  const CLIENT = 'nova-windows-v27.27';
   const STORE = 'nova.ai.chat';
   const STT = 'https://flat-moon-35a6.youssefzyada4292.workers.dev/stt';
   const TTS = 'https://flat-moon-35a6.youssefzyada4292.workers.dev/tts';
@@ -53,15 +53,15 @@
     body.innerHTML = ''
       + '<div class="na">'
       + '  <div class="na-top"><span class="na-title">NOVA AI</span><span class="na-model">gemini · via NOVA</span>'
-      + '    <span class="na-spacer"></span><button class="na-speak" id="naSpeak" type="button" title="Answer out loud">🔊</button><button class="na-new" type="button">New chat</button></div>'
+      + '    <span class="na-spacer"></span><button class="na-speak" id="naSpeak" type="button" title="اقرأ الإجابة بصوت">🔊</button><button class="na-new" type="button">محادثة جديدة</button></div>'
       + '  <div class="na-log" id="naLog"></div>'
-      + '  <div class="na-attached" id="naAttached" hidden><img alt=""><span class="na-attname"></span><button type="button" class="na-attx" aria-label="Remove image">✕</button></div>'
+      + '  <div class="na-attached" id="naAttached" hidden><img alt=""><span class="na-attname"></span><button type="button" class="na-attx" aria-label="شيل الصورة">✕</button></div>'
       + '  <div class="na-compose">'
-      + '    <button class="na-attach" id="naAttach" type="button" aria-label="Send an image" title="Send an image"><svg viewBox="0 0 24 24"><path d="M21 12.5l-8.5 8.5a5 5 0 0 1-7-7L14 5.5a3.5 3.5 0 0 1 5 5l-8.5 8.5a2 2 0 0 1-3-3L16 7.5"/></svg></button>'
+      + '    <button class="na-attach" id="naAttach" type="button" aria-label="ابعت صورة" title="ابعت صورة"><svg viewBox="0 0 24 24"><path d="M21 12.5l-8.5 8.5a5 5 0 0 1-7-7L14 5.5a3.5 3.5 0 0 1 5 5l-8.5 8.5a2 2 0 0 1-3-3L16 7.5"/></svg></button>'
       + '    <input type="file" id="naFile" accept="image/*" hidden>'
-      + '    <button class="na-mic" id="naMic" type="button" aria-label="Talk to NOVA" title="Talk to NOVA"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0"/><path d="M12 18v3"/></svg></button>'
-      + '    <textarea class="na-in" id="naIn" rows="1" placeholder="Ask NOVA anything…" autocomplete="off" spellcheck="false"></textarea>'
-      + '    <button class="na-send" id="naSend" type="button" aria-label="Send"><svg viewBox="0 0 24 24"><path d="M4 12l16-8-6 8 6 8z"/></svg></button>'
+      + '    <button class="na-mic" id="naMic" type="button" aria-label="اتكلم مع NOVA" title="اتكلم مع NOVA"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0"/><path d="M12 18v3"/></svg></button>'
+      + '    <textarea class="na-in" id="naIn" rows="1" placeholder="اسأل NOVA أي حاجة…" autocomplete="off" spellcheck="false"></textarea>'
+      + '    <button class="na-send" id="naSend" type="button" aria-label="ابعت"><svg viewBox="0 0 24 24"><path d="M4 12l16-8-6 8 6 8z"/></svg></button>'
       + '  </div>'
       + '</div>';
 
@@ -70,13 +70,13 @@
     const send = body.querySelector('#naSend');
 
     const empty = () => {
-      log.innerHTML = '<div class="na-empty"><b>Ask NOVA</b>A real model answers here, running behind NOVA&#39;s own service. '
-        + 'Nothing about the key is in this page.'
+      log.innerHTML = '<div class="na-empty"><b>اسأل NOVA</b>موديل حقيقي بيجاوب من خدمة NOVA نفسها. '
+        + 'مفيش أي مفتاح في الصفحة.'
         + '<div class="na-chips">'
         + '<button class="na-chip" type="button">اشرحلي الفرق بين SSD و HDD</button>'
-        + '<button class="na-chip" type="button">Summarize what a service worker does</button>'
+        + '<button class="na-chip" type="button">اشرحلي ببساطة يعني إيه Service Worker</button>'
         + '<button class="na-chip" type="button">اكتبلي خطة مذاكرة أسبوع</button>'
-        + '<button class="na-chip" type="button">/image a NOVA logo on a dark blue background</button>'
+        + '<button class="na-chip" type="button">/image لوجو NOVA على خلفية كحلي</button>'
         + '</div></div>';
       log.querySelectorAll('.na-chip').forEach(c => c.onclick = () => { input.value = c.textContent; sendNow(); });
     };
@@ -96,7 +96,7 @@
       const pic = img ? '<img class="na-shot" src="' + img + '" alt="attached image">' : '';
       let srcLine = '';
       if (role !== 'user' && srcs.length) {
-        srcLine = '<div class="na-src">Sources: ' + srcs.map((s2, i) =>
+        srcLine = '<div class="na-src">المصادر: ' + srcs.map((s2, i) =>
           '<a href="' + esc(s2.url) + '" target="_blank" rel="noopener">' + esc(s2.title || ('source ' + (i + 1))) + '</a>'
         ).join(' · ') + '</div>';
         srcs = [];
@@ -140,7 +140,7 @@
       input.style.height = 'auto';
 
       setAttached(null);
-      history.push({ role: 'user', content: text || 'What is in this image?', ts: Date.now(), img: pic || undefined });
+      history.push({ role: 'user', content: text || 'إيه اللي في الصورة دي؟', ts: Date.now(), img: pic || undefined });
       save(history);
       render();
       log.scrollTop = log.scrollHeight;
@@ -159,9 +159,9 @@
             body: JSON.stringify({ prompt: text.replace(/^\/image\s+/i, '').slice(0, 800) })
           });
           const j = await r.json().catch(() => ({}));
-          if (r.status === 404 || r.status === 405) throw new Error('Image generation is not switched on at the server yet.');
-          if (!r.ok || !j.image) throw new Error(j.error || 'Could not make that image.');
-          history.push({ role: 'assistant', content: 'Here is the image I made.', ts: Date.now(), img: j.image });
+          if (r.status === 404 || r.status === 405) throw new Error('توليد الصور لسه مش مفعّل على السيرفر.');
+          if (!r.ok || !j.image) throw new Error(j.error || 'مقدرتش أعمل الصورة دي.');
+          history.push({ role: 'assistant', content: 'دي الصورة اللي عملتها.', ts: Date.now(), img: j.image });
           save(history);
           thinking.remove();
           render();
@@ -169,7 +169,7 @@
         } catch (e) {
           thinking.remove();
           const m = String(e && e.message || e);
-          showError(m.indexOf('Failed to fetch') >= 0 ? 'Image generation is not switched on at the server yet.' : m);
+          showError(m.indexOf('Failed to fetch') >= 0 ? 'توليد الصور لسه مش مفعّل على السيرفر.' : m);
           render();
         } finally {
           busy = false; send.disabled = false; if (!TOUCH) input.focus();
@@ -191,8 +191,8 @@
             body: JSON.stringify({ image: pic, prompt: text || 'Explain what this image shows. If there is text in it, read it. Answer in the language the user is writing in.' })
           });
           const j = await r.json().catch(() => ({}));
-          if (r.status === 404 || r.status === 405) throw new Error('Image understanding is not switched on at the server yet.');
-          if (!r.ok || !j.reply) throw new Error(j.error || 'NOVA could not read that image.');
+          if (r.status === 404 || r.status === 405) throw new Error('قراءة الصور لسه مش مفعّلة على السيرفر.');
+          if (!r.ok || !j.reply) throw new Error(j.error || 'NOVA مقدرش يقرأ الصورة دي.');
           history.push({ role: 'assistant', content: j.reply, ts: Date.now() });
           save(history);
           thinking.remove();
@@ -202,7 +202,7 @@
         } catch (e) {
           thinking.remove();
           const m = String(e && e.message || e);
-          showError(m.indexOf('Failed to fetch') >= 0 ? 'Image understanding is not switched on at the server yet.' : m);
+          showError(m.indexOf('Failed to fetch') >= 0 ? 'قراءة الصور لسه مش مفعّلة على السيرفر.' : m);
           render();
         } finally {
           busy = false; send.disabled = false; if (!TOUCH) input.focus();
@@ -218,8 +218,8 @@
         });
         const j = await r.json().catch(() => ({}));
         if (!r.ok || !j.reply) {
-          throw new Error(r.status === 429 ? 'NOVA AI is busy right now (rate limit). Try again in a minute.'
-            : (j.error || ('NOVA AI could not answer (HTTP ' + r.status + ').')));
+          throw new Error(r.status === 429 ? 'NOVA مشغول دلوقتي (حد أقصى للطلبات). جرّب تاني بعد دقيقة.'
+            : (j.error || ('NOVA مقدرش يجاوب (HTTP ' + r.status + ').')));
         }
         history.push({ role: 'assistant', content: j.reply, ts: Date.now(), sources: pickSources(j) });
         save(history);
@@ -231,7 +231,7 @@
         thinking.remove();
         const msg = String(e && e.message || e);
         showError(msg.indexOf('Failed to fetch') >= 0
-          ? 'NOVA AI is unreachable right now. Check the connection and try again.'
+          ? 'مش قادر أوصل لـ NOVA دلوقتي. اتأكد من النت وجرّب تاني.'
           : msg);
         render();
       } finally {
@@ -281,7 +281,7 @@
     };
     const readFile = f => new Promise(res => {
       if (!f || !/^image\//.test(f.type)) { res(null); return; }
-      if (f.size > 6 * 1024 * 1024) { showError('That image is larger than 6 MB.'); res(null); return; }
+      if (f.size > 6 * 1024 * 1024) { showError('الصورة أكبر من 6 ميجا.'); res(null); return; }
       const r = new FileReader();
       r.onload = () => res({ data: String(r.result), name: f.name || 'pasted image' });
       r.onerror = () => res(null);
@@ -321,7 +321,7 @@
     const paintSpeak = () => {
       speakBtn.classList.toggle('on', voiceOn);
       speakBtn.textContent = voiceOn ? '🔊' : '🔈';
-      speakBtn.title = voiceOn ? 'Answers are read out loud' : 'Read answers out loud';
+      speakBtn.title = voiceOn ? 'الإجابات بتتقرأ بصوت' : 'اقرأ الإجابات بصوت';
     };
     paintSpeak();
     let audioEl = null;
@@ -343,7 +343,7 @@
           body: JSON.stringify({ text: clean })
         });
         if (!r.ok) {
-          if (r.status === 404 || r.status === 405) showError('Voice replies are not switched on at the server yet.');
+          if (r.status === 404 || r.status === 405) showError('الردود الصوتية لسه مش مفعّلة على السيرفر.');
           return;
         }
         const blob = await r.blob();
@@ -351,7 +351,7 @@
         audioEl = new Audio(URL.createObjectURL(blob));
         audioEl.play().catch(() => {});
       } catch (e) {
-        showError('Could not play the answer out loud.');
+        showError('مقدرتش أشغّل الإجابة بصوت.');
       }
     }
 
@@ -360,34 +360,34 @@
     let rec = null, chunks = [], recording = false;
     const paintMic = () => {
       micBtn.classList.toggle('rec', recording);
-      micBtn.title = recording ? 'Stop and send' : 'Talk to NOVA';
+      micBtn.title = recording ? 'اقفل وابعت' : 'اتكلم مع NOVA';
     };
 
     async function startRec() {
       clearError();
       if (!navigator.mediaDevices || !window.MediaRecorder) {
-        showError('This browser cannot record audio here.');
+        showError('المتصفح ده مش قادر يسجّل صوت هنا.');
         return;
       }
       let stream;
       try {
         stream = await navigator.mediaDevices.getUserMedia({ audio: true });
       } catch (e) {
-        showError('Microphone blocked. Allow the mic for this page and try again.');
+        showError('المايك متقفل. اسمح للميكروفون للصفحة دي وجرّب تاني.');
         return;
       }
       chunks = [];
       const type = MediaRecorder.isTypeSupported('audio/webm;codecs=opus') ? 'audio/webm;codecs=opus'
         : (MediaRecorder.isTypeSupported('audio/mp4') ? 'audio/mp4' : '');
       try { rec = type ? new MediaRecorder(stream, { mimeType: type }) : new MediaRecorder(stream); }
-      catch (e) { showError('Could not start recording.'); stream.getTracks().forEach(t => t.stop()); return; }
+      catch (e) { showError('مقدرتش أبدأ التسجيل.'); stream.getTracks().forEach(t => t.stop()); return; }
       rec.ondataavailable = ev => { if (ev.data && ev.data.size) chunks.push(ev.data); };
       rec.onstop = async () => {
         stream.getTracks().forEach(t => t.stop());
         recording = false;
         paintMic();
         const blob = new Blob(chunks, { type: (rec && rec.mimeType) || 'audio/webm' });
-        if (blob.size < 1200) { showError('That was too short, try again.'); return; }
+        if (blob.size < 1200) { showError('ده كان قصير أوي، جرّب تاني.'); return; }
         busy = true; send.disabled = true;
         try {
           const r = await fetch(STT, {
@@ -396,8 +396,8 @@
             body: blob
           });
           const j = await r.json().catch(() => ({}));
-          if (r.status === 404 || r.status === 405) throw new Error('Voice input is not switched on at the server yet.');
-          if (!r.ok || !j.text) throw new Error(j.error || 'NOVA could not hear that.');
+          if (r.status === 404 || r.status === 405) throw new Error('إدخال الصوت لسه مش مفعّل على السيرفر.');
+          if (!r.ok || !j.text) throw new Error(j.error || 'NOVA مسمعش الكلام ده.');
           input.value = j.text;
           busy = false; send.disabled = false;
           sendNow();

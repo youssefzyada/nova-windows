@@ -85,7 +85,7 @@
         + '    <button class="nb-btn" data-b="fwd" title="Forward (Alt+→)" aria-label="Forward"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>'
         + '    <button class="nb-btn" data-b="reload" title="Reload (Ctrl+R)" aria-label="Reload"><svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.3-5.6M20 4v5h-5"/></svg></button>'
         + '    <button class="nb-btn" data-b="home" title="Home" aria-label="Home"><svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7"/><path d="M6 10v9h12v-9"/></svg></button>'
-        + '    <div class="nb-omni"><span class="nb-lock" title="Address"></span><input class="nb-url" type="text" spellcheck="false" autocomplete="off" placeholder="Search with Google or type a URL"></div>'
+        + '    <div class="nb-omni"><span class="nb-lock" title="Address"></span><input class="nb-url" type="text" spellcheck="false" autocomplete="off" placeholder="ابحث في الويب أو اكتب لينك"></div>'
         + '    <button class="nb-btn" data-b="star" title="Bookmark this page" aria-label="Bookmark"><svg viewBox="0 0 24 24"><path d="M12 4l2.6 5.6 6 .8-4.4 4.2 1.1 6-5.3-3-5.3 3 1.1-6L3.4 10.4l6-.8z"/></svg></button>'
         + '    <button class="nb-btn" data-b="downloads" title="Downloads" aria-label="Downloads"><svg viewBox="0 0 24 24"><path d="M12 4v10"/><path d="M8 11l4 4 4-4"/><path d="M4 18h16"/></svg></button>'
         + '    <button class="nb-btn" data-b="outside" title="Open this page in your real browser" aria-label="Open outside"><svg viewBox="0 0 24 24"><path d="M14 4h6v6"/><path d="M20 4l-8 8"/><path d="M18 14v4a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4"/></svg></button>'
@@ -154,7 +154,7 @@
       }
       function internalTitle(u) {
         const k = u.replace('nova://', '').split('?')[0];
-        return { newtab: 'New tab', settings: 'Settings', bookmarks: 'Bookmarks', history: 'History', downloads: 'Downloads' }[k] || 'NOVA';
+        return { newtab: 'تبويب جديد', settings: 'الإعدادات', bookmarks: 'المفضلة', history: 'السجل', downloads: 'التنزيلات' }[k] || 'NOVA';
       }
       function recordVisit(url, title) {
         if (!url || url.indexOf('nova://') === 0) return;
@@ -255,8 +255,8 @@
           + '<h1>' + esc(q) + '</h1>'
           + '<div class="nb-srcnote">Live web results from NOVA&#39;s own search service, with Wikipedia and DuckDuckGo as a fallback. '
           + 'Another site&#39;s full ' + esc(engine.name) + ' page cannot be shown inside NOVA, so the button below opens it in your real browser.</div>'
-          + '<div class="nb-row" style="margin:10px 0 4px"><button class="btn" data-full="' + esc(engine.q + encodeURIComponent(q)) + '">Open full results in ' + esc(engine.name) + '</button>'
-          + '<button class="btn ghost" data-engine="' + esc(engine.q + encodeURIComponent(q)) + '">Try loading it inside NOVA</button></div>'
+          + '<div class="nb-row" style="margin:10px 0 4px"><button class="btn" data-full="' + esc(engine.q + encodeURIComponent(q)) + '">افتح النتائج الكاملة على ' + esc(engine.name) + '</button>'
+          + '<button class="btn ghost" data-engine="' + esc(engine.q + encodeURIComponent(q)) + '">جرّب تحميلها جوه NOVA</button></div>'
           + '<div id="nbWebRes" class="no-i18n"><div class="nb-empty">Searching the web…</div></div></div>';
         $$('[data-full]', viewEl).forEach(b => b.onclick = () => window.open(b.dataset.full, '_blank', 'noopener'));
         $$('[data-engine]', viewEl).forEach(b => b.onclick = () => { const u = b.dataset.engine; t.url = u; t.err = null; t.loading = true; pushHist(t, u); recordVisit(u, u); drawTabs(); render(); });
@@ -264,11 +264,11 @@
         let res;
         try { res = await window.NOVA_WEB ? await window.NOVA_WEB.search(q) : { results: [] }; } catch (e) { res = { results: [], note: '' }; }
         if (!host || !host.isConnected) return;
-        if (!res.results.length) { host.innerHTML = '<div class="nb-empty">' + esc(res.note || 'The web sources returned nothing for this search.') + '</div>'; return; }
+        if (!res.results.length) { host.innerHTML = '<div class="nb-empty">' + esc(res.note || 'مصادر الويب مارجعتش حاجة للبحث ده.') + '</div>'; return; }
         host.innerHTML = (res.mode === 'fallback' && res.note ? '<div style="font-size:11.5px;color:#a9a9b2;margin:0 0 8px">' + esc(res.note) + '</div>' : '') + res.results.map(r => '<div class="nb-brow nb-wrow" data-url="' + esc(r.url) + '">' + favicon(r.url, 14)
           + '<span class="nb-bt">' + esc(r.title) + '</span><span class="nb-bu">' + esc(r.snippet) + '</span>'
           + '<span class="nb-hd">' + esc(r.source) + '</span>'
-          + '<span class="nb-ba"><button class="btn ghost" data-open-w="' + esc(r.url) + '">Open</button></span></div>').join('');
+          + '<span class="nb-ba"><button class="btn ghost" data-open-w="' + esc(r.url) + '">افتح</button></span></div>').join('');
         $$('[data-open-w]', viewEl).forEach(b => b.onclick = () => {
           const u = b.dataset.openW;
           const tab = cur(); tab.url = u; tab.err = null; tab.loading = true; pushHist(tab, u); recordVisit(u, u); drawTabs(); render();
@@ -279,13 +279,13 @@
       function drawError(t) {
         const host = hostOf(t.url);
         viewEl.innerHTML = '<div class="nb-err"><div class="nb-erric">!</div>'
-          + '<h2>This site cannot be shown inside NOVA</h2>'
+          + '<h2>الموقع ده مش بيتعرض جوه NOVA</h2>'
           + '<p><b>' + esc(host) + '</b> did not load in the browser window.</p>'
           + '<div class="nb-errwhy"><b>Why:</b> most websites send a header (<code>X-Frame-Options</code> or a <code>frame-ancestors</code> CSP) that forbids any other page from displaying them. That rule is enforced by the browser itself — NOVA cannot bypass it without a proxy, and it will not use one.</div>'
           + '<div class="nb-erractions">'
-          + '<button class="btn" data-err="outside">Open in your real browser</button>'
-          + '<button class="btn ghost" data-err="reload">Reload</button>'
-          + '<button class="btn ghost" data-err="search">Search the web for this address</button>'
+          + '<button class="btn" data-err="outside">افتحه في المتصفح الحقيقي</button>'
+          + '<button class="btn ghost" data-err="reload">إعادة تحميل</button>'
+          + '<button class="btn ghost" data-err="search">دوّر على العنوان ده في الويب</button>'
           + '</div><div class="nb-erru">' + esc(t.url) + '</div></div>';
         $$('[data-err]', viewEl).forEach(b => b.onclick = () => {
           const a = b.dataset.err;
