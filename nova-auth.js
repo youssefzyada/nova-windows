@@ -17,10 +17,13 @@
      did. This flag is the only thing that decides it: there is no
      fallback that quietly lets someone in, and no fallback that
      quietly locks them out.
-     ------------------------------------------------------------------ */
-  const GATE_ON = false;
 
-  const CLIENT = 'nova-windows-v27.66';
+     ON since v27.69: the Worker's /auth/* routes are live and a real code
+     was delivered to a real inbox and verified end to end.
+     ------------------------------------------------------------------ */
+  const GATE_ON = true;
+
+  const CLIENT = 'nova-windows-v27.69';
   const WORKER = 'https://flat-moon-35a6.youssefzyada4292.workers.dev';
   const ROUTES = { start: '/auth/start', verify: '/auth/verify', resend: '/auth/resend' };
   const SKEY = 'nova.auth.session';
