@@ -8,7 +8,7 @@
   if (window.NOVA_AI) return;
 
   const ENDPOINT = 'https://flat-moon-35a6.youssefzyada4292.workers.dev/chat';
-  const CLIENT = 'nova-windows-v27.29';
+  const CLIENT = 'nova-windows-v27.30';
   const STORE = 'nova.ai.chat';
   const STT = 'https://flat-moon-35a6.youssefzyada4292.workers.dev/stt';
   const TTS = 'https://flat-moon-35a6.youssefzyada4292.workers.dev/tts';
@@ -427,7 +427,7 @@
     if (typeof Apps === 'undefined') { setTimeout(register, 200); return; }
     try { if (typeof ICONS !== 'undefined') ICONS.ai = { svg: aiIcon }; } catch (e) {}
     Apps.ai = {
-      name: 'NOVA AI', icon: 'ai', size: [880, 640],
+      name: 'NOVA AI', nameAr: 'NOVA AI', icon: 'ai', size: [880, 640],
       kw: 'مساعد ذكي: اسأل NOVA عن أي حاجة',
       mount
     };

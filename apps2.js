@@ -408,11 +408,11 @@ Apps.taskmgr = {
     body.innerHTML = `<div class="tm">
       <div class="tm-head">
         <div class="tm-stat"><b id="sCpu">N/A</b><span>معالج الجهاز · مش متاح من المتصفح</span></div>
-        <div class="tm-stat"><b id="sMem">—</b><span>Browser JS heap · when supported</span></div>
-        <div class="tm-stat"><b id="sFps">—</b><span>Shell frame rate</span></div>
-        <div class="tm-stat"><b id="sUp">—</b><span>Session uptime</span></div>
+        <div class="tm-stat"><b id="sMem">—</b><span>Browser ذاكرة JS · لما تكون متاحة</span></div>
+        <div class="tm-stat"><b id="sFps">—</b><span>معدل إطارات الواجهة</span></div>
+        <div class="tm-stat"><b id="sUp">—</b><span>مدة التشغيل</span></div>
       </div>
-      <div class="tm-toolbar"><div><b>Apps running in NOVA</b><span class="muted" id="tmCount"> — </span></div><button class="btn" id="tmRefresh" type="button">Refresh</button></div>
+      <div class="tm-toolbar"><div><b>التطبيقات اللي شغالة في NOVA</b><span class="muted" id="tmCount"> — </span></div><button class="btn" id="tmRefresh" type="button">تحديث</button></div>
       <div class="tm-table"><div class="tm-row head"><span>التطبيق</span><span>الحالة</span><span>النوع</span><span>الذاكرة</span></div><div class="rows"></div></div>
       <div class="tm-footnote">NOVA شغال جوه متصفح الويب. حماية المتصفح مش بتسمح بقراءة استهلاك المعالج الحقيقي ولا ذاكرة كل برنامج، فالقيم غير المتاحة مش مقدّرة.</div>
     </div>`;
@@ -437,12 +437,12 @@ Apps.taskmgr = {
       $('#sUp', body).textContent = `${pad(hours)}:${pad(minutes)}:${pad(seconds)}`;
       const windows = WM.wins.map(w => ({
         name: w.title, icon: (Apps[w.appId] || {}).icon || 'folder',
-        status: w.min ? 'Minimized' : 'Running', kind: 'NOVA app'
+        status: w.min ? 'Minimized' : 'شغال', kind: 'NOVA app'
       }));
       const services = [
-        { name: 'NOVA Desktop Shell', icon: 'settings', status: 'Running', kind: 'System' },
+        { name: 'NOVA Desktop Shell', icon: 'settings', status: 'شغال', kind: 'System' },
         { name: 'Virtual File System', icon: 'explorer', status: 'Ready', kind: 'System' },
-        { name: 'Window Manager', icon: 'thispc', status: 'Running', kind: 'System' }
+        { name: 'Window Manager', icon: 'thispc', status: 'شغال', kind: 'System' }
       ];
       const all = [...windows, ...services];
       $('#tmCount', body).textContent = `${all.length} entries`;
