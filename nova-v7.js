@@ -18,7 +18,7 @@
     notepad: 'المفكرة', calc: 'الحاسبة', settings: 'الإعدادات', browser: 'المتصفح', terminal: 'الطرفية',
     powershell: 'PowerShell', cmd: 'موجه الأوامر', photos: 'الصور', paint: 'الرسام', clock: 'الساعة',
     media: 'المشغل', store: 'المتجر', weather: 'الطقس', taskmgr: 'إدارة المهام', snake: 'الثعبان',
-    mines: 'الألغام', sticky: 'الملاحظات', control: 'لوحة التحكم', about: 'حول'
+    mines: 'الألغام', sticky: 'الملاحظات', control: 'لوحة التحكم', about: 'حول', messages: 'الرسائل'
   };
   /* v7 gradient pairs, reused for NOVA's own apps so the grid looks like the original */
   const GRAD = {
@@ -28,10 +28,12 @@
     powershell: ['#5ec8ff', '#0b5ed7'], cmd: ['#3a3a3e', '#0a0a0c'], photos: ['#ff6b81', '#c1003a'],
     paint: ['#8f8bff', '#5e5ce6'], clock: ['#3a3a3e', '#0a0a0c'], weather: ['#7ff0e4', '#009a92'],
     store: ['#5ee27a', '#0e9b3c'], taskmgr: ['#ff9f0a', '#c1003a'], media: ['#ff6b81', '#ff2d55'],
-    sticky: ['#ffe479', '#f0a800'], control: ['#9b9ba1', '#1c1c1f'], about: ['#5e5ce6', '#3b39b8']
+    sticky: ['#ffe479', '#f0a800'], control: ['#9b9ba1', '#1c1c1f'], about: ['#5e5ce6', '#3b39b8'],
+    messages: ['#5ee27a', '#0e9b3c']
   };
   const ICON = {
     ai: '<path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/><path d="M18.5 15.5l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8z"/>',
+    messages: '<path d="M4 6a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H9l-4 4v-4H6a2 2 0 0 1-2-2z"/>',
     browser: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.5 3 14 0 18M12 3c-3 3.5-3 14 0 18"/>',
     files: '<path d="M3 6h6l2 2h10v11H3z"/>',
     settings: '<circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1"/>',
@@ -55,7 +57,7 @@
   const svg = k => '<svg viewBox="0 0 24 24">' + (ICON[k] || ICON.files) + '</svg>';
 
   /* The apps that live on the v7 grid. Anything in Apps that is not listed here still shows. */
-  const FIRST = ['ai', 'browser', 'files', 'downloads', 'explorer', 'notepad', 'calc', 'settings', 'photos', 'paint', 'clock', 'weather', 'terminal', 'store', 'downloads', 'media'];
+  const FIRST = ['ai', 'messages', 'browser', 'files', 'downloads', 'explorer', 'notepad', 'calc', 'settings', 'photos', 'paint', 'clock', 'weather', 'terminal', 'store', 'downloads', 'media'];
   const DOCK = ['ai', 'browser', 'explorer', 'settings'];
   const PER_PAGE = 16;
 

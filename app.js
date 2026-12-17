@@ -42,6 +42,7 @@ const ICONS = {
   folder: { bg: 'linear-gradient(150deg,#ffd34d,#e8a300)', svg: '<path d="M3 8a2 2 0 0 1 2-2h4l1.6 2H19a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>' },
   txt: { bg: 'linear-gradient(150deg,#e5e7eb,#9ca3af)', svg: '<path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4M9 12h6M9 16h6"/>' },
   img: { bg: 'linear-gradient(150deg,#fbbf24,#f97316)', svg: '<rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="8.5" cy="10" r="1.5"/><path d="M4 17l5-5 4 4 3-3 4 4"/>' },
+  messages: { bg: 'linear-gradient(150deg,#5ee27a,#0e9b3c)', svg: '<path d="M4 6a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H9l-4 4v-4H6a2 2 0 0 1-2-2z"/>' },
   power: { bg: 'linear-gradient(150deg,#6b7280,#111827)', svg: '<path d="M12 3v8"/><path d="M6.2 6.2a8 8 0 1 0 11.6 0"/>' }
 };
 function icon(name, cls = '') {

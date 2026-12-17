@@ -1,0 +1,19 @@
+/* NOVA v27.66 — الرسائل */
+.msg { display: flex; flex-direction: column; gap: 8px; padding: 14px 14px 18px; height: 100%; overflow: auto; }
+.msg-note { font-size: 12px; line-height: 1.7; color: var(--text-dim, #b9c0cc); background: rgba(94, 226, 122, .08);
+  border: 1px solid rgba(94, 226, 122, .28); border-radius: 10px; padding: 10px 12px; }
+.msg-note b { color: #8ff0a4; display: block; margin-bottom: 2px; }
+.msg-lbl { font-size: 11px; color: var(--text-dim, #98a1b0); margin-top: 4px; }
+.msg-in { width: 100%; padding: 10px 12px; border-radius: 9px; border: 1px solid var(--border, rgba(255,255,255,.14));
+  background: rgba(255,255,255,.06); color: inherit; font: inherit; font-size: 13px; outline: none; }
+.msg-in:focus { border-color: #5ee27a; }
+.msg-area { resize: vertical; min-height: 92px; line-height: 1.7; }
+.msg-actions { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+.msg-go { background: linear-gradient(150deg, #5ee27a, #0e9b3c); color: #06210f; font-weight: 700; border: 0; }
+.msg-out { font-size: 12px; line-height: 1.6; min-height: 16px; }
+.msg-out.ok { color: #8ff0a4; }
+.msg-out.warn { color: #ffd479; }
+@media (max-width: 900px) {
+  .msg { padding: 12px 12px 96px; }
+  .msg-go { flex: 1; }
+}
