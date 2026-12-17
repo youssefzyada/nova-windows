@@ -76,7 +76,7 @@
     panel.className = 'no-i18n';
     panel.innerHTML = ''
       + '<div class="nsp-head"><b>مزامنة NOVA</b><button type="button" class="nsp-x" aria-label="اقفل">✕</button></div>'
-      + '<div class="nsp-hint">كود واحد بيوصّل أجهزتك ببعض. بيتولد على الجهاز ده، وبتنقله بنفسك للجهاز التاني. الذاكرة والمفضلة والسجل والإعدادات بس، ومش بيتبعت لحد تالت.</div>'
+      + '<div class="nsp-hint">كود واحد بيوصّل أجهزتك ببعض. بيتولد على الجهاز ده، وبتنقله بنفسك للجهاز التاني. الذاكرة والمفضلة والمجلدات والسجل والإعدادات بس، ومش بيتبعت لحد تالت. مفيش أي مفاتيح أو أسرار بتطلع من الجهاز. التحميل بيستبدل اللي على الجهاز، مش بيدمج.</div>'
       + '<div class="nsp-code"><code id="nspCode" dir="ltr">—</code>'
       + '  <button type="button" id="nspCopy" class="nsp-mini">انسخ</button>'
       + '  <button type="button" id="nspNew" class="nsp-mini ghost">كود جديد</button></div>'
@@ -142,6 +142,8 @@
 
     $('#nspPull').onclick = async () => {
       const code = getCode();
+      /* a pull replaces what is on this device: say so before anything is lost */
+      if (typeof confirm === 'function' && !confirm('التحميل هيستبدل الذاكرة والمفضلة والمجلدات والسجل والإعدادات اللي على الجهاز ده باللي على السيرفر. اللي عندك دلوقتي على الجهاز ده هيضيع. تكمل؟')) return;
       out('بنزّل…');
       $('#nspPull').disabled = true;
       try {
