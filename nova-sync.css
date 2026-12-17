@@ -27,3 +27,9 @@
   border-radius:10px; padding:10px; min-height:44px }
 .nsp-out.bad{ color:#ffb0b0; background:rgba(255,90,90,.08) }
 .nsp-out code{ background:rgba(255,255,255,.1); padding:1px 5px; border-radius:5px }
+
+/* v27.62 — wipe the server copy only: quiet, set apart, behind two confirms */
+.nsp-wipe{margin-top:16px;padding-top:11px;border-top:1px solid rgba(255,255,255,.09)}
+.nsp-wipe-btn{background:none;border:0;padding:3px 0;font:inherit;font-size:12px;line-height:1.5;color:rgba(255,130,130,.78);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.nsp-wipe-btn:hover{color:#ff9b9b}
+.nsp-wipe-btn:disabled{opacity:.45;cursor:default}

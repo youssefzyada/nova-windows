@@ -85,6 +85,7 @@
       + '  <button type="button" id="nspPush" class="nsp-go">ارفع من الجهاز ده</button>'
       + '  <button type="button" id="nspPull" class="nsp-go ghost">نزّل على الجهاز ده</button>'
       + '</div>'
+      + '<div class="nsp-wipe"><button type="button" id="nspWipe" class="nsp-wipe-btn">امسح نسختي من السيرفر</button></div>'
       + '<div class="nsp-out" id="nspOut"></div>';
     document.body.appendChild(panel);
 
@@ -110,6 +111,28 @@
       if (!v) return;
       setCode(pretty(v)); paintCode(); out('بقى الجهاز ده على الكود: <code dir="ltr">' + esc(getCode()) + '</code>');
     });
+
+    /* the server copy only: this device keeps everything it has */
+    $('#nspWipe').onclick = async () => {
+      const code = getCode();
+      if (!code) { out('مفيش كود على الجهاز ده لسه.', true); return; }
+      if (!confirm('هتمسح نسخة الكود ده من السيرفر. أي جهاز تاني على نفس الكود مش هيلاقي حاجة ينزّلها. البيانات اللي على الجهاز ده مش هتتأثر. تكمل؟')) return;
+      if (!confirm('أكيد؟ المسح مش بيترجع. الكود: ' + code)) return;
+      $('#nspWipe').disabled = true;
+      out('بامسح…');
+      try {
+        const r = await fetch(WORKER + '/sync/delete?code=' + encodeURIComponent(code), {
+          method: 'DELETE',
+          headers: { 'X-NOVA-Client': CLIENT }
+        });
+        const j = await r.json().catch(() => ({}));
+        if (!r.ok || !j.ok) throw new Error(j.error || ('HTTP ' + r.status));
+        out('نسخة السيرفر اتمسحت خلاص. الجهاز ده لسه فيه كل حاجة عنده — الذاكرة والمفضلة والسجل زي ما هي. لو رفعت تاني، هيبقى فيه نسخة جديدة.');
+      } catch (e) {
+        const m = String(e && e.message || e);
+        out(m === 'empty' ? 'مفيش نسخة على السيرفر للكود ده أصلًا.' : 'المسح ماحصلش: ' + esc(m), true);
+      } finally { $('#nspWipe').disabled = false; }
+    };
 
     async function call(method, body, code) {
       if (!/^[A-Z0-9-]{10,}$/.test(code || '')) throw new Error('CODE');
