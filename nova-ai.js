@@ -8,7 +8,7 @@
   if (window.NOVA_AI) return;
 
   const ENDPOINT = 'https://flat-moon-35a6.youssefzyada4292.workers.dev/chat';
-  const CLIENT = 'nova-windows-v27.40';
+  const CLIENT = 'nova-windows-v27.41';
   const STORE = 'nova.ai.chat';
   const MEMKEY = 'nova.ai.memory';
   const loadMem = () => { try { const v = JSON.parse(localStorage.getItem(MEMKEY) || '[]'); return Array.isArray(v) ? v : []; } catch (e) { return []; } };
@@ -38,7 +38,10 @@
     rules.forEach(pair => {
       const m = t.match(pair[0]);
       if (m && m[1]) {
-        const v = m[1].trim().replace(/[.،,]$/, '');
+        let v = m[1].trim().replace(/[.،,]$/, '');
+        /* stop a fact where the next clause starts, so "اسمي يوسف وبحب القهوة" gives two clean facts */
+        v = v.split(/\s+و(?=[بأاأ])/)[0].trim();
+        if (pair[1] === 'الاسم') v = v.split(/\s+/).slice(0, 3).join(' ');
         if (v.length > 1) hits.push(pair[1] + ': ' + v);
       }
     });
