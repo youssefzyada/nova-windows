@@ -142,7 +142,8 @@
           log.scrollTop = log.scrollHeight;
         } catch (e) {
           thinking.remove();
-          showError(String(e && e.message || e));
+          const m = String(e && e.message || e);
+          showError(m.indexOf('Failed to fetch') >= 0 ? 'Image generation is not switched on at the server yet.' : m);
           render();
         } finally {
           busy = false; send.disabled = false; input.focus();
@@ -173,7 +174,8 @@
           if (typeof body.__naSpeak === 'function' && body.__naVoiceOn && body.__naVoiceOn()) body.__naSpeak(j.reply);
         } catch (e) {
           thinking.remove();
-          showError(String(e && e.message || e));
+          const m = String(e && e.message || e);
+          showError(m.indexOf('Failed to fetch') >= 0 ? 'Image understanding is not switched on at the server yet.' : m);
           render();
         } finally {
           busy = false; send.disabled = false; input.focus();
