@@ -71,7 +71,7 @@
 
   Apps.browser = {
     _v27real: true,   /* keeps the older v27.6 browser patch from replacing this mount */
-    name: 'Browser', icon: 'browser', size: [1080, 700], kw: 'internet web chrome edge search tabs bookmarks history downloads',
+    name: 'Browser', nameAr: 'المتصفح', icon: 'browser', size: [1080, 700], kw: 'internet web chrome edge search tabs bookmarks history downloads',
     mount(body, win) {
       const st = load();
       const tabs = [];
@@ -79,7 +79,7 @@
 
       body.innerHTML = ''
         + '<div class="nb">'
-        + '  <div class="nb-tabstrip"><div class="nb-tabs"></div><button class="nb-newtab" title="New tab (Ctrl+T)" aria-label="New tab">+</button></div>'
+        + '  <div class="nb-tabstrip"><div class="nb-tabs"></div><button class="nb-newtab" title="تبويب جديد (Ctrl+T)" aria-label="تبويب جديد">+</button></div>'
         + '  <div class="nb-toolbar">'
         + '    <button class="nb-btn" data-b="back" title="Back (Alt+←)" aria-label="Back"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>'
         + '    <button class="nb-btn" data-b="fwd" title="Forward (Alt+→)" aria-label="Forward"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>'
@@ -88,7 +88,7 @@
         + '    <div class="nb-omni"><span class="nb-lock" title="Address"></span><input class="nb-url" type="text" spellcheck="false" autocomplete="off" placeholder="ابحث في الويب أو اكتب لينك"></div>'
         + '    <button class="nb-btn" data-b="star" title="Bookmark this page" aria-label="Bookmark"><svg viewBox="0 0 24 24"><path d="M12 4l2.6 5.6 6 .8-4.4 4.2 1.1 6-5.3-3-5.3 3 1.1-6L3.4 10.4l6-.8z"/></svg></button>'
         + '    <button class="nb-btn" data-b="downloads" title="Downloads" aria-label="Downloads"><svg viewBox="0 0 24 24"><path d="M12 4v10"/><path d="M8 11l4 4 4-4"/><path d="M4 18h16"/></svg></button>'
-        + '    <button class="nb-btn" data-b="outside" title="Open this page in your real browser" aria-label="Open outside"><svg viewBox="0 0 24 24"><path d="M14 4h6v6"/><path d="M20 4l-8 8"/><path d="M18 14v4a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4"/></svg></button>'
+        + '    <button class="nb-btn" data-b="outside" title="افتح الصفحة دي في المتصفح الحقيقي" aria-label="افتح برة"><svg viewBox="0 0 24 24"><path d="M14 4h6v6"/><path d="M20 4l-8 8"/><path d="M18 14v4a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4"/></svg></button>'
         + '    <button class="nb-btn" data-b="menu" title="Menu" aria-label="Menu"><svg viewBox="0 0 24 24"><circle cx="12" cy="5" r="1.4"/><circle cx="12" cy="12" r="1.4"/><circle cx="12" cy="19" r="1.4"/></svg></button>'
         + '  </div>'
         + '  <div class="nb-bmbar"></div>'
@@ -103,7 +103,7 @@
 
       /* ---------- tabs ---------- */
       const newTab = (url) => {
-        const t = { id: nextId++, url: url || INTERNAL.newtab, title: url ? pretty(url) : 'New tab', hist: [], hi: -1, loading: false, err: null };
+        const t = { id: nextId++, url: url || INTERNAL.newtab, title: url ? pretty(url) : 'تبويب جديد', hist: [], hi: -1, loading: false, err: null };
         tabs.push(t); active = tabs.length - 1;
         if (url) pushHist(t, url);
         drawTabs(); render();
@@ -111,7 +111,7 @@
       };
       const cur = () => tabs[active];
       function closeTab(i) {
-        if (tabs.length === 1) { tabs[0] = { id: nextId++, url: INTERNAL.newtab, title: 'New tab', hist: [], hi: -1 }; active = 0; drawTabs(); render(); return; }
+        if (tabs.length === 1) { tabs[0] = { id: nextId++, url: INTERNAL.newtab, title: 'تبويب جديد', hist: [], hi: -1 }; active = 0; drawTabs(); render(); return; }
         const gone = tabs[i];
         if (gone.url && gone.url.indexOf('nova://') !== 0) { st.closed = [gone.url].concat(st.closed || []).slice(0, 10); save(st); }
         tabs.splice(i, 1);
@@ -121,7 +121,7 @@
       function drawTabs() {
         tabsEl.innerHTML = tabs.map((t, i) => '<button class="nb-tab' + (i === active ? ' on' : '') + (t.loading ? ' loading' : '') + '" data-t="' + i + '" title="' + esc(t.title) + '">'
           + (t.loading ? '<span class="nb-spin"></span>' : favicon(t.url, 14))
-          + '<span class="nb-tabname">' + esc(t.title || 'New tab') + '</span>'
+          + '<span class="nb-tabname">' + esc(t.title || 'تبويب جديد') + '</span>'
           + '<span class="nb-tabx" data-x="' + i + '">×</span></button>').join('');
         $$('.nb-tab', tabsEl).forEach(b => b.onclick = e => {
           if (e.target.dataset.x !== undefined) { closeTab(+e.target.dataset.x); return; }
@@ -201,8 +201,8 @@
         frame.addEventListener('load', finish);
         frame.addEventListener('error', () => { done = true; t.err = 'neterr'; t.loading = false; drawTabs(); render(); });
         viewEl.appendChild(frame);
-        setTimeout(() => { if (!done) { finish(); statusEl.textContent = 'Still loading — some sites refuse to be embedded. Use Open outside if the page stays blank.'; } }, 7000);
-        statusEl.textContent = 'Loaded ' + hostOf(t.url) + ' inside NOVA — sites that block embedding will show blank; use Open outside.';
+        setTimeout(() => { if (!done) { finish(); statusEl.textContent = 'لسه بيتحمّل — فيه مواقع بترفض تتعرض جوه NOVA. استخدم «افتح برة» لو الصفحة فضلت فاضية.'; } }, 7000);
+        statusEl.textContent = 'اتحمّل ' + hostOf(t.url) + ' جوه NOVA — المواقع اللي بتمنع العرض جواها هتبان فاضية؛ استخدم «افتح برة».';
       }
 
       function drawBookmarkBar() {
@@ -225,21 +225,21 @@
         viewEl.innerHTML = '<div class="nb-start">'
           + '<div class="nb-clock"><div class="nb-time" id="nbTime"></div><div class="nb-date" id="nbDate"></div></div>'
           + '<div class="nb-searchbig"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg>'
-          + '<input id="nbNewSearch" placeholder="Search with ' + ENGINES[st.engine].name + ' or type a URL" autocomplete="off"></div>'
-          + '<div class="nb-sec">Frequently visited</div>'
+          + '<input id="nbNewSearch" placeholder="دوّر بـ ' + ENGINES[st.engine].name + ' أو اكتب عنوان" autocomplete="off"></div>'
+          + '<div class="nb-sec">الأكتر زيارة</div>'
           + (top.length ? '<div class="nb-tiles">' + top.map(h => '<button class="nb-tile" data-go="https://' + esc(h) + '">' + favicon('https://' + h, 26) + '<span>' + esc(h) + '</span></button>').join('') + '</div>'
-            : '<div class="nb-empty">Nothing yet — visit a few sites and they will show up here.</div>')
-          + '<div class="nb-sec">Recently visited</div>'
+            : '<div class="nb-empty">لسه مفيش — افتح كام موقع وهيبانوا هنا.</div>')
+          + '<div class="nb-sec">آخر الزيارات</div>'
           + (recent.length ? '<div class="nb-recent">' + recent.map(h => '<button class="nb-rrow" data-go="' + esc(h.url) + '">' + favicon(h.url, 14) + '<span class="nb-rt">' + esc(h.title) + '</span><span class="nb-ru">' + esc(pretty(h.url)) + '</span></button>').join('') + '</div>'
-            : '<div class="nb-empty">Your history is empty.</div>')
-          + '<div class="nb-sec">Bookmarks</div>'
-          + (st.bookmarks.length ? '<div class="nb-tiles">' + st.bookmarks.slice(0, 8).map(b => '<button class="nb-tile" data-go="' + esc(b.url) + '">' + favicon(b.url, 26) + '<span>' + esc(b.name) + '</span></button>').join('') + '</div>' : '<div class="nb-empty">No bookmarks yet.</div>')
+            : '<div class="nb-empty">السجل فاضي.</div>')
+          + '<div class="nb-sec">المفضلة</div>'
+          + (st.bookmarks.length ? '<div class="nb-tiles">' + st.bookmarks.slice(0, 8).map(b => '<button class="nb-tile" data-go="' + esc(b.url) + '">' + favicon(b.url, 26) + '<span>' + esc(b.name) + '</span></button>').join('') + '</div>' : '<div class="nb-empty">مفيش مفضلة لسه.</div>')
           + '</div>';
         const tick = () => {
           const tEl = $('#nbTime', viewEl), dEl = $('#nbDate', viewEl);
           if (!tEl) return;
-          tEl.textContent = new Intl.DateTimeFormat('en-US', { hour: 'numeric', minute: '2-digit', hour12: true }).format(new Date());
-          dEl.textContent = new Intl.DateTimeFormat('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }).format(new Date());
+          tEl.textContent = new Intl.DateTimeFormat('ar-EG', { hour: 'numeric', minute: '2-digit', hour12: true }).format(new Date());
+          dEl.textContent = new Intl.DateTimeFormat('ar-EG', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }).format(new Date());
         };
         tick(); clearInterval(win._nbClock); win._nbClock = setInterval(tick, 1000);
         const sb = $('#nbNewSearch', viewEl);
@@ -297,39 +297,39 @@
 
       /* ---------- internal pages ---------- */
       function drawSettings() {
-        viewEl.innerHTML = '<div class="nb-page"><h1>Browser settings</h1>'
-          + '<section><h3>Search engine</h3><div class="nb-seg" id="nbEngine">'
+        viewEl.innerHTML = '<div class="nb-page"><h1>إعدادات المتصفح</h1>'
+          + '<section><h3>محرك البحث</h3><div class="nb-seg" id="nbEngine">'
           + Object.keys(ENGINES).map(k => '<button data-e="' + k + '" class="' + (st.engine === k ? 'on' : '') + '">' + ENGINES[k].name + '</button>').join('')
-          + '</div><p class="nb-hint">Used when what you type is not an address.</p></section>'
-          + '<section><h3>Home page</h3><div class="nb-row"><input id="nbHome" placeholder="nova://newtab (default)" value="' + esc(st.homepage || '') + '"><button class="btn" id="nbHomeSave">Save</button></div>'
-          + '<p class="nb-hint">The Home button opens this. Leave empty for the new tab page.</p></section>'
-          + '<section><h3>Startup</h3><div class="nb-seg" id="nbStartup">'
-          + ['newtab', 'home', 'restore'].map(k => '<button data-s="' + k + '" class="' + ((st.startup || 'newtab') === k ? 'on' : '') + '">' + ({ newtab: 'New tab page', home: 'Home page', restore: 'Restore last session' })[k] + '</button>').join('')
-          + '</div><p class="nb-hint">"Restore last session" reopens the tabs that were open when NOVA last closed.</p></section>'
-          + '<section><h3>Clear browsing data</h3><div class="nb-row">'
-          + '<button class="btn ghost" id="nbClearHist">Clear history</button>'
-          + '<button class="btn ghost" id="nbClearBm">Clear bookmarks</button>'
-          + '<button class="btn ghost" id="nbReset">Reset browser settings</button></div></section>'
-          + '<section><h3>Privacy</h3><p class="nb-hint">History, bookmarks and settings are stored in this browser profile on this device and are never uploaded. '
-          + 'NOVA is a page inside your browser, so it does not add tracking protection of its own: the sites you open here are still governed by your real browser\'s privacy settings, and pages you open outside NOVA leave the NOVA window entirely. There is no private/incognito mode inside NOVA.</p></section>'
-          + '<section><h3>What this browser cannot do</h3><p class="nb-hint">It cannot show sites that forbid embedding (that is the site\'s rule, enforced by the browser), it cannot download files from sites that do not allow cross-origin reads, and it cannot manage your real browser\'s certificates, extensions or passwords.</p></section>'
+          + '</div><p class="nb-hint">بيتستخدم لما اللي بتكتبه مش عنوان.</p></section>'
+          + '<section><h3>الصفحة الرئيسية</h3><div class="nb-row"><input id="nbHome" placeholder="nova://newtab (الافتراضي)" value="' + esc(st.homepage || '') + '"><button class="btn" id="nbHomeSave">حفظ</button></div>'
+          + '<p class="nb-hint">زرار «الرئيسية» بيفتح ده. سيبه فاضي لصفحة التبويب الجديد.</p></section>'
+          + '<section><h3>البداية</h3><div class="nb-seg" id="nbStartup">'
+          + ['newtab', 'home', 'restore'].map(k => '<button data-s="' + k + '" class="' + ((st.startup || 'newtab') === k ? 'on' : '') + '">' + ({ newtab: 'صفحة التبويب الجديد', home: 'الصفحة الرئيسية', restore: 'رجّع آخر جلسة' })[k] + '</button>').join('')
+          + '</div><p class="nb-hint">«رجّع آخر جلسة» بيفتح التبويبات اللي كانت مفتوحة آخر مرة NOVA اتقفل فيها.</p></section>'
+          + '<section><h3>مسح بيانات التصفح</h3><div class="nb-row">'
+          + '<button class="btn ghost" id="nbClearHist">امسح السجل</button>'
+          + '<button class="btn ghost" id="nbClearBm">امسح المفضلة</button>'
+          + '<button class="btn ghost" id="nbReset">رجّع إعدادات المتصفح</button></div></section>'
+          + '<section><h3>الخصوصية</h3><p class="nb-hint">السجل والمفضلة والإعدادات متخزنين في بروفايل المتصفح ده على الجهاز ومش بيترفعوا ولا بيتبعتوا. '
+          + 'NOVA صفحة جوه المتصفح بتاعك، فمش بيضيف حماية تتبع من عنده: المواقع اللي بتفتحها هنا لسه خاضعة لإعدادات الخصوصية في متصفحك الحقيقي، وأي صفحة بتفتحها برة NOVA بتخرج من نافذة NOVA خالص. مفيش وضع خاص/تصفح متخفي جوه NOVA.</p></section>'
+          + '<section><h3>اللي المتصفح ده مش بيعمله</h3><p class="nb-hint">مش بيعرض المواقع اللي بتمنع العرض جواها (ده قرار الموقع نفسه والمتصفح بينفذه)، ومش بينزّل ملفات من مواقع مش بتسمح بالقراءة من أصل تاني، ومش بيتحكم في شهادات أو إضافات أو كلمات سر متصفحك الحقيقي.</p></section>'
           + '</div>';
         $$('#nbEngine button', viewEl).forEach(b => b.onclick = () => { st.engine = b.dataset.e; save(st); drawSettings(); });
         $$('#nbStartup button', viewEl).forEach(b => b.onclick = () => { st.startup = b.dataset.s; save(st); drawSettings(); });
-        $('#nbHomeSave', viewEl).onclick = () => { st.homepage = $('#nbHome', viewEl).value.trim(); save(st); notify('Browser', 'Home page saved', 'browser'); drawSettings(); };
-        $('#nbClearHist', viewEl).onclick = () => { st.history = []; save(st); notify('Browser', 'History cleared', 'browser'); drawSettings(); };
-        $('#nbClearBm', viewEl).onclick = () => { st.bookmarks = []; st.folders = []; save(st); drawBookmarkBar(); notify('Browser', 'Bookmarks cleared', 'browser'); drawSettings(); };
-        $('#nbReset', viewEl).onclick = () => { Object.assign(st, JSON.parse(JSON.stringify(DEFAULT))); save(st); drawBookmarkBar(); notify('Browser', 'Browser settings reset', 'browser'); drawSettings(); };
+        $('#nbHomeSave', viewEl).onclick = () => { st.homepage = $('#nbHome', viewEl).value.trim(); save(st); notify('المتصفح', 'اتحفظت الصفحة الرئيسية', 'browser'); drawSettings(); };
+        $('#nbClearHist', viewEl).onclick = () => { st.history = []; save(st); notify('المتصفح', 'اتمسح السجل', 'browser'); drawSettings(); };
+        $('#nbClearBm', viewEl).onclick = () => { st.bookmarks = []; st.folders = []; save(st); drawBookmarkBar(); notify('المتصفح', 'اتمسحت المفضلة', 'browser'); drawSettings(); };
+        $('#nbReset', viewEl).onclick = () => { Object.assign(st, JSON.parse(JSON.stringify(DEFAULT))); save(st); drawBookmarkBar(); notify('المتصفح', 'رجعنا إعدادات المتصفح', 'browser'); drawSettings(); };
       }
 
       function drawBookmarksPage() {
         const rows = st.bookmarks.map(b => '<div class="nb-brow">' + favicon(b.url, 14) + '<span class="nb-bt">' + esc(b.name) + '</span><span class="nb-bu">' + esc(pretty(b.url)) + '</span>'
-          + '<span class="nb-ba"><button class="btn ghost" data-edit="' + b.id + '">Edit</button><button class="btn ghost" data-del="' + b.id + '">Remove</button></span></div>').join('')
-          || '<div class="nb-empty">No bookmarks yet. Use the star in the toolbar.</div>';
-        viewEl.innerHTML = '<div class="nb-page"><h1>Bookmarks</h1>'
-          + '<section><h3>Folders</h3><div class="nb-row"><input id="nbFolder" placeholder="New folder name"><button class="btn" id="nbFolderAdd">Add folder</button></div>'
-          + '<div class="nb-hint">' + ((st.folders || []).length ? (st.folders || []).map(f => '<span class="nb-chip">' + esc(f) + ' <button data-rf="' + esc(f) + '">×</button></span>').join(' ') : 'No folders yet.') + '</div></section>'
-          + '<section><h3>All bookmarks</h3>' + rows + '</section></div>';
+          + '<span class="nb-ba"><button class="btn ghost" data-edit="' + b.id + '">تعديل</button><button class="btn ghost" data-del="' + b.id + '">إزالة</button></span></div>').join('')
+          || '<div class="nb-empty">مفيش مفضلة لسه. استخدم النجمة في الشريط.</div>';
+        viewEl.innerHTML = '<div class="nb-page"><h1>المفضلة</h1>'
+          + '<section><h3>المجلدات</h3><div class="nb-row"><input id="nbFolder" placeholder="اسم مجلد جديد"><button class="btn" id="nbFolderAdd">ضيف مجلد</button></div>'
+          + '<div class="nb-hint">' + ((st.folders || []).length ? (st.folders || []).map(f => '<span class="nb-chip">' + esc(f) + ' <button data-rf="' + esc(f) + '">×</button></span>').join(' ') : 'مفيش مجلدات لسه.') + '</div></section>'
+          + '<section><h3>كل المفضلة</h3>' + rows + '</section></div>';
         $('#nbFolderAdd', viewEl).onclick = () => {
           const v = $('#nbFolder', viewEl).value.trim();
           if (!v) return;
@@ -340,7 +340,7 @@
         $$('[data-edit]', viewEl).forEach(b => b.onclick = async () => {
           const bm = st.bookmarks.find(x => x.id === b.dataset.edit);
           if (!bm) return;
-          const name = await askText({ title: 'Edit bookmark', label: 'Name', value: bm.name });
+          const name = await askText({ title: 'تعديل المفضلة', label: 'الاسم', value: bm.name });
           if (name) { bm.name = name; save(st); drawBookmarkBar(); drawBookmarksPage(); }
         });
       }
@@ -349,10 +349,10 @@
         const rows = st.history.slice(0, 100).map((h, i) => '<div class="nb-brow">' + favicon(h.url, 14)
           + '<span class="nb-bt">' + esc(h.title) + '</span><span class="nb-bu">' + esc(pretty(h.url)) + '</span>'
           + '<span class="nb-hd">' + new Intl.DateTimeFormat('en-GB', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }).format(new Date(h.ts)) + '</span>'
-          + '<span class="nb-ba"><button class="btn ghost" data-open="' + i + '">Open</button><button class="btn ghost" data-rm="' + i + '">Remove</button></span></div>').join('')
-          || '<div class="nb-empty">Nothing visited yet.</div>';
-        viewEl.innerHTML = '<div class="nb-page"><h1>History</h1>'
-          + '<section><div class="nb-row"><input id="nbHistQ" placeholder="Search history"><button class="btn ghost" id="nbHistClear">Clear all history</button></div></section>'
+          + '<span class="nb-ba"><button class="btn ghost" data-open="' + i + '">فتح</button><button class="btn ghost" data-rm="' + i + '">إزالة</button></span></div>').join('')
+          || '<div class="nb-empty">لسه مفيش زيارات.</div>';
+        viewEl.innerHTML = '<div class="nb-page"><h1>السجل</h1>'
+          + '<section><div class="nb-row"><input id="nbHistQ" placeholder="دوّر في السجل"><button class="btn ghost" id="nbHistClear">امسح كل السجل</button></div></section>'
           + '<section>' + rows + '</section></div>';
         $('#nbHistQ', viewEl).addEventListener('input', e => {
           const q = e.target.value.toLowerCase();
@@ -366,11 +366,11 @@
       function drawDownloadsPage() {
         const rows = (st.downloads || []).map((d, i) => '<div class="nb-brow">' + favicon(d.url, 14)
           + '<span class="nb-bt">' + esc(d.name) + '</span><span class="nb-bu">' + esc(d.state) + '</span>'
-          + '<span class="nb-ba"><button class="btn ghost" data-rmdl="' + i + '">Remove</button></span></div>').join('')
-          || '<div class="nb-empty">No downloads yet. Downloads work only when the file\'s site allows NOVA to read it.</div>';
-        viewEl.innerHTML = '<div class="nb-page"><h1>Downloads</h1>'
-          + '<section><div class="nb-row"><input id="nbDlUrl" placeholder="Paste a file URL to download"><button class="btn" id="nbDlGo">Download</button></div>'
-          + '<p class="nb-hint">A page can only save a file when the server allows cross-origin reads (CORS). When it does not, the download is reported as blocked instead of pretending it worked.</p></section>'
+          + '<span class="nb-ba"><button class="btn ghost" data-rmdl="' + i + '">إزالة</button></span></div>').join('')
+          || '<div class="nb-empty">مفيش تنزيلات لسه. التنزيل بيشتغل بس لما موقع الملف يسمح لـ NOVA يقراه.</div>';
+        viewEl.innerHTML = '<div class="nb-page"><h1>التنزيلات</h1>'
+          + '<section><div class="nb-row"><input id="nbDlUrl" placeholder="الصق رابط ملف للتنزيل"><button class="btn" id="nbDlGo">نزّل</button></div>'
+          + '<p class="nb-hint">الصفحة بتقدر تحفظ ملف بس لما السيرفر يسمح بالقراءة من أصل تاني (CORS). لو مش سامح، التنزيل بيظهر «محجوب» بدل ما نقول إنه نجح وهو مجه نجح.</p></section>'
           + '<section>' + rows + '</section></div>';
         $('#nbDlGo', viewEl).onclick = () => download($('#nbDlUrl', viewEl).value.trim());
         $$('[data-rmdl]', viewEl).forEach(b => b.onclick = () => { st.downloads.splice(+b.dataset.rmdl, 1); save(st); drawDownloadsPage(); });
@@ -379,21 +379,21 @@
       async function download(raw) {
         if (!raw) return;
         const url = looksLikeUrl(raw) ? toUrl(raw) : null;
-        if (!url) { notify('Downloads', 'That is not a file address', 'browser'); return; }
+        if (!url) { notify('التنزيلات', 'ده مش عنوان ملف', 'browser'); return; }
         const name = decodeURIComponent(url.split('/').pop().split('?')[0] || 'download');
-        const entry = { url, name, state: 'Starting…', ts: Date.now() };
+        const entry = { url, name, state: 'بيبدأ…', ts: Date.now() };
         st.downloads = [entry].concat(st.downloads || []).slice(0, 30); save(st); drawDownloadsPage();
         try {
           const res = await fetch(url, { mode: 'cors' });
           if (!res.ok) throw new Error('HTTP ' + res.status);
           const blob = await res.blob();
-          entry.state = 'Saved · ' + (blob.size / 1024).toFixed(1) + ' KB'; save(st);
+          entry.state = 'اتحفظ · ' + (blob.size / 1024).toFixed(1) + ' KB'; save(st);
           const a = document.createElement('a');
           a.href = URL.createObjectURL(blob); a.download = name;
           document.body.appendChild(a); a.click(); a.remove();
           setTimeout(() => URL.revokeObjectURL(a.href), 4000);
         } catch (err) {
-          entry.state = 'Blocked — the site did not allow this download inside NOVA'; save(st);
+          entry.state = 'محجوب — الموقع مش سامح بالتنزيل ده جوه NOVA'; save(st);
         }
         drawDownloadsPage();
       }
@@ -404,8 +404,8 @@
         if (!raw) { sugEl.classList.remove('open'); return; }
         const lower = raw.toLowerCase();
         const out = [];
-        if (looksLikeUrl(raw)) out.push({ kind: 'go', label: toUrl(raw) || raw, sub: 'Open address' });
-        else out.push({ kind: 'search', label: raw, sub: 'Search with ' + ENGINES[st.engine].name });
+        if (looksLikeUrl(raw)) out.push({ kind: 'go', label: toUrl(raw) || raw, sub: 'افتح العنوان' });
+        else out.push({ kind: 'search', label: raw, sub: 'دوّر بـ ' + ENGINES[st.engine].name });
         (st.history || []).filter(h => h.url.toLowerCase().includes(lower) || (h.title || '').toLowerCase().includes(lower)).slice(0, 4)
           .forEach(h => out.push({ kind: 'hist', label: h.title, sub: pretty(h.url), url: h.url }));
         st.bookmarks.filter(b => b.name.toLowerCase().includes(lower) || b.url.toLowerCase().includes(lower)).slice(0, 3)
@@ -450,30 +450,30 @@
         back, fwd, reload,
         home: () => go(st.homepage || INTERNAL.newtab),
         star: async () => {
-          const t = cur(); if (!t || t.url.indexOf('nova://') === 0) { notify('Browser', 'Nothing to bookmark on this page', 'browser'); return; }
+          const t = cur(); if (!t || t.url.indexOf('nova://') === 0) { notify('المتصفح', 'مفيش حاجة تتحفظ في المفضلة هنا', 'browser'); return; }
           const exists = st.bookmarks.find(b => b.url === t.url);
-          if (exists) { st.bookmarks = st.bookmarks.filter(b => b !== exists); save(st); drawBookmarkBar(); notify('Browser', 'Bookmark removed', 'browser'); return; }
-          const name = await askText({ title: 'Add bookmark', label: 'Name', value: t.title || pretty(t.url) });
+          if (exists) { st.bookmarks = st.bookmarks.filter(b => b !== exists); save(st); drawBookmarkBar(); notify('المتصفح', 'اتشالت من المفضلة', 'browser'); return; }
+          const name = await askText({ title: 'ضيف للمفضلة', label: 'الاسم', value: t.title || pretty(t.url) });
           if (!name) return;
-          const folder = (st.folders && st.folders.length) ? await askText({ title: 'Folder', label: 'Folder name (empty = bookmark bar)', value: '' }) : '';
+          const folder = (st.folders && st.folders.length) ? await askText({ title: 'مجلد', label: 'اسم المجلد (فاضي = شريط المفضلة)', value: '' }) : '';
           st.bookmarks = st.bookmarks.concat([{ id: 'b' + (++uid), name, url: t.url, folder: folder || '' }]);
-          save(st); drawBookmarkBar(); notify('Browser', 'Bookmarked ' + name, 'browser');
+          save(st); drawBookmarkBar(); notify('المتصفح', 'اتحفظ في المفضلة: ' + name, 'browser');
         },
         downloads: () => go(INTERNAL.downloads),
         outside: () => { const t = cur(); if (t && t.url.indexOf('nova://') !== 0) window.open(t.url, '_blank', 'noopener'); },
         menu: () => {
           const t = cur();
           showCtx(win.el.getBoundingClientRect().left + 60, win.el.getBoundingClientRect().top + 90, [
-            { label: 'New tab', icon: 'browser', action: () => newTab() },
-            { label: 'Duplicate tab', icon: 'browser', action: () => { if (t) newTab(t.url); } },
-            { label: 'Reopen closed tab', icon: 'browser', action: () => { const u = (st.closed || [])[0]; if (u) { st.closed = st.closed.slice(1); save(st); newTab(u); } } },
+            { label: 'تبويب جديد', icon: 'browser', action: () => newTab() },
+            { label: 'كرر التبويب', icon: 'browser', action: () => { if (t) newTab(t.url); } },
+            { label: 'افتح تبويب مقفول', icon: 'browser', action: () => { const u = (st.closed || [])[0]; if (u) { st.closed = st.closed.slice(1); save(st); newTab(u); } } },
             { sep: true },
-            { label: 'Bookmarks', icon: 'txt', action: () => go(INTERNAL.bookmarks) },
-            { label: 'History', icon: 'clock', action: () => go(INTERNAL.history) },
-            { label: 'Downloads', icon: 'folder', action: () => go(INTERNAL.downloads) },
+            { label: 'المفضلة', icon: 'txt', action: () => go(INTERNAL.bookmarks) },
+            { label: 'السجل', icon: 'clock', action: () => go(INTERNAL.history) },
+            { label: 'التنزيلات', icon: 'folder', action: () => go(INTERNAL.downloads) },
             { sep: true },
-            { label: 'Settings', icon: 'settings', action: () => go(INTERNAL.settings) },
-            { label: 'Open this page outside NOVA', icon: 'browser', action: () => act.outside() }
+            { label: 'الإعدادات', icon: 'settings', action: () => go(INTERNAL.settings) },
+            { label: 'افتح الصفحة دي برة NOVA', icon: 'browser', action: () => act.outside() }
           ]);
         }
       };
