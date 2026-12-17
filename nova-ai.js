@@ -8,7 +8,7 @@
   if (window.NOVA_AI) return;
 
   const ENDPOINT = 'https://flat-moon-35a6.youssefzyada4292.workers.dev/chat';
-  const CLIENT = 'nova-windows-v27.43';
+  const CLIENT = 'nova-windows-v27.44';
   const STORE = 'nova.ai.chat';
   const MEMKEY = 'nova.ai.memory';
   const loadMem = () => { try { const v = JSON.parse(localStorage.getItem(MEMKEY) || '[]'); return Array.isArray(v) ? v : []; } catch (e) { return []; } };
@@ -179,6 +179,10 @@
       const pic = attached ? attached.data : null;
       if ((!text && !pic) || busy) return;
       clearError();
+      if (navigator.onLine === false) {
+        showError('مفيش نت دلوقتي. NOVA AI والبحث محتاجين اتصال، لكن باقي NOVA شغال من النسخة المحفوظة على الجهاز.');
+        return;
+      }
       busy = true;
       send.disabled = true;
       input.value = '';
