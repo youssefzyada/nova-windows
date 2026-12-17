@@ -10,6 +10,8 @@
   const ENDPOINT = 'https://flat-moon-35a6.youssefzyada4292.workers.dev/chat';
   const CLIENT = 'nova-windows-v27.20';
   const STORE = 'nova.ai.chat';
+  const STT = 'https://flat-moon-35a6.youssefzyada4292.workers.dev/stt';
+  const TTS = 'https://flat-moon-35a6.youssefzyada4292.workers.dev/tts';
   const SYSTEM = 'You are NOVA, the assistant built into the NOVA desktop environment. '
     + 'Answer in the language the user writes in. Be direct and useful, no filler. '
     + 'When the user asks for something the desktop does, name the app (Browser, Files, Settings, Terminal).';
@@ -40,9 +42,10 @@
     body.innerHTML = ''
       + '<div class="na">'
       + '  <div class="na-top"><span class="na-title">NOVA AI</span><span class="na-model">gemini · via NOVA</span>'
-      + '    <span class="na-spacer"></span><button class="na-new" type="button">New chat</button></div>'
+      + '    <span class="na-spacer"></span><button class="na-speak" id="naSpeak" type="button" title="Answer out loud">🔊</button><button class="na-new" type="button">New chat</button></div>'
       + '  <div class="na-log" id="naLog"></div>'
       + '  <div class="na-compose">'
+      + '    <button class="na-mic" id="naMic" type="button" aria-label="Talk to NOVA" title="Talk to NOVA"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0"/><path d="M12 18v3"/></svg></button>'
       + '    <textarea class="na-in" id="naIn" rows="1" placeholder="Ask NOVA anything…" autocomplete="off" spellcheck="false"></textarea>'
       + '    <button class="na-send" id="naSend" type="button" aria-label="Send"><svg viewBox="0 0 24 24"><path d="M4 12l16-8-6 8 6 8z"/></svg></button>'
       + '  </div>'
@@ -129,6 +132,7 @@
         thinking.remove();
         render();
         log.scrollTop = log.scrollHeight;
+        if (typeof body.__naSpeak === 'function' && body.__naVoiceOn && body.__naVoiceOn()) body.__naSpeak(j.reply);
       } catch (e) {
         thinking.remove();
         const msg = String(e && e.message || e);
@@ -155,8 +159,111 @@
       history = []; save(history); clearError(); render(); input.focus();
     };
 
+    /* ---------- voice out ---------- */
+    const speakBtn = body.querySelector('#naSpeak');
+    let voiceOn = false;
+    try { voiceOn = localStorage.getItem('nova.ai.voice') === '1'; } catch (e) {}
+    const paintSpeak = () => {
+      speakBtn.classList.toggle('on', voiceOn);
+      speakBtn.textContent = voiceOn ? '🔊' : '🔈';
+      speakBtn.title = voiceOn ? 'Answers are read out loud' : 'Read answers out loud';
+    };
+    paintSpeak();
+    let audioEl = null;
+    const stopAudio = () => { if (audioEl) { try { audioEl.pause(); } catch (e) {} audioEl = null; } };
+    speakBtn.onclick = () => {
+      voiceOn = !voiceOn;
+      try { localStorage.setItem('nova.ai.voice', voiceOn ? '1' : '0'); } catch (e) {}
+      paintSpeak();
+      if (!voiceOn) stopAudio();
+    };
+
+    async function speak(text) {
+      const clean = String(text || '').replace(/```[\s\S]*?```/g, ' ').replace(/[*_`#>]/g, ' ').trim().slice(0, 900);
+      if (!clean) return;
+      try {
+        const r = await fetch(TTS, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'X-NOVA-Client': CLIENT },
+          body: JSON.stringify({ text: clean })
+        });
+        if (!r.ok) {
+          if (r.status === 404 || r.status === 405) showError('Voice replies are not switched on at the server yet.');
+          return;
+        }
+        const blob = await r.blob();
+        stopAudio();
+        audioEl = new Audio(URL.createObjectURL(blob));
+        audioEl.play().catch(() => {});
+      } catch (e) {
+        showError('Could not play the answer out loud.');
+      }
+    }
+
+    /* ---------- voice in ---------- */
+    const micBtn = body.querySelector('#naMic');
+    let rec = null, chunks = [], recording = false;
+    const paintMic = () => {
+      micBtn.classList.toggle('rec', recording);
+      micBtn.title = recording ? 'Stop and send' : 'Talk to NOVA';
+    };
+
+    async function startRec() {
+      clearError();
+      if (!navigator.mediaDevices || !window.MediaRecorder) {
+        showError('This browser cannot record audio here.');
+        return;
+      }
+      let stream;
+      try {
+        stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      } catch (e) {
+        showError('Microphone blocked. Allow the mic for this page and try again.');
+        return;
+      }
+      chunks = [];
+      const type = MediaRecorder.isTypeSupported('audio/webm;codecs=opus') ? 'audio/webm;codecs=opus'
+        : (MediaRecorder.isTypeSupported('audio/mp4') ? 'audio/mp4' : '');
+      try { rec = type ? new MediaRecorder(stream, { mimeType: type }) : new MediaRecorder(stream); }
+      catch (e) { showError('Could not start recording.'); stream.getTracks().forEach(t => t.stop()); return; }
+      rec.ondataavailable = ev => { if (ev.data && ev.data.size) chunks.push(ev.data); };
+      rec.onstop = async () => {
+        stream.getTracks().forEach(t => t.stop());
+        recording = false;
+        paintMic();
+        const blob = new Blob(chunks, { type: (rec && rec.mimeType) || 'audio/webm' });
+        if (blob.size < 1200) { showError('That was too short, try again.'); return; }
+        busy = true; send.disabled = true;
+        try {
+          const r = await fetch(STT, {
+            method: 'POST',
+            headers: { 'Content-Type': blob.type || 'audio/webm', 'X-NOVA-Client': CLIENT },
+            body: blob
+          });
+          const j = await r.json().catch(() => ({}));
+          if (r.status === 404 || r.status === 405) throw new Error('Voice input is not switched on at the server yet.');
+          if (!r.ok || !j.text) throw new Error(j.error || 'NOVA could not hear that.');
+          input.value = j.text;
+          busy = false; send.disabled = false;
+          sendNow();
+          return;
+        } catch (e) {
+          showError(String(e && e.message || e));
+        } finally {
+          busy = false; send.disabled = false;
+        }
+      };
+      rec.start();
+      recording = true;
+      paintMic();
+    }
+    const stopRec = () => { if (rec && recording) { try { rec.stop(); } catch (e) {} } };
+    micBtn.onclick = () => { recording ? stopRec() : startRec(); };
+
     render();
     setTimeout(() => input.focus(), 120);
+    body.__naSpeak = speak;
+    body.__naVoiceOn = () => voiceOn;
   }
 
   const aiIcon = '<path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/><path d="M18.5 15.5l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8z"/>';
