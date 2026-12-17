@@ -8,7 +8,7 @@
   if (window.NOVA_AI) return;
 
   const ENDPOINT = 'https://flat-moon-35a6.youssefzyada4292.workers.dev/chat';
-  const CLIENT = 'nova-windows-v27.52';
+  const CLIENT = 'nova-windows-v27.53';
   const STORE = 'nova.ai.chat';
   const MEMKEY = 'nova.ai.memory';
   const loadMem = () => { try { const v = JSON.parse(localStorage.getItem(MEMKEY) || '[]'); return Array.isArray(v) ? v : []; } catch (e) { return []; } };
@@ -61,6 +61,26 @@
   const SYSTEM = 'You are NOVA, the assistant built into the NOVA desktop environment. '
     + 'Answer in the language the user writes in. Be direct and useful, no filler. '
     + 'When the user asks for something the desktop does, name the app (Browser, Files, Settings, Terminal).';
+
+  /* v27.53 — the image model only reads English; translate an Arabic request before generating */
+  const imagePromptEnglish = async p => {
+    const s = String(p || '');
+    if (!/[\u0600-\u06FF]/.test(s)) return s;
+    try {
+      const r = await fetch(ENDPOINT, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'X-NOVA-Client': CLIENT },
+        body: JSON.stringify({
+          messages: [{ role: 'user', content: s }],
+          system: 'You turn image requests into ONE short English image-generation prompt. Keep every visual detail the user asked for (subject, action, setting, time of day, style). Output only the prompt: no quotes, no explanation, no preamble.',
+          grounded: false
+        })
+      });
+      const j = await r.json().catch(() => ({}));
+      const t = String(j.reply || '').trim().replace(/^["'`\s]+|[\"'`\s]+$/g, '').split('\n')[0].trim();
+      return t.length > 2 ? t.slice(0, 400) : s;
+    } catch (e) { return s; }
+  };
 
   /* v27.52 — asking for a picture in plain words should generate one, not get "I cannot make images" */
   const imageIntent = raw => {
@@ -218,10 +238,11 @@
       const picPrompt = pic ? null : imageIntent(text);
       if (!pic && picPrompt) {
         try {
+          const englishPrompt = await imagePromptEnglish(String(picPrompt).slice(0, 800));
           const r = await fetch(IMAGE, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json', 'X-NOVA-Client': CLIENT },
-            body: JSON.stringify({ prompt: String(picPrompt).slice(0, 800) })
+            body: JSON.stringify({ prompt: englishPrompt })
           });
           const j = await r.json().catch(() => ({}));
           if (r.status === 404 || r.status === 405) throw new Error('توليد الصور لسه مش مفعّل على السيرفر.');
