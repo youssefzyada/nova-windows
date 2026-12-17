@@ -1,0 +1,29 @@
+/* NOVA v27.66 — login gate */
+html.nova-locked, html.nova-locked body { overflow: hidden !important; }
+.ng { position: fixed; inset: 0; z-index: 2147483600; display: flex; align-items: center; justify-content: center;
+  padding: 20px; background: radial-gradient(120% 90% at 50% 0%, #12213f 0%, #070b14 60%, #04060c 100%);
+  font-family: inherit; color: #e9eefb; }
+.ng-card { width: min(420px, 100%); background: rgba(14, 20, 34, .92); border: 1px solid rgba(255,255,255,.1);
+  border-radius: 18px; padding: 22px 20px 18px; box-shadow: 0 30px 80px rgba(0,0,0,.6); }
+.ng-brand { font-size: 12px; letter-spacing: .28em; color: #8fb4ff; margin-bottom: 10px; }
+.ng-title { font-size: 21px; margin: 0 0 6px; font-weight: 700; }
+.ng-sub { font-size: 12.5px; line-height: 1.7; color: #9fb0cc; margin: 0 0 16px; }
+.ng-step { display: flex; flex-direction: column; gap: 8px; }
+.ng-lbl { font-size: 11px; color: #8fa1bf; }
+.ng-in { width: 100%; padding: 12px 13px; border-radius: 11px; border: 1px solid rgba(255,255,255,.14);
+  background: rgba(255,255,255,.06); color: inherit; font: inherit; font-size: 14px; outline: none; }
+.ng-in:focus { border-color: #5b8cff; box-shadow: 0 0 0 3px rgba(91,140,255,.18); }
+.ng-code { letter-spacing: .42em; font-size: 19px; text-align: center; font-variant-numeric: tabular-nums; }
+.ng-btn { margin-top: 8px; padding: 12px 14px; border-radius: 11px; border: 0; cursor: pointer; font: inherit;
+  font-size: 14px; font-weight: 700; color: #06101f; background: linear-gradient(150deg, #8fb4ff, #3b6ef0); }
+.ng-btn:disabled { opacity: .55; cursor: default; }
+.ng-to { font-size: 12px; color: #9fb0cc; }
+.ng-to b { color: #dbe6ff; }
+.ng-timer { font-size: 11.5px; color: #8fa1bf; min-height: 15px; }
+.ng-row { display: flex; justify-content: space-between; gap: 10px; margin-top: 4px; }
+.ng-link { background: none; border: 0; color: #8fb4ff; font: inherit; font-size: 12px; cursor: pointer; padding: 4px 0; }
+.ng-link:disabled { color: #5c6a83; cursor: default; }
+.ng-out { min-height: 18px; margin-top: 12px; font-size: 12px; line-height: 1.6; color: #9fb0cc; }
+.ng-out.ok { color: #8ff0a4; }
+.ng-out.warn { color: #ffc36b; }
+.ng-foot { margin-top: 14px; font-size: 10.5px; line-height: 1.6; color: #64748f; }

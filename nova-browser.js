@@ -225,7 +225,7 @@
         viewEl.innerHTML = '<div class="nb-start">'
           + '<div class="nb-clock"><div class="nb-time" id="nbTime"></div><div class="nb-date" id="nbDate"></div></div>'
           + '<div class="nb-searchbig"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg>'
-          + '<input id="nbNewSearch" placeholder="دوّر بـ ' + ENGINES[st.engine].name + ' أو اكتب عنوان" autocomplete="off"></div>'
+          + '<input id="nbNewSearch" placeholder="ابحث في NOVA أو اكتب لينك" autocomplete="off"></div>'
           + '<div class="nb-sec">الأكتر زيارة</div>'
           + (top.length ? '<div class="nb-tiles">' + top.map(h => '<button class="nb-tile" data-go="https://' + esc(h) + '">' + favicon('https://' + h, 26) + '<span>' + esc(h) + '</span></button>').join('') + '</div>'
             : '<div class="nb-empty">لسه مفيش — افتح كام موقع وهيبانوا هنا.</div>')

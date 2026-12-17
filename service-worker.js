@@ -3,13 +3,13 @@
    those exact URLs and matched exactly first. A loose (query-ignoring) match is only used as a
    last resort when the network is gone, so a new version never serves the previous version's code. */
 const VERSION = '27.66';
-const CACHE_NAME = 'nova-desktop-shell-v' + VERSION + '-r53';   /* r2: bump whenever any asset changes */
+const CACHE_NAME = 'nova-desktop-shell-v' + VERSION + '-r54';   /* r2: bump whenever any asset changes */
 const V = '?v=' + VERSION;
 const CORE = [
   './', './index.html', './desktop.html',
-  './style.css' + V, './v2.css' + V, './nova-studio.css' + V, './nova-ultimate.css' + V, './nova-browser.css' + V, './nova-phone.css' + V, './nova-install.css' + V, './nova-ai.css' + V, './nova-messages.css' + V, './nova-v7.css' + V, './nova-files.css' + V, './nova-downloads.css' + V, './nova-offline.css' + V, './nova-page.css' + V, './nova-sync.css' + V,
+  './style.css' + V, './v2.css' + V, './nova-studio.css' + V, './nova-ultimate.css' + V, './nova-browser.css' + V, './nova-phone.css' + V, './nova-install.css' + V, './nova-ai.css' + V, './nova-messages.css' + V, './nova-auth.css' + V, './nova-v7.css' + V, './nova-files.css' + V, './nova-downloads.css' + V, './nova-offline.css' + V, './nova-page.css' + V, './nova-sync.css' + V,
   './app.js' + V, './apps.js' + V, './apps2.js' + V, './v2.js' + V,
-  './nova-studio.js' + V, './nova-ultimate.js' + V, './nova-browser.js' + V, './nova-websearch.js' + V, './nova-phone.js' + V, './nova-install.js' + V, './nova-ai.js' + V, './nova-messages.js' + V, './nova-v7.js' + V, './nova-files.js' + V, './nova-downloads.js' + V, './nova-offline.js' + V, './nova-page.js' + V, './nova-sync.js' + V, './nova-version.js' + V,
+  './nova-studio.js' + V, './nova-ultimate.js' + V, './nova-browser.js' + V, './nova-websearch.js' + V, './nova-phone.js' + V, './nova-install.js' + V, './nova-ai.js' + V, './nova-messages.js' + V, './nova-auth.js' + V, './nova-v7.js' + V, './nova-files.js' + V, './nova-downloads.js' + V, './nova-offline.js' + V, './nova-page.js' + V, './nova-sync.js' + V, './nova-version.js' + V,
   './manifest.webmanifest', './nova-mark.png', './nova-mark-192.png',
   './nova-mark-64.png', './nova-mark-32.png', './nova-mark-16.png', './nova-splash.webp',
   './icon-512.png', './icon-maskable-512.png', './apple-touch-icon.png'
