@@ -23,7 +23,7 @@
      ------------------------------------------------------------------ */
   const GATE_ON = true;
 
-  const CLIENT = 'nova-windows-v27.69';
+  const CLIENT = 'nova-windows-v27.70';
   const WORKER = 'https://flat-moon-35a6.youssefzyada4292.workers.dev';
   const ROUTES = { start: '/auth/start', verify: '/auth/verify', resend: '/auth/resend' };
   const SKEY = 'nova.auth.session';
@@ -54,8 +54,13 @@
     try { j = await r.json(); } catch (e) {}
     if (!r.ok) {
       const err = new Error('http_' + r.status);
+      const why = (j && j.error) || '';
       err.code = (r.status === 404 || r.status === 501 || r.status === 405) ? 'not_wired'
-        : (r.status === 429 ? 'rate' : (r.status === 400 ? 'bad_email' : 'server'));
+        : (r.status === 429 ? 'rate'
+        : (/code_invalid|bad_code|wrong/i.test(why) ? 'bad_code'
+        : (/code_expired|expired/i.test(why) ? 'expired'
+        : (/too_many|attempt/i.test(why) ? 'too_many'
+        : (r.status === 400 ? 'bad_request' : 'server')))));
       err.status = r.status;
       err.body = j;
       throw err;
@@ -65,20 +70,33 @@
 
   /* ---- the one send call: point this at whatever route ends up live ---- */
   async function sendCode(email) {
-    const j = await post(ROUTES.start, { email: String(email || '').trim().toLowerCase() });
+    let j;
+    try {
+      j = await post(ROUTES.start, { email: String(email || '').trim().toLowerCase() });
+    } catch (e) {
+      if (e.code === 'bad_request') e.code = 'bad_email';   /* a 400 on start is a bad address */
+      throw e;
+    }
     if (j.ok !== true) { const e = new Error('refused'); e.code = 'server'; e.body = j; throw e; }
     return j;                       /* {ok:true, expiresIn, resendAfter} */
   }
   /* ---- the one check call ---- */
   async function verifyCode(email, code) {
-    const j = await post(ROUTES.verify, { email: String(email || '').trim().toLowerCase(), code: String(code || '').trim() });
+    let j;
+    try {
+      j = await post(ROUTES.verify, { email: String(email || '').trim().toLowerCase(), code: String(code || '').trim() });
+    } catch (e) {
+      if (e.code === 'bad_request') e.code = 'bad_code';    /* wrong code, not a bad address */
+      throw e;
+    }
     if (j.ok !== true) {
       const e = new Error('bad_code');
       e.code = (j && j.error === 'code_expired') ? 'expired'
         : (j && j.error === 'too_many_attempts') ? 'too_many' : 'bad_code';
       throw e;
     }
-    if (!j.token || !j.exp) { const e = new Error('no_token'); e.code = 'server'; throw e; }
+    /* a 400 on verify is a wrong code, never a bad email */
+        if (!j.token || !j.exp) { const e = new Error('no_token'); e.code = 'server'; throw e; }
     keep({ email: String(email).trim().toLowerCase(), token: j.token, exp: Number(j.exp) });
     return j;
   }
