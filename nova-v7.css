@@ -1525,3 +1525,11 @@ body.statusbar-dark .memos{background:#101014;}
   .windows-layer .win-body{border-radius:0!important;height:100%!important}
   .taskbar{display:none!important}
 }
+
+/* v7 behaviours: paged swipe, lock screen, zoom */
+#novaPhone .track{overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+#novaPhone .track::-webkit-scrollbar{display:none}
+#novaPhone .home__page{scroll-snap-align:start;flex:0 0 100%}
+#novaPhone .lock{position:absolute;inset:0;z-index:40;transition:transform .42s cubic-bezier(.32,.92,.24,1),opacity .32s ease}
+#novaPhone .lock.is-up{transform:translateY(-102%);opacity:.4}
+#novaPhone .lock__hint{position:absolute;left:0;right:0;bottom:26px;text-align:center;font-size:12px;color:rgba(255,255,255,.62)}

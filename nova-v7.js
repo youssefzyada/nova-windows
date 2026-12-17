@@ -53,7 +53,7 @@
   const svg = k => '<svg viewBox="0 0 24 24">' + (ICON[k] || ICON.files) + '</svg>';
 
   /* The apps that live on the v7 grid. Anything in Apps that is not listed here still shows. */
-  const FIRST = ['ai', 'browser', 'files', 'downloads', 'explorer', 'notepad', 'calc', 'settings', 'photos', 'paint', 'clock', 'weather', 'terminal', 'store', 'taskmgr', 'media'];
+  const FIRST = ['ai', 'browser', 'files', 'downloads', 'explorer', 'notepad', 'calc', 'settings', 'photos', 'paint', 'clock', 'weather', 'terminal', 'store', 'downloads', 'media'];
   const DOCK = ['ai', 'browser', 'explorer', 'settings'];
   const PER_PAGE = 16;
 
@@ -101,7 +101,24 @@
     if (homebar) homebar.classList.add('is-on');
     const hm = root && root.querySelector('.home');
     if (hm) hm.classList.add('is-dim');
-    try { WM.open(id); } catch (e) {}
+    try { WM.open(id); } catch (e) { return; }
+    /* v7 opens an app by growing it out of the icon it was tapped on */
+    try {
+      const wins = document.querySelectorAll('.win');
+      const win = wins[wins.length - 1];
+      const icon = originEl && originEl.querySelector('.appicon__img');
+      if (win && icon && win.animate) {
+        const a = icon.getBoundingClientRect(), b = win.getBoundingClientRect();
+        const sx = Math.max(.12, a.width / b.width);
+        const sy = Math.max(.12, a.height / b.height);
+        const ox = (a.left + a.width / 2) - b.left;
+        const oy = (a.top + a.height / 2) - b.top;
+        win.animate([
+          { transformOrigin: ox + 'px ' + oy + 'px', transform: 'scale(' + sx.toFixed(3) + ',' + sy.toFixed(3) + ')', opacity: 0 },
+          { transformOrigin: ox + 'px ' + oy + 'px', transform: 'scale(1,1)', opacity: 1 }
+        ], { duration: 340, easing: 'cubic-bezier(.32,.92,.24,1)' });
+      }
+    } catch (e) {}
   }
 
   function goHome() {
@@ -176,6 +193,13 @@
 
     const dotsEl = root.querySelector('.pager');
     if (dotsEl) dotsEl.innerHTML = pages.map((_, i) => '<i class="' + (i === 0 ? 'on' : '') + '"></i>').join('');
+    const trackEl = root.querySelector('.track');
+    if (trackEl && pages.length > 1) {
+      trackEl.addEventListener('scroll', () => {
+        const i = Math.round(trackEl.scrollLeft / Math.max(1, trackEl.clientWidth));
+        [...dotsEl.children].forEach((d, n) => d.classList.toggle('on', n === i));
+      }, { passive: true });
+    }
 
     homebar = document.createElement('div');
     homebar.className = 'homebar';
@@ -184,6 +208,28 @@
     homebar.addEventListener('click', goHome);
     homebar.addEventListener('pointerup', goHome);
     root.querySelector('.screen').appendChild(homebar);
+
+    /* v7 lock screen: swipe up (or tap) to reach the home screen */
+    const lock = document.createElement('div');
+    lock.className = 'lock';
+    lock.id = 'v7Lock';
+    lock.innerHTML = '<div class="lock__top"><div class="lock__date" id="v7LockDate"></div>'
+      + '<div class="lock__time" id="v7LockTime"></div></div>'
+      + '<div class="lock__hint">اسحب لفوق للفتح</div>';
+    root.querySelector('.screen').appendChild(lock);
+    const paintLock = () => {
+      const t = lock.querySelector('#v7LockTime'), dt = lock.querySelector('#v7LockDate');
+      const now = new Date();
+      if (t) t.textContent = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: false });
+      if (dt) dt.textContent = now.toLocaleDateString('ar-EG', { weekday: 'long', day: 'numeric', month: 'long' });
+    };
+    paintLock();
+    setInterval(paintLock, 20000);
+    let sy = null;
+    const unlockShell = () => { lock.classList.add('is-up'); setTimeout(() => { lock.style.display = 'none'; }, 420); };
+    lock.addEventListener('pointerdown', e => { sy = e.clientY; });
+    lock.addEventListener('pointerup', e => { if (sy == null || sy - e.clientY > 40) unlockShell(); sy = null; });
+    lock.addEventListener('click', unlockShell);
 
     paintClock();
     battery();
