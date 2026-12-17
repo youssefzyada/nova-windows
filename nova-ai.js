@@ -8,7 +8,7 @@
   if (window.NOVA_AI) return;
 
   const ENDPOINT = 'https://flat-moon-35a6.youssefzyada4292.workers.dev/chat';
-  const CLIENT = 'nova-windows-v27.31';
+  const CLIENT = 'nova-windows-v27.32';
   const STORE = 'nova.ai.chat';
   const STT = 'https://flat-moon-35a6.youssefzyada4292.workers.dev/stt';
   const TTS = 'https://flat-moon-35a6.youssefzyada4292.workers.dev/tts';
@@ -439,6 +439,24 @@
         if (typeof renderDesktop === 'function') renderDesktop();
       }
     } catch (e) {}
+    /* v27.32 — on a phone the AI is one tap from the desktop, whatever else is on screen */
+    const addFab = () => {
+      if (document.getElementById('novaAiFab')) return;
+      const b = document.createElement('button');
+      b.id = 'novaAiFab';
+      b.type = 'button';
+      b.className = 'no-i18n';
+      b.setAttribute('aria-label', 'NOVA AI');
+      b.title = 'NOVA AI';
+      b.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">'
+        + aiIcon + '</svg><span>NOVA AI</span>';
+      const open = () => { try { WM.open('ai'); } catch (e) {} };
+      b.addEventListener('pointerup', open);
+      b.addEventListener('click', open);
+      document.body.appendChild(b);
+    };
+    addFab();
+
     window.NOVA_AI = { open: () => { try { WM.open('ai'); } catch (e) {} }, endpoint: ENDPOINT };
   };
   register();

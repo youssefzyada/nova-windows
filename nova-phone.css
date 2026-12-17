@@ -19,7 +19,16 @@ input, textarea{
 /* ---------- 2. portrait phone: full-width windows ---------- */
 @media (orientation:portrait) and (max-width:900px){
   #rotateGate{ display:none !important }
-  .desktop-icons{ display:none !important }
+  /* v27.32 — the phone desktop shows its icons: the AI has to be one tap away */
+  .desktop-icons{
+    display:grid !important; grid-template-columns:repeat(4, minmax(0,1fr));
+    gap:4px 2px; inset:6px 6px auto 6px !important;
+    max-height:calc(100vh - var(--tb-h) - var(--safe-b) - 12px);
+    overflow-y:auto; -webkit-overflow-scrolling:touch; align-content:start;
+  }
+  .dicon{ width:auto !important; padding:7px 2px 6px; border-radius:12px }
+  .dicon .gi{ width:34px !important; height:34px !important }
+  .dicon span{ font-size:10px !important; line-height:1.2; max-height:2.4em; overflow:hidden }
 
   .win:not(.min){
     left:0 !important; top:0 !important;

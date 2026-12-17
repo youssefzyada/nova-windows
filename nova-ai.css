@@ -73,3 +73,17 @@
 
 /* v27.28 - Arabic group labels in the search panel: no letterspacing/uppercase */
 #novaSearch .ns-group{ letter-spacing:0 !important; text-transform:none !important; font-size:10.5px !important; color:#93a6c4 !important }
+
+/* v27.32 - one-tap AI on phones */
+#novaAiFab{ display:none }
+@media (orientation:portrait) and (max-width:900px){
+  #novaAiFab{
+    display:flex; align-items:center; gap:6px; position:fixed; z-index:9500;
+    right:14px; bottom:calc(var(--tb-h, 42px) + var(--safe-b, 0px) + 14px);
+    padding:9px 13px 9px 11px; border:0; border-radius:999px; cursor:pointer;
+    background:linear-gradient(140deg,#2f6bff,#7aa2ff); color:#fff;
+    box-shadow:0 12px 28px rgba(20,60,160,.45); font:inherit; font-size:12px; font-weight:600;
+    touch-action:manipulation;
+  }
+  #novaAiFab svg{ width:17px; height:17px; stroke:#fff }
+}
