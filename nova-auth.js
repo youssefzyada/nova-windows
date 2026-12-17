@@ -9,6 +9,17 @@
   'use strict';
   if (window.NOVA_AUTH) return;
 
+  /* ------------------------------------------------------------------
+     THE SWITCH. The gate is OFF in this build.
+     It goes ON only as a deliberate change, after the Worker's /auth/*
+     routes are live and a real code has been received on a real inbox
+     and verified end to end. Until then the system opens as it always
+     did. This flag is the only thing that decides it: there is no
+     fallback that quietly lets someone in, and no fallback that
+     quietly locks them out.
+     ------------------------------------------------------------------ */
+  const GATE_ON = false;
+
   const CLIENT = 'nova-windows-v27.66';
   const WORKER = 'https://flat-moon-35a6.youssefzyada4292.workers.dev';
   const ROUTES = { start: '/auth/start', verify: '/auth/verify', resend: '/auth/resend' };
@@ -119,6 +130,7 @@
   }
 
   function start() {
+    if (!GATE_ON) return;                     /* gate switched off in this build */
     if (live()) return;                       /* already signed in */
     const gate = build();
     if (!gate) return;
