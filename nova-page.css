@@ -1,0 +1,28 @@
+/* v27.47 — page summarize / translate panel */
+#novaPagePanel{ display:none; position:fixed; left:50%; top:50%; transform:translate(-50%,-50%);
+  width:min(420px, calc(100vw - 24px)); max-height:min(620px, calc(100vh - 40px)); z-index:9800;
+  background:#0d1526; border:1px solid rgba(120,180,255,.3); border-radius:16px; padding:14px;
+  box-shadow:0 24px 60px rgba(0,0,0,.6); color:#e8eefb; font-family:"Segoe UI", system-ui, -apple-system, sans-serif;
+  flex-direction:column; gap:9px; box-sizing:border-box }
+#novaPagePanel.open{ display:flex }
+.npp-head{ display:flex; align-items:center; justify-content:space-between; gap:8px }
+.npp-head b{ font-size:14px }
+.npp-x{ width:28px; height:28px; border-radius:8px; border:1px solid rgba(255,255,255,.14);
+  background:rgba(255,255,255,.06); color:#cfe0ff; cursor:pointer }
+.npp-hint{ font-size:11px; color:#93a6c7; line-height:1.5 }
+.npp-row{ display:flex; gap:8px }
+.npp-url{ flex:1 1 auto; min-width:0; background:rgba(255,255,255,.07); border:1px solid rgba(120,180,255,.28);
+  border-radius:10px; padding:10px 12px; color:#eaf1ff; font:inherit; font-size:12.5px; outline:none }
+.npp-acts .npp-go{ flex:1 1 0; border:0; border-radius:10px; padding:10px; font:inherit; font-size:12.5px; cursor:pointer;
+  background:linear-gradient(135deg,#2f6bff,#5b8bff); color:#fff }
+.npp-acts .npp-go.ghost{ background:rgba(255,255,255,.09); color:#dbe8ff; border:1px solid rgba(255,255,255,.14) }
+.npp-go:disabled{ opacity:.55; cursor:default }
+.npp-out{ flex:1 1 auto; overflow:auto; font-size:12.5px; line-height:1.6; color:#dfe9fb;
+  background:rgba(255,255,255,.04); border-radius:10px; padding:10px; min-height:60px }
+.npp-out.bad{ color:#ffb0b0; background:rgba(255,90,90,.08) }
+.npp-title{ font-weight:700; font-size:13px; margin-bottom:6px; color:#fff }
+.npp-src{ margin-top:8px; font-size:10.5px; color:#7f93b4; word-break:break-all }
+.npp-dots{ display:inline-flex; gap:3px; vertical-align:middle }
+.npp-dots span{ width:5px; height:5px; border-radius:50%; background:#7aa2ff; animation:npp 1s infinite }
+.npp-dots span:nth-child(2){ animation-delay:.15s } .npp-dots span:nth-child(3){ animation-delay:.3s }
+@keyframes npp{ 0%,100%{opacity:.25} 50%{opacity:1} }
