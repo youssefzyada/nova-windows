@@ -187,9 +187,15 @@ const WM = {
   open(appId, opts = {}) {
     const app = Apps[appId];
     if (!app) return null;
-    if (app.single) {
+    /* one window per app: a second open brings the existing one forward.
+       a file handed to an app that cannot re-point its window still gets its own window. */
+    {
       const ex = this.wins.find(w => w.appId === appId);
-      if (ex) { this.restore(ex); this.focus(ex); if (opts.file) app.reopen && app.reopen(ex, opts); return ex; }
+      if (ex && (!opts.file || app.reopen)) {
+        this.restore(ex); this.focus(ex);
+        if (opts.file && app.reopen) { try { app.reopen(ex, opts); } catch (e) {} }
+        return ex;
+      }
     }
     const a = this.area();
     const [dw, dh] = app.size || [900, 600];

@@ -107,7 +107,7 @@
     /* v7 opens an app by growing it out of the icon it was tapped on */
     try {
       const wins = document.querySelectorAll('.win');
-      const win = wins[wins.length - 1];
+      const win = (typeof WM !== 'undefined' && WM.active && WM.active.el) ? WM.active.el : wins[wins.length - 1];
       const icon = originEl && originEl.querySelector('.appicon__img');
       if (win && icon && win.animate) {
         const a = icon.getBoundingClientRect(), b = win.getBoundingClientRect();
