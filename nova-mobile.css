@@ -5,7 +5,7 @@
    ============================================================ */
 #novaPhone{ display:none }
 
-@media (max-width: 900px) and (pointer: coarse), (max-width: 900px) and (display-mode: standalone){
+@media (max-width: 900px){
   #screen > .desktop, #screen > .taskbar, #rotateGate, #novaAiFab{ display:none !important }
 
   #novaPhone{

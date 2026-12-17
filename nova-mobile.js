@@ -8,12 +8,9 @@
   if (window.NOVA_PHONE_SHELL) return;
   window.NOVA_PHONE_SHELL = true;
 
-  const isPhone = () => {
-    const w = window.innerWidth;
-    const coarse = window.matchMedia('(pointer: coarse)').matches;
-    const standalone = window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
-    return w <= 900 && (coarse || standalone);
-  };
+  /* A phone viewport is the trigger: 900px or narrower, which is the same breakpoint the
+     rest of NOVA already treats as a phone. Desktop viewports are untouched. */
+  const isPhone = () => window.innerWidth <= 900;
 
   const DOCK = ['ai', 'browser', 'files', 'settings'];
   const ICON = {
