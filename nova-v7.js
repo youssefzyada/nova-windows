@@ -133,14 +133,15 @@
   }
 
   function build() {
-    if (typeof Apps === 'undefined' || typeof WM === 'undefined') { setTimeout(build, 250); return; }
+    if (typeof Apps === 'undefined' || typeof WM === 'undefined' || !Apps.downloads) { setTimeout(build, 250); return; }
     if (document.getElementById('novaPhone')) return;
 
     root = document.createElement('div');
     root.id = 'novaPhone';
     root.className = 'stage no-i18n';
 
-    const order = FIRST.filter(id => Apps[id]).concat(Object.keys(Apps).filter(id => FIRST.indexOf(id) < 0));
+    const SKIP = ['taskmgr'];
+    const order = FIRST.filter(id => Apps[id]).concat(Object.keys(Apps).filter(id => FIRST.indexOf(id) < 0 && SKIP.indexOf(id) < 0));
     const pages = [];
     for (let i = 0; i < order.length; i += PER_PAGE) pages.push(order.slice(i, i + PER_PAGE));
 

@@ -1533,3 +1533,6 @@ body.statusbar-dark .memos{background:#101014;}
 #novaPhone .lock{position:absolute;inset:0;z-index:40;transition:transform .42s cubic-bezier(.32,.92,.24,1),opacity .32s ease}
 #novaPhone .lock.is-up{transform:translateY(-102%);opacity:.4}
 #novaPhone .lock__hint{position:absolute;left:0;right:0;bottom:26px;text-align:center;font-size:12px;color:rgba(255,255,255,.62)}
+
+#novaPhone .lock{background:linear-gradient(180deg,rgba(10,10,18,.55),rgba(10,10,18,.35));backdrop-filter:blur(22px) saturate(150%);-webkit-backdrop-filter:blur(22px) saturate(150%)}
+#novaPhone .lock__top{padding-top:74px}
