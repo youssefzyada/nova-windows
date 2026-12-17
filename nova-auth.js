@@ -23,7 +23,7 @@
      ------------------------------------------------------------------ */
   const GATE_ON = true;
 
-  const CLIENT = 'nova-windows-v27.72';
+  const CLIENT = 'nova-windows-v27.73';
   const WORKER = 'https://flat-moon-35a6.youssefzyada4292.workers.dev';
   const ROUTES = { start: '/auth/start', verify: '/auth/verify', resend: '/auth/resend' };
   const SKEY = 'nova.auth.session';

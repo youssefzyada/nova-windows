@@ -1,5 +1,5 @@
 /* ============================================================
-   NOVA Desktop v27.20 — NOVA AI
+   NOVA Desktop v27.73 — NOVA AI
    A real chat surface for the model behind NOVA's Worker.
    The key never exists in this page: the Worker holds it.
    ============================================================ */
@@ -8,7 +8,10 @@
   if (window.NOVA_AI) return;
 
   const ENDPOINT = 'https://flat-moon-35a6.youssefzyada4292.workers.dev/chat';
-  const CLIENT = 'nova-windows-v27.53';
+  const CLIENT = 'nova-windows-v27.73';
+  const SESSION_KEY = 'nova.auth.session';
+  const sessionToken = () => { try { const s = JSON.parse(localStorage.getItem(SESSION_KEY) || 'null'); return s && s.token && Number(s.exp) > Date.now() ? String(s.token) : ''; } catch { return ''; } };
+  const chatHeaders = () => ({ 'Content-Type': 'application/json', 'X-NOVA-Client': CLIENT, 'X-NOVA-Session': sessionToken() });
   const STORE = 'nova.ai.chat';
   const MEMKEY = 'nova.ai.memory';
   const loadMem = () => { try { const v = JSON.parse(localStorage.getItem(MEMKEY) || '[]'); return Array.isArray(v) ? v : []; } catch (e) { return []; } };
@@ -69,7 +72,7 @@
     try {
       const r = await fetch(ENDPOINT, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json', 'X-NOVA-Client': CLIENT },
+        headers: chatHeaders(),
         body: JSON.stringify({
           messages: [{ role: 'user', content: s }],
           system: 'You turn image requests into ONE short English image-generation prompt. Keep every visual detail the user asked for (subject, action, setting, time of day, style). Output only the prompt: no quotes, no explanation, no preamble.',
@@ -130,7 +133,7 @@
     history = load();
     body.innerHTML = ''
       + '<div class="na">'
-      + '  <div class="na-top"><span class="na-title">NOVA AI</span><span class="na-model">gemini · via NOVA</span>'
+      + '  <div class="na-top"><span class="na-title">NOVA AI</span><span class="na-model">AI · via NOVA</span>'
       + '    <span class="na-spacer"></span><button class="na-speak" id="naSpeak" type="button" title="اقرأ الإجابة بصوت">🔊</button><button class="na-sync" id="naSync" type="button" title="مزامنة بين أجهزتك">مزامنة</button><button class="na-page" id="naPage" type="button" title="لخّص أو ترجم صفحة">الصفحة</button><button class="na-mem" id="naMem" type="button" title="ذاكرة NOVA">الذاكرة <b id="naMemN">' + loadMem().length + '</b></button><button class="na-new" type="button">محادثة جديدة</button></div>'
       + '  <div class="na-log" id="naLog"></div>'
       + '  <div class="na-mempanel" id="naMemPanel"></div>'
@@ -300,15 +303,19 @@
       try {
         const r = await fetch(ENDPOINT, {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json', 'X-NOVA-Client': CLIENT },
+          headers: chatHeaders(),
           body: JSON.stringify(payload)
         });
         const j = await r.json().catch(() => ({}));
         if (!r.ok || !j.reply) {
-          throw new Error(r.status === 429 ? 'NOVA مشغول دلوقتي (حد أقصى للطلبات). جرّب تاني بعد دقيقة.'
+          throw new Error(r.status === 401 || r.status === 403 ? 'سجّل دخولك بالحساب المصرّح به لاستخدام NOVA AI.'
+            : r.status === 413 ? 'المحادثة طويلة جدًا. اختصر الرسائل أو ابدأ محادثة جديدة.'
+            : r.status === 429 ? 'NOVA مشغول دلوقتي (حد أقصى للطلبات). جرّب تاني بعد دقيقة.'
             : (j.error || ('NOVA مقدرش يجاوب (HTTP ' + r.status + ').')));
         }
-        history.push({ role: 'assistant', content: j.reply, ts: Date.now(), sources: pickSources(j) });
+        history.push({ role: 'assistant', content: j.reply, ts: Date.now(), sources: pickSources(j), model: j.model || '' });
+        const modelTag = body.querySelector('.na-model');
+        if (modelTag) modelTag.textContent = /^gpt-/i.test(String(j.model || '')) ? 'OpenAI · via NOVA' : /^gemini/i.test(String(j.model || '')) ? 'Gemini · via NOVA' : 'AI · via NOVA';
         save(history);
         thinking.remove();
         render();
