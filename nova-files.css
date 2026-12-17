@@ -1,0 +1,41 @@
+/* v27.23 — Files */
+.nf{ display:flex; flex-direction:column; height:100%; min-height:0; background:linear-gradient(180deg,#0b1220,#070d1b); color:#eaf0fb }
+.nf-bar{ display:flex; align-items:center; gap:7px; padding:9px 11px; border-bottom:1px solid rgba(120,185,255,.14); flex-wrap:wrap }
+.nf-spacer{ flex:1 1 auto }
+.nf-btn{ border:1px solid rgba(120,185,255,.22); background:rgba(58,130,255,.12); color:#dce8ff; border-radius:9px;
+  padding:6px 10px; font:inherit; font-size:11.5px; cursor:pointer; touch-action:manipulation }
+.nf-btn:hover{ background:rgba(58,130,255,.22) }
+.nf-btn.danger{ border-color:rgba(255,120,120,.35); background:rgba(180,40,40,.18); color:#ffd9d9 }
+.nf-crumbs{ display:flex; align-items:center; gap:2px; font-size:11.5px; color:#a9b6cd; overflow:hidden }
+.nf-crumb{ border:0; background:transparent; color:#9fb0c9; font:inherit; cursor:pointer; padding:3px 5px; border-radius:6px }
+.nf-crumb:hover{ background:rgba(255,255,255,.06); color:#eaf0fb }
+.nf-sep{ color:#4b5b73 }
+.nf-body{ flex:1 1 auto; display:flex; min-height:0 }
+.nf-list{ flex:1 1 58%; overflow-y:auto; -webkit-overflow-scrolling:touch; padding:6px }
+.nf-row{ display:flex; align-items:center; gap:9px; width:100%; padding:8px 9px; border:0; background:transparent;
+  color:#eaf0fb; font:inherit; font-size:12.5px; text-align:start; border-radius:9px; cursor:pointer; touch-action:manipulation }
+.nf-row:hover{ background:rgba(255,255,255,.05) }
+.nf-row.on{ background:rgba(58,130,255,.18) }
+.nf-ic{ flex:0 0 auto; width:18px; height:18px; color:#8fb2e6 }
+.nf-ic.dir{ color:#f5c451 }
+.nf-name{ flex:1 1 auto; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap }
+.nf-meta{ flex:0 0 auto; font-size:10.5px; color:#7d90ad; min-width:64px; text-align:end }
+.nf-prev{ flex:1 1 42%; border-left:1px solid rgba(120,185,255,.12); overflow:auto; padding:10px; min-width:0 }
+.nf-empty{ color:#8fa4c4; font-size:12px; line-height:1.7; text-align:center; padding:26px 14px }
+.nf-empty span{ color:#6f83a2; font-size:11px }
+.nf-img{ max-width:100%; border-radius:10px; border:1px solid rgba(120,185,255,.2); display:block; margin:0 auto 8px }
+.nf-frame{ width:100%; height:60vh; border:1px solid rgba(120,185,255,.2); border-radius:10px; background:#0a1020 }
+.nf-text{ font-family:ui-monospace,Menlo,Consolas,monospace; font-size:11.5px; line-height:1.6; white-space:pre-wrap;
+  word-break:break-word; background:rgba(255,255,255,.04); border:1px solid rgba(120,185,255,.14); border-radius:9px; padding:9px; margin:8px 0 0 }
+.nf-pinfo{ display:flex; justify-content:space-between; gap:10px; font-size:11px; color:#9fb0c9; margin-bottom:8px }
+.nf-pinfo b{ font-size:12px; color:#eaf0fb; font-weight:600; overflow:hidden; text-overflow:ellipsis; white-space:nowrap }
+.nf-pacts{ display:flex; gap:7px; margin-top:10px; flex-wrap:wrap }
+.nf-foot{ display:flex; align-items:center; gap:10px; padding:7px 12px; border-top:1px solid rgba(120,185,255,.12); font-size:10.5px; color:#7d90ad }
+.nf-drop{ outline:2px dashed rgba(120,185,255,.55); outline-offset:-8px }
+@media (orientation:portrait) and (max-width:900px){
+  .nf-body{ flex-direction:column }
+  .nf-list{ flex:1 1 50% }
+  .nf-prev{ flex:1 1 50%; border-left:0; border-top:1px solid rgba(120,185,255,.12) }
+  .nf-meta{ display:none }
+  .nf-frame{ height:40vh }
+}
