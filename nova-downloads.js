@@ -87,11 +87,16 @@
         paint();
         say('خلص: ' + (savedName || name) + (size ? ' · ' + kb(size) : '') + '. موجود في تطبيق الملفات.');
       } catch (e) {
+        const raw = String(e && e.message || e);
+        const httpCode = (raw.match(/http (\d{3})/) || [])[1];
+        const why = httpCode
+          ? (httpCode === '404' ? 'الملف مش موجود على الرابط ده (404).' : 'السيرفر رفض الطلب (' + httpCode + ').')
+          : 'الموقع مش سامح بالقراءة من أصل تاني (CORS).';
         const l3 = load();
         const idx = l3.findIndex(x => x.ts === entry.ts);
-        if (idx >= 0) { l3[idx].state = 'error'; l3[idx].msg = 'الموقع مش سامح بالتنزيل جوه NOVA'; save(l3); }
+        if (idx >= 0) { l3[idx].state = 'error'; l3[idx].msg = why; save(l3); }
         paint();
-        say('مقدرتش أنزّل الملف: الموقع مش سامح بالقراءة من أصل تاني. جرّب رابط من موقع تاني، أو افتحه في المتصفح الحقيقي.', true);
+        say('مقدرتش أنزّل الملف: ' + why + ' جرّب رابط تاني، أو افتحه في المتصفح الحقيقي.', true);
       } finally {
         go.disabled = false;
       }
