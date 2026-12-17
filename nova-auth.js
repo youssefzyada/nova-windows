@@ -23,11 +23,14 @@
      ------------------------------------------------------------------ */
   const GATE_ON = true;
 
-  const CLIENT = 'nova-windows-v27.71';
+  const CLIENT = 'nova-windows-v27.72';
   const WORKER = 'https://flat-moon-35a6.youssefzyada4292.workers.dev';
   const ROUTES = { start: '/auth/start', verify: '/auth/verify', resend: '/auth/resend' };
   const SKEY = 'nova.auth.session';
   const RESEND_AFTER = 45;
+  /* Resend's onboarding@resend.dev sender only delivers to the account owner's
+     address, so today exactly this inbox can receive a code. */
+  const CAN_RECEIVE = 'youssefzyada4292@gmail.com';
 
   const live = () => {
     try {
@@ -83,6 +86,8 @@
       j = await post(ROUTES.start, { email: String(email || '').trim().toLowerCase() });
     } catch (e) {
       if (e.code === 'bad_request') e.code = 'bad_email';   /* a 400 on start is a bad address */
+      const why = String((e.body && e.body.error) || '');
+      if (/recipient|resend|send_failed|not_allowed|owner|domain/i.test(why)) e.code = 'recipient';
       throw e;
     }
     if (j.ok !== true) { const e = new Error('refused'); e.code = 'server'; e.body = j; throw e; }
@@ -117,6 +122,7 @@
     expired: 'الكود انتهى. ابعت واحد جديد.',
     too_many: 'جرّبت كتير. ابعت كود جديد.',
     server: 'السيرفر رد بحاجة مش مفهومة. جرّب تاني.',
+    recipient: 'السيرفر رفض يبعت الكود للعنوان ده. العنوان الوحيد اللي بيوصله كود دلوقتي هو youssefzyada4292@gmail.com — اكتبه فوق وجرّب.',
     empty_code: 'اكتب الكود اللي وصلك.',
     empty_email: 'اكتب إيميلك الأول.'
   };
@@ -134,7 +140,7 @@
 
         <div class="ng-step" id="ngStepEmail">
           <label class="ng-lbl" for="ngEmail">الإيميل</label>
-          <input class="ng-in" id="ngEmail" type="email" inputmode="email" autocomplete="email" dir="ltr" placeholder="you@example.com">
+          <input class="ng-in" id="ngEmail" type="email" inputmode="email" autocomplete="email" dir="ltr" placeholder="you@example.com" value="youssefzyada4292@gmail.com">
           <button class="ng-btn" id="ngSend" type="button">ابعت كود التحقق</button>
         </div>
 
@@ -230,8 +236,12 @@
         goCode(Number(j.expiresIn) || 600);
       } catch (e) {
         busy(false);
-        say(MSG[e.code] || MSG.server, 'warn');
-        if (e.code === 'not_wired') out.dataset.wired = 'no';
+        let code = e.code;
+        /* a failed send to any other address is the sender refusing that recipient */
+        if (code === 'server' && addr !== CAN_RECEIVE.toLowerCase()) code = 'recipient';
+        say(MSG[code] || MSG.server, 'warn');
+        if (code === 'not_wired') out.dataset.wired = 'no';
+        out.dataset.code = code;
       }
     };
 
