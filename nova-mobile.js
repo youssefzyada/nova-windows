@@ -12,6 +12,13 @@
      rest of NOVA already treats as a phone. Desktop viewports are untouched. */
   const isPhone = () => window.innerWidth <= 900;
 
+  const LABEL = {
+    ai: 'NOVA AI', explorer: 'الملفات', files: 'الملفات', thispc: 'الكمبيوتر', notepad: 'المفكرة',
+    calc: 'الحاسبة', settings: 'الإعدادات', browser: 'المتصفح', terminal: 'الطرفية', powershell: 'PowerShell',
+    cmd: 'موجه الأوامر', photos: 'الصور', paint: 'الرسام', clock: 'الساعة', media: 'المشغل',
+    store: 'المتجر', weather: 'الطقس', taskmgr: 'إدارة المهام', snake: 'الثعبان', mines: 'الألغام',
+    sticky: 'الملاحظات', control: 'لوحة التحكم', about: 'حول'
+  };
   const DOCK = ['ai', 'browser', 'files', 'settings'];
   const ICON = {
     ai: '<path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/><path d="M18.5 15.5l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8z"/>',
@@ -48,7 +55,7 @@
   function appTile(id, inDock) {
     const app = (typeof Apps !== 'undefined' && Apps[id]) || null;
     if (!app) return null;
-    const label = app.nameAr || app.name || id;
+    const label = LABEL[id] || app.nameAr || app.name || id;
     const b = document.createElement('button');
     b.className = 'np-app';
     b.type = 'button';

@@ -6,7 +6,8 @@
 #novaPhone{ display:none }
 
 @media (max-width: 900px){
-  #screen > .desktop, #screen > .taskbar, #rotateGate, #novaAiFab{ display:none !important }
+  #screen > .desktop, #screen > .taskbar, #rotateGate, #novaAiFab,
+  #screen > .lock-screen, #screen > .power-screen, #screen > .boot-screen, #lockScreen, .lock-screen{ display:none !important }
 
   #novaPhone{
     display:flex; flex-direction:column; position:fixed; inset:0; z-index:9200;
