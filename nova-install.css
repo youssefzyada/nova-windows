@@ -1,0 +1,26 @@
+/* v27.19 — install affordance (Add to Home Screen / Install app) */
+#novaInstallBar{
+  position:fixed; left:50%; transform:translateX(-50%);
+  bottom:calc(var(--tb-h, 48px) + var(--safe-b, 0px) + 12px);
+  z-index:9800; display:none; align-items:center; gap:10px;
+  max-width:min(460px, calc(100vw - 24px));
+  padding:10px 12px 10px 14px; border-radius:14px;
+  background:linear-gradient(180deg, rgba(20,32,56,.98), rgba(10,17,32,.98));
+  border:1px solid rgba(120,185,255,.32);
+  box-shadow:0 18px 48px rgba(0,0,0,.55);
+  color:#eef3ff; font-size:12.5px; line-height:1.45;
+  font-family:"Segoe UI", system-ui, -apple-system, sans-serif;
+}
+#novaInstallBar.on{ display:flex }
+#novaInstallBar .ni-ic{ flex:0 0 auto; width:30px; height:30px; border-radius:9px; display:grid; place-items:center;
+  background:linear-gradient(140deg,#2f6bff,#7aa2ff); font-weight:700; font-size:13px }
+#novaInstallBar .ni-tx{ flex:1 1 auto; min-width:0 }
+#novaInstallBar .ni-tx b{ display:block; font-size:12.5px; font-weight:600 }
+#novaInstallBar .ni-tx span{ color:#a9b6cd; font-size:11.5px }
+#novaInstallBar button{ flex:0 0 auto; border:0; border-radius:9px; padding:7px 11px; font:inherit; font-size:11.5px;
+  font-weight:600; cursor:pointer; touch-action:manipulation }
+#novaInstallBar button.ni-go{ background:linear-gradient(180deg,#3a7bff,#2f5fe0); color:#fff }
+#novaInstallBar button.ni-x{ background:transparent; color:#9fb0c9; padding:6px 8px }
+@media (orientation:portrait) and (max-width:900px){
+  #novaInstallBar{ bottom:calc(var(--tb-h, 42px) + var(--safe-b, 0px) + 10px); font-size:12px }
+}
