@@ -23,7 +23,7 @@
      ------------------------------------------------------------------ */
   const GATE_ON = true;
 
-  const CLIENT = 'nova-windows-v27.70';
+  const CLIENT = 'nova-windows-v27.71';
   const WORKER = 'https://flat-moon-35a6.youssefzyada4292.workers.dev';
   const ROUTES = { start: '/auth/start', verify: '/auth/verify', resend: '/auth/resend' };
   const SKEY = 'nova.auth.session';
@@ -38,6 +38,14 @@
     } catch (e) { return null; }
   };
   const keep = s => { try { localStorage.setItem(SKEY, JSON.stringify(s)); } catch (e) {} };
+  /* the Worker returns exp as Unix seconds; the page compares milliseconds */
+  const normExp = v => {
+    const n = Number(v) || 0;
+    if (n > 1e12) return n;                 /* already ms */
+    if (n > 1e9) return n * 1000;           /* Unix seconds */
+    if (n > 0) return Date.now() + n * 1000;/* a duration in seconds */
+    return Date.now() + 7 * 864e5;
+  };
 
   const post = async (path, payload) => {
     let r;
@@ -97,7 +105,7 @@
     }
     /* a 400 on verify is a wrong code, never a bad email */
         if (!j.token || !j.exp) { const e = new Error('no_token'); e.code = 'server'; throw e; }
-    keep({ email: String(email).trim().toLowerCase(), token: j.token, exp: Number(j.exp) });
+    keep({ email: String(email).trim().toLowerCase(), token: j.token, exp: normExp(j.exp) });
     return j;
   }
 
