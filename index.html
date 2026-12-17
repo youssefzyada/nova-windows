@@ -10,10 +10,10 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="NOVA">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<title>NOVA Desktop v27.28</title>
-<link rel="stylesheet" href="style.css?v=27.28">
-<link rel="stylesheet" href="v2.css?v=27.28">
-<link rel="stylesheet" href="nova-studio.css?v=27.28">
+<title>NOVA Desktop v27.29</title>
+<link rel="stylesheet" href="style.css?v=27.29">
+<link rel="stylesheet" href="v2.css?v=27.29">
+<link rel="stylesheet" href="nova-studio.css?v=27.29">
 <style>
 /* ============================================================
    NOVA — v3.1 layer (CSS)
@@ -41,7 +41,7 @@
 #rotateGate .rg-tip{ font-size:11px; color:#767684; max-width:290px; line-height:1.5 }
 #rotateGate .rg-brand{ position:absolute; bottom:16px; left:0; right:0; font-size:10.5px; letter-spacing:2.4px; color:#5b5b68 }
 
-/* v27.28: portrait phones are a supported layout, not a wall. nova-phone.css owns the rest. */
+/* v27.29: portrait phones are a supported layout, not a wall. nova-phone.css owns the rest. */
 @media (orientation:portrait) and (max-width:900px) and (max-aspect-ratio:3/4){
   #rotateGate{ display:none !important }
   #bootScreen{ display:none !important }
@@ -312,12 +312,12 @@
 .theme-light .term.cmd-console .term-in input{color:#ffffff}
 
 </style>
-<link rel="stylesheet" href="nova-ultimate.css?v=27.28">
-<link rel="stylesheet" href="nova-browser.css?v=27.28">
-<link rel="stylesheet" href="nova-phone.css?v=27.28">
-<link rel="stylesheet" href="nova-install.css?v=27.28">
-<link rel="stylesheet" href="nova-ai.css?v=27.28">
-<link rel="stylesheet" href="nova-files.css?v=27.28">
+<link rel="stylesheet" href="nova-ultimate.css?v=27.29">
+<link rel="stylesheet" href="nova-browser.css?v=27.29">
+<link rel="stylesheet" href="nova-phone.css?v=27.29">
+<link rel="stylesheet" href="nova-install.css?v=27.29">
+<link rel="stylesheet" href="nova-ai.css?v=27.29">
+<link rel="stylesheet" href="nova-files.css?v=27.29">
 </head>
 <body>
 <div id="screen" class="theme-dark">
@@ -423,10 +423,10 @@
     <div class="boot-spin"></div>
   </div>
 </div>
-<script src="app.js?v=27.28"></script>
-<script src="apps.js?v=27.28"></script>
-<script src="apps2.js?v=27.28"></script>
-<script src="v2.js?v=27.28"></script>
+<script src="app.js?v=27.29"></script>
+<script src="apps.js?v=27.29"></script>
+<script src="apps2.js?v=27.29"></script>
+<script src="v2.js?v=27.29"></script>
 <script>
 /* ============================================================
    NOVA — v3.1 layer (behaviour)
@@ -437,7 +437,7 @@
    Loads after v2.js; nothing earlier is removed.
    ============================================================ */
 (function () {
-  const VER = '27.28';
+  const VER = '27.29';
   window.NOVA_VER = VER;
   const q = (s, r = document) => r.querySelector(s);
   const qa = (s, r = document) => Array.from(r.querySelectorAll(s));
@@ -2268,7 +2268,7 @@
     const row = document.createElement('div');
     row.className = 'set-row';
     row.setAttribute('data-v27model', '1');
-    row.innerHTML = '<div class="grow"><b>' + (ar ? 'الموديل' : 'Model') + '</b><p>27.28</p></div>';
+    row.innerHTML = '<div class="grow"><b>' + (ar ? 'الموديل' : 'Model') + '</b><p>27.29</p></div>';
     const anchor = q('.set-row', main);
     if (anchor && anchor.parentNode) anchor.parentNode.insertBefore(row, anchor);
     else main.appendChild(row);
@@ -2611,7 +2611,7 @@
           'get-date': () => { const s = stamp(); print(s.dt + ' ' + s.tm + ' (Africa/Cairo)'); },
           'date': () => ps['get-date'](),
           'whoami': () => print('nova\\youssef'),
-          'ver': () => print('NOVA PowerShell 7.4.1 · Desktop ' + (window.NOVA_VER || '27.28')),
+          'ver': () => print('NOVA PowerShell 7.4.1 · Desktop ' + (window.NOVA_VER || '27.29')),
           'start': a => op.launch(a[0]),
           'open': a => op.launch(a[0]),
           'apps': () => print(appList().join(' · ')),
@@ -2651,7 +2651,7 @@
           'copy': a => op.copy(a[0], a[1]),
           'cls': () => { out.innerHTML = ''; },
           'clear': () => { out.innerHTML = ''; },
-          'ver': () => { blank(); print('NOVA Desktop [Version 27.28.16384]'); blank(); },
+          'ver': () => { blank(); print('NOVA Desktop [Version 27.29.16384]'); blank(); },
           'date': () => { const s = stamp(); print('The current date is: ' + s.dt); },
           'time': () => { const s = stamp(); print('The current time is: ' + s.tm + ' (Africa/Cairo)'); },
           'whoami': () => print('nova\\youssef'),
@@ -2688,7 +2688,7 @@
           print('<span style="color:#7fb8ff">NOVA PowerShell</span> · 7.4.1 · type <b>help</b> for the command list.');
           print('<span class="dim">Files are the same ones in File Explorer and Notepad.</span>');
         } else {
-          print('NOVA Desktop [Version 27.28.16384]');
+          print('NOVA Desktop [Version 27.29.16384]');
           print('<span class="dim">(c) NOVA. All rights reserved.</span>');
           blank();
         }
@@ -2807,13 +2807,13 @@
 })();
 
 </script>
-<script src="nova-studio.js?v=27.28"></script>
-<script src="nova-ultimate.js?v=27.28"></script>
-<script src="nova-websearch.js?v=27.28"></script>
-<script src="nova-browser.js?v=27.28"></script>
-<script src="nova-phone.js?v=27.28"></script>
-<script src="nova-install.js?v=27.28"></script>
-<script src="nova-ai.js?v=27.28"></script>
-<script src="nova-files.js?v=27.28"></script>
+<script src="nova-studio.js?v=27.29"></script>
+<script src="nova-ultimate.js?v=27.29"></script>
+<script src="nova-websearch.js?v=27.29"></script>
+<script src="nova-browser.js?v=27.29"></script>
+<script src="nova-phone.js?v=27.29"></script>
+<script src="nova-install.js?v=27.29"></script>
+<script src="nova-ai.js?v=27.29"></script>
+<script src="nova-files.js?v=27.29"></script>
 </body>
 </html>

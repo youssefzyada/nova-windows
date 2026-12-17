@@ -142,9 +142,9 @@
       </div>
       <div class="ns-body" id="nsBody"></div>
       <div class="ns-foot">
-        <span><kbd>↑</kbd> <kbd>↓</kbd> Navigate</span>
-        <span><kbd>Enter</kbd> Open</span>
-        <span><kbd>Esc</kbd> Close</span>
+        <span><kbd>↑</kbd> <kbd>↓</kbd> تنقّل</span>
+        <span><kbd>Enter</kbd> افتح</span>
+        <span><kbd>Esc</kbd> اقفل</span>
       </div>
     </section>`;
   /* inside #screen so the language layer translates it like the rest of the desktop */
