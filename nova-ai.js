@@ -8,7 +8,7 @@
   if (window.NOVA_AI) return;
 
   const ENDPOINT = 'https://flat-moon-35a6.youssefzyada4292.workers.dev/chat';
-  const CLIENT = 'nova-windows-v27.50';
+  const CLIENT = 'nova-windows-v27.51';
   const STORE = 'nova.ai.chat';
   const MEMKEY = 'nova.ai.memory';
   const loadMem = () => { try { const v = JSON.parse(localStorage.getItem(MEMKEY) || '[]'); return Array.isArray(v) ? v : []; } catch (e) { return []; } };
@@ -343,6 +343,7 @@
       if (p.classList.contains('open')) paintMemPanel();
     };
     paintMemBadge();
+    window.NOVA_AI_MEM_REFRESH = () => { try { paintMemBadge(); const p = body.querySelector('.na-mempanel'); if (p && p.classList.contains('open')) paintMemPanel(); } catch (e) {} };
     body.querySelector('.na-new').onclick = () => {
       history = []; save(history); clearError(); render(); input.focus();
     };

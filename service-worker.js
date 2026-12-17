@@ -2,8 +2,8 @@
    v27.14: the page asks for style.css?v=27.14 and app.js?v=27.14, so the cache is filled with
    those exact URLs and matched exactly first. A loose (query-ignoring) match is only used as a
    last resort when the network is gone, so a new version never serves the previous version's code. */
-const VERSION = '27.50';
-const CACHE_NAME = 'nova-desktop-shell-v' + VERSION + '-r37';   /* r2: bump whenever any asset changes */
+const VERSION = '27.51';
+const CACHE_NAME = 'nova-desktop-shell-v' + VERSION + '-r38';   /* r2: bump whenever any asset changes */
 const V = '?v=' + VERSION;
 const CORE = [
   './', './index.html',

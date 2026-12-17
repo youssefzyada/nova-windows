@@ -9,7 +9,7 @@
   if (window.NOVA_SYNC) return;
 
   const WORKER = 'https://flat-moon-35a6.youssefzyada4292.workers.dev';
-  const CLIENT = 'nova-windows-v27.50';
+  const CLIENT = 'nova-windows-v27.51';
   const CODE_KEY = 'nova.sync.code';
   const LAST_KEY = 'nova.sync.last';
   const BROWSER_KEY = 'nova.browser.v2715';
@@ -129,9 +129,9 @@
       $('#nspPush').disabled = true;
       try {
         const j = await call('push', payload(), code);
-        const when = new Date().toLocaleString('ar-EG', { hour: '2-digit', minute: '2-digit', day: '2-digit', month: '2-digit' });
-        write(LAST_KEY, { dir: 'push', ts: Date.now(), version: j.version });
-        out('اترفع. النسخة رقم ' + esc(j.version) + ' · ' + when + '.');
+        const when = j.updated ? new Date(j.updated).toLocaleString('ar-EG', { hour: '2-digit', minute: '2-digit', day: '2-digit', month: '2-digit' }) : new Date().toLocaleString('ar-EG');
+        write(LAST_KEY, { dir: 'push', ts: Date.now(), updated: j.updated });
+        out('اترفع. آخر تحديث على السيرفر: ' + when + '.');
       } catch (e) {
         const m = String(e && e.message || e);
         if (m === 'CODE') out('الكود مش مظبوط. لازم 16 حرف/رقم على الأقل.', true);
@@ -148,8 +148,10 @@
         const j = await call('pull', null, code);
         if (j.empty) { out('مفيش حاجة مرفوعة على الكود ده لسه. ارفع من الجهاز التاني الأول.', true); return; }
         const n = apply(j.data);
-        write(LAST_KEY, { dir: 'pull', ts: Date.now(), version: j.version });
-        out('اتنزّل (نسخة ' + esc(j.version) + '). ' + n + ' أقسام اتحدّثت. اقفل وافتح NOVA عشان كل حاجة تظهر.');
+        const when = j.updated ? new Date(j.updated).toLocaleString('ar-EG', { hour: '2-digit', minute: '2-digit', day: '2-digit', month: '2-digit' }) : '';
+        write(LAST_KEY, { dir: 'pull', ts: Date.now(), updated: j.updated });
+        try { if (window.NOVA_AI_MEM_REFRESH) window.NOVA_AI_MEM_REFRESH(); } catch (e) {}
+        out('اتنزّل. ' + (when ? 'آخر تحديث على السيرفر: ' + when + '. ' : '') + n + ' أقسام اتحدّثت. اقفل وافتح NOVA عشان كل حاجة تظهر.');
       } catch (e) {
         const m = String(e && e.message || e);
         if (m === 'CODE') out('الكود مش مظبوط. لازم 16 حرف/رقم على الأقل.', true);
