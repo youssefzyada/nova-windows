@@ -8,7 +8,7 @@
   if (window.NOVA_AI) return;
 
   const ENDPOINT = 'https://flat-moon-35a6.youssefzyada4292.workers.dev/chat';
-  const CLIENT = 'nova-windows-v27.51';
+  const CLIENT = 'nova-windows-v27.52';
   const STORE = 'nova.ai.chat';
   const MEMKEY = 'nova.ai.memory';
   const loadMem = () => { try { const v = JSON.parse(localStorage.getItem(MEMKEY) || '[]'); return Array.isArray(v) ? v : []; } catch (e) { return []; } };
@@ -62,6 +62,20 @@
     + 'Answer in the language the user writes in. Be direct and useful, no filler. '
     + 'When the user asks for something the desktop does, name the app (Browser, Files, Settings, Terminal).';
 
+  /* v27.52 — asking for a picture in plain words should generate one, not get "I cannot make images" */
+  const imageIntent = raw => {
+    const s = String(raw || '').trim();
+    if (!s || s.length > 400) return null;
+    const slash = s.match(/^\/image\s+(.+)$/i);
+    if (slash) return slash[1].trim();
+    const wants = /(صورة|صوره|ارسم|أرسم|ارسملّي|ارسملي|image|picture|draw|generate)/i.test(s);
+    if (!wants) return null;
+    const m1 = s.match(/^(?:اعمل|أعمل|ارسم|أرسم|ارسملّي|ارسملي|ولد|generate|draw|create|make|اصنع)\s*(?:لي|لى|ليّ|me)?\s*(?:صورة|صوره|image|picture)?\s*(?:ل|عن|من|of|for|بتاع|عن طريق)?\s*(.+)$/i);
+    if (m1 && m1[1] && m1[1].trim().length > 2) return m1[1].trim();
+    const m2 = s.match(/(?:صورة|صوره|image|picture)\s+(?:ل|عن|من|of|for|بتاع)\s+(.+)$/i);
+    if (m2 && m2[1] && m2[1].trim().length > 2) return m2[1].trim();
+    return null;
+  };
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const fmt = t => {
     let s = esc(t);
@@ -201,12 +215,13 @@
       log.appendChild(thinking);
       log.scrollTop = log.scrollHeight;
 
-      if (!pic && /^\/image\s+/i.test(text)) {
+      const picPrompt = pic ? null : imageIntent(text);
+      if (!pic && picPrompt) {
         try {
           const r = await fetch(IMAGE, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json', 'X-NOVA-Client': CLIENT },
-            body: JSON.stringify({ prompt: text.replace(/^\/image\s+/i, '').slice(0, 800) })
+            body: JSON.stringify({ prompt: String(picPrompt).slice(0, 800) })
           });
           const j = await r.json().catch(() => ({}));
           if (r.status === 404 || r.status === 405) throw new Error('توليد الصور لسه مش مفعّل على السيرفر.');
