@@ -26,8 +26,9 @@
   };
 
   const sync = () => show(!navigator.onLine);
-  window.addEventListener('online', () => { sync(); });
-  window.addEventListener('offline', () => { sync(); });
+  /* the events are the browser telling us the state changed: trust them over navigator.onLine */
+  window.addEventListener('online', () => show(false));
+  window.addEventListener('offline', () => show(true));
   document.addEventListener('visibilitychange', sync);
   window.addEventListener('load', () => setTimeout(sync, 800));
   sync();
