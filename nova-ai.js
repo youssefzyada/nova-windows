@@ -8,7 +8,7 @@
   if (window.NOVA_AI) return;
 
   const ENDPOINT = 'https://flat-moon-35a6.youssefzyada4292.workers.dev/chat';
-  const CLIENT = 'nova-windows-v27.49';
+  const CLIENT = 'nova-windows-v27.50';
   const STORE = 'nova.ai.chat';
   const MEMKEY = 'nova.ai.memory';
   const loadMem = () => { try { const v = JSON.parse(localStorage.getItem(MEMKEY) || '[]'); return Array.isArray(v) ? v : []; } catch (e) { return []; } };
@@ -97,7 +97,7 @@
     body.innerHTML = ''
       + '<div class="na">'
       + '  <div class="na-top"><span class="na-title">NOVA AI</span><span class="na-model">gemini · via NOVA</span>'
-      + '    <span class="na-spacer"></span><button class="na-speak" id="naSpeak" type="button" title="اقرأ الإجابة بصوت">🔊</button><button class="na-page" id="naPage" type="button" title="لخّص أو ترجم صفحة">الصفحة</button><button class="na-mem" id="naMem" type="button" title="ذاكرة NOVA">الذاكرة <b id="naMemN">0</b></button><button class="na-new" type="button">محادثة جديدة</button></div>'
+      + '    <span class="na-spacer"></span><button class="na-speak" id="naSpeak" type="button" title="اقرأ الإجابة بصوت">🔊</button><button class="na-sync" id="naSync" type="button" title="مزامنة بين أجهزتك">مزامنة</button><button class="na-page" id="naPage" type="button" title="لخّص أو ترجم صفحة">الصفحة</button><button class="na-mem" id="naMem" type="button" title="ذاكرة NOVA">الذاكرة <b id="naMemN">0</b></button><button class="na-new" type="button">محادثة جديدة</button></div>'
       + '  <div class="na-log" id="naLog"></div>'
       + '  <div class="na-mempanel" id="naMemPanel"></div>'
       + '  <div class="na-attached" id="naAttached" hidden><img alt=""><span class="na-attname"></span><button type="button" class="na-attx" aria-label="شيل الصورة">✕</button></div>'
@@ -332,6 +332,8 @@
       const c = p.querySelector('.na-mp-clear');
       if (c) c.onclick = () => { saveMem([]); paintMemPanel(); paintMemBadge(); };
     }
+    const syncBtn = body.querySelector('#naSync');
+    if (syncBtn) syncBtn.onclick = () => { try { if (window.NOVA_SYNC) NOVA_SYNC.open(); } catch (e) {} };
     const pageBtn = body.querySelector('#naPage');
     if (pageBtn) pageBtn.onclick = () => { try { if (window.NOVA_PAGE) NOVA_PAGE.open(); } catch (e) {} };
     const memBtn = body.querySelector('#naMem');

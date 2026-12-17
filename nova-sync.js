@@ -1,0 +1,170 @@
+/* ============================================================
+   NOVA v27.50 — sync
+   One sync code, generated on this device, copied to the other
+   device by hand. Memory, bookmarks, history and settings travel
+   through the private store on his Worker. Nothing public.
+   ============================================================ */
+(() => {
+  'use strict';
+  if (window.NOVA_SYNC) return;
+
+  const WORKER = 'https://flat-moon-35a6.youssefzyada4292.workers.dev';
+  const CLIENT = 'nova-windows-v27.50';
+  const CODE_KEY = 'nova.sync.code';
+  const LAST_KEY = 'nova.sync.last';
+  const BROWSER_KEY = 'nova.browser.v2715';
+  const MEM_KEY = 'nova.ai.memory';
+
+  let panel = null;
+
+  const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const read = (k, d) => { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } };
+  const write = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
+
+  /* readable, typo-resistant code: no 0/O/1/I */
+  const ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+  function newCode() {
+    const bytes = new Uint8Array(16);
+    (window.crypto || window.msCrypto).getRandomValues(bytes);
+    let out = '';
+    for (let i = 0; i < 16; i++) { out += ALPHABET[bytes[i] % ALPHABET.length]; if (i % 4 === 3 && i < 15) out += '-'; }
+    return out;
+  }
+  const getCode = () => { let c = ''; try { c = localStorage.getItem(CODE_KEY) || ''; } catch (e) {} return c; };
+  const setCode = c => { try { localStorage.setItem(CODE_KEY, c); } catch (e) {} };
+  const pretty = c => (c || '').toUpperCase().replace(/[^A-Z0-9]/g, '').replace(/(.{4})(?=.)/g, '$1-');
+
+  function payload() {
+    const b = read(BROWSER_KEY, {}) || {};
+    return {
+      memory: read(MEM_KEY, []) || [],
+      bookmarks: b.bookmarks || [],
+      folders: b.folders || [],
+      history: (b.history || []).slice(0, 60),
+      settings: {
+        browser: { engine: b.engine || 'google', homepage: b.homepage || '', startup: b.startup || 'newtab' },
+        voice: (() => { try { return localStorage.getItem('nova.ai.voice') === '1'; } catch (e) { return false; } })(),
+        desktop: read('nova.win.state', null)
+      }
+    };
+  }
+
+  function apply(data) {
+    if (!data || typeof data !== 'object') return 0;
+    let n = 0;
+    if (Array.isArray(data.memory)) { write(MEM_KEY, data.memory); n++; }
+    const b = read(BROWSER_KEY, {}) || {};
+    if (Array.isArray(data.bookmarks)) { b.bookmarks = data.bookmarks; n++; }
+    if (Array.isArray(data.folders)) { b.folders = data.folders; n++; }
+    if (Array.isArray(data.history)) { b.history = data.history; n++; }
+    if (data.settings && data.settings.browser) {
+      b.engine = data.settings.browser.engine || b.engine;
+      b.homepage = data.settings.browser.homepage || '';
+      b.startup = data.settings.browser.startup || b.startup;
+      n++;
+    }
+    write(BROWSER_KEY, b);
+    if (data.settings && typeof data.settings.voice === 'boolean') { try { localStorage.setItem('nova.ai.voice', data.settings.voice ? '1' : '0'); } catch (e) {} }
+    if (data.settings && data.settings.desktop) write('nova.win.state', data.settings.desktop);
+    return n;
+  }
+
+  function build() {
+    if (panel) return panel;
+    panel = document.createElement('div');
+    panel.id = 'novaSyncPanel';
+    panel.className = 'no-i18n';
+    panel.innerHTML = ''
+      + '<div class="nsp-head"><b>مزامنة NOVA</b><button type="button" class="nsp-x" aria-label="اقفل">✕</button></div>'
+      + '<div class="nsp-hint">كود واحد بيوصّل أجهزتك ببعض. بيتولد على الجهاز ده، وبتنقله بنفسك للجهاز التاني. الذاكرة والمفضلة والسجل والإعدادات بس، ومش بيتبعت لحد تالت.</div>'
+      + '<div class="nsp-code"><code id="nspCode" dir="ltr">—</code>'
+      + '  <button type="button" id="nspCopy" class="nsp-mini">انسخ</button>'
+      + '  <button type="button" id="nspNew" class="nsp-mini ghost">كود جديد</button></div>'
+      + '<div class="nsp-row"><input id="nspOther" class="nsp-input" placeholder="أو الصق كود جهاز تاني هنا" dir="ltr" autocomplete="off"></div>'
+      + '<div class="nsp-row nsp-acts">'
+      + '  <button type="button" id="nspPush" class="nsp-go">ارفع من الجهاز ده</button>'
+      + '  <button type="button" id="nspPull" class="nsp-go ghost">نزّل على الجهاز ده</button>'
+      + '</div>'
+      + '<div class="nsp-out" id="nspOut"></div>';
+    document.body.appendChild(panel);
+
+    const $ = s => panel.querySelector(s);
+    const out = (html, bad) => { const el = $('#nspOut'); el.className = 'nsp-out' + (bad ? ' bad' : ''); el.innerHTML = html; };
+    const paintCode = () => { $('#nspCode').textContent = getCode() || '—'; };
+
+    if (!getCode()) setCode(newCode());
+    paintCode();
+
+    $('.nsp-x').onclick = () => panel.classList.remove('open');
+    $('#nspNew').onclick = () => {
+      if (!confirm('كود جديد؟ الجهاز التاني هيفضل على الكود القديم لحد ما تنقله الكود الجديد.')) return;
+      setCode(newCode()); paintCode(); out('اتعمل كود جديد. انقله للجهاز التاني عشان يبقوا على نفس الحساب.');
+    };
+    $('#nspCopy').onclick = async () => {
+      const c = getCode();
+      try { await navigator.clipboard.writeText(c); out('اتنسخ: <code dir="ltr">' + esc(c) + '</code>'); }
+      catch (e) { out('انسخه بنفسك: <code dir="ltr">' + esc(c) + '</code>'); }
+    };
+    $('#nspOther').addEventListener('change', e => {
+      const v = String(e.target.value || '').trim();
+      if (!v) return;
+      setCode(pretty(v)); paintCode(); out('بقى الجهاز ده على الكود: <code dir="ltr">' + esc(getCode()) + '</code>');
+    });
+
+    async function call(method, body, code) {
+      if (!/^[A-Z0-9-]{10,}$/.test(code || '')) throw new Error('CODE');
+      const url = WORKER + '/sync/' + (method === 'pull' ? 'pull?code=' + encodeURIComponent(code) : 'push');
+      const r = await fetch(url, method === 'pull'
+        ? { method: 'GET', headers: { 'X-NOVA-Client': CLIENT } }
+        : { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-NOVA-Client': CLIENT }, body: JSON.stringify({ code, data: body }) });
+      const j = await r.json().catch(() => ({}));
+      if (r.status === 404 && j.error === 'empty') return { empty: true };
+      if (!r.ok) throw new Error(j.error || ('HTTP ' + r.status));
+      return j;
+    }
+
+    $('#nspPush').onclick = async () => {
+      const code = getCode();
+      out('برفع…');
+      $('#nspPush').disabled = true;
+      try {
+        const j = await call('push', payload(), code);
+        const when = new Date().toLocaleString('ar-EG', { hour: '2-digit', minute: '2-digit', day: '2-digit', month: '2-digit' });
+        write(LAST_KEY, { dir: 'push', ts: Date.now(), version: j.version });
+        out('اترفع. النسخة رقم ' + esc(j.version) + ' · ' + when + '.');
+      } catch (e) {
+        const m = String(e && e.message || e);
+        if (m === 'CODE') out('الكود مش مظبوط. لازم 16 حرف/رقم على الأقل.', true);
+        else if (/Failed to fetch|NetworkError|load failed/i.test(m)) out('مقدرتش أوصل لخدمة المزامنة. لو النت شغال، يبقى الخدمة لسه مش منشورة على السيرفر (الWorker).', true);
+        else out('المزامنة وقفت: ' + esc(m), true);
+      } finally { $('#nspPush').disabled = false; }
+    };
+
+    $('#nspPull').onclick = async () => {
+      const code = getCode();
+      out('بنزّل…');
+      $('#nspPull').disabled = true;
+      try {
+        const j = await call('pull', null, code);
+        if (j.empty) { out('مفيش حاجة مرفوعة على الكود ده لسه. ارفع من الجهاز التاني الأول.', true); return; }
+        const n = apply(j.data);
+        write(LAST_KEY, { dir: 'pull', ts: Date.now(), version: j.version });
+        out('اتنزّل (نسخة ' + esc(j.version) + '). ' + n + ' أقسام اتحدّثت. اقفل وافتح NOVA عشان كل حاجة تظهر.');
+      } catch (e) {
+        const m = String(e && e.message || e);
+        if (m === 'CODE') out('الكود مش مظبوط. لازم 16 حرف/رقم على الأقل.', true);
+        else if (/Failed to fetch|NetworkError|load failed/i.test(m)) out('مقدرتش أوصل لخدمة المزامنة. لو النت شغال، يبقى الخدمة لسه مش منشورة على السيرفر (الWorker).', true);
+        else out('المزامنة وقفت: ' + esc(m), true);
+      } finally { $('#nspPull').disabled = false; }
+    };
+
+    return panel;
+  }
+
+  window.NOVA_SYNC = {
+    open() { build().classList.add('open'); },
+    close() { if (panel) panel.classList.remove('open'); },
+    code: getCode,
+    payload
+  };
+})();
