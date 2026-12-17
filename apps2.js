@@ -304,11 +304,11 @@ Apps.media = {
 
 /* ================= Microsoft Store ================= */
 const STORE_APPS = [
-  { id: 'weather', name: 'Weather', desc: 'Live forecast for Cairo and any city, from open-meteo.com.', icon: 'weather' },
-  { id: 'snake', name: 'Snake', desc: 'Classic arcade game. Swipe or arrow keys.', icon: 'snake' },
-  { id: 'mines', name: 'Minesweeper', desc: 'Clear the field without hitting a mine.', icon: 'mines' },
-  { id: 'notes', name: 'Sticky notes', desc: 'Quick notes that stay on your desktop.', icon: 'notes' },
-  { id: 'taskmgr', name: 'Task manager', desc: 'See what is running, memory and frame rate.', icon: 'taskmgr' }
+  { id: 'weather', name: 'Weather', desc: 'توقعات مباشرة للقاهرة وأي مدينة، من open-meteo.com.', icon: 'weather' },
+  { id: 'snake', name: 'Snake', desc: 'لعبة أركيد قديمة. اسحب أو استخدم الأسهم.', icon: 'snake' },
+  { id: 'mines', name: 'Minesweeper', desc: 'خلص الملعب من غير ما تدوس على لغم.', icon: 'mines' },
+  { id: 'notes', name: 'Sticky notes', desc: 'ملاحظات سريعة تفضل على سطح المكتب.', icon: 'notes' },
+  { id: 'taskmgr', name: 'Task manager', desc: 'شوف اللي شغال والذاكرة ومعدل الإطارات.', icon: 'taskmgr' }
 ];
 Apps.store = {
   name: 'Store', icon: 'store', size: [820, 580], kw: 'install apps download', single: true,

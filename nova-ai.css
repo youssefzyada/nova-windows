@@ -70,3 +70,6 @@
 .na-src{ margin-top:6px; font-size:10.5px; line-height:1.6; color:#8fa4c4; max-width:min(78%,640px) }
 .na-src a{ color:#8fb8ff; text-decoration:none; border-bottom:1px dotted rgba(143,184,255,.5) }
 .na-src a:hover{ color:#cfe0ff }
+
+/* v27.28 - Arabic group labels in the search panel: no letterspacing/uppercase */
+#novaSearch .ns-group{ letter-spacing:0 !important; text-transform:none !important; font-size:10.5px !important; color:#93a6c4 !important }

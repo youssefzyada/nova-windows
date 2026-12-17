@@ -75,34 +75,34 @@
     control: 'لوحة التحكم', powershell: 'باور شل', cmd: 'موجه الأوامر'
   };
   const APP_DESC = {
-    explorer: 'Browse folders and files', thispc: 'Drives and folders on this device',
-    browser: 'Browse the web in a tab', notepad: 'Write and save text files',
+    explorer: 'اتفرج على المجلدات والملفات', thispc: 'Drives and folders on this device',
+    browser: 'اتصفح الويب في تبويب', notepad: 'اكتب واحفظ ملفات نصية',
     terminal: 'Command line on the real files', calc: 'Calculator', settings: 'Change how NOVA looks and works',
-    photos: 'View pictures', store: 'Install and remove apps', paint: 'Draw and save pictures',
+    photos: 'شوف الصور', store: 'Install and remove apps', paint: 'Draw and save pictures',
     clock: 'World clocks and timers', media: 'Play audio and video', weather: 'Live Cairo weather',
     taskmgr: 'Open windows and session facts', snake: 'Classic snake game', mines: 'Minesweeper',
-    notes: 'Quick notes', control: 'Classic control panel', powershell: 'PowerShell command line',
-    cmd: 'Command Prompt'
+    notes: 'Quick notes', control: 'لوحة التحكم الكلاسيكية', powershell: 'سطر أوامر PowerShell',
+    cmd: 'موجه الأوامر'
   };
   const SETTINGS = [
-    { page: 'system', en: 'System', ar: 'النظام', desc: 'Display, sound, battery, storage', icon: 'thispc' },
-    { page: 'personalization', en: 'Personalization', ar: 'التخصيص', desc: 'Background, accent colour, taskbar', icon: 'photos' },
-    { page: 'apps', en: 'Apps', ar: 'التطبيقات', desc: 'Installed applications', icon: 'store' },
-    { page: 'time', en: 'Time & language', ar: 'الوقت واللغة', desc: 'Date, time zone, language', icon: 'clock' },
-    { page: 'storage', en: 'Storage', ar: 'التخزين', desc: 'Space used by NOVA files', icon: 'thispc' },
-    { page: 'network', en: 'Network', ar: 'الشبكة', desc: 'Connection state and speed', icon: 'browser' },
-    { page: 'bluetooth', en: 'Bluetooth', ar: 'البلوتوث', desc: 'Bluetooth availability', icon: 'media' },
-    { page: 'accounts', en: 'Accounts', ar: 'الحسابات', desc: 'Local user and lock screen', icon: 'users' },
-    { page: 'privacy', en: 'Privacy', ar: 'الخصوصية', desc: 'What NOVA stores on this device', icon: 'settings' },
-    { page: 'about', en: 'About', ar: 'حول', desc: 'Version and device information', icon: 'settings' }
+    { page: 'system', en: 'System', ar: 'النظام', desc: 'الشاشة والصوت والبطارية والتخزين', icon: 'thispc' },
+    { page: 'personalization', en: 'Personalization', ar: 'التخصيص', desc: 'الخلفية ولون التمييز وشريط المهام', icon: 'photos' },
+    { page: 'apps', en: 'Apps', ar: 'التطبيقات', desc: 'التطبيقات المثبتة', icon: 'store' },
+    { page: 'time', en: 'Time & language', ar: 'الوقت واللغة', desc: 'التاريخ والمنطقة الزمنية واللغة', icon: 'clock' },
+    { page: 'storage', en: 'Storage', ar: 'التخزين', desc: 'المساحة المستخدمة بملفات NOVA', icon: 'thispc' },
+    { page: 'network', en: 'Network', ar: 'الشبكة', desc: 'حالة الاتصال وسرعته', icon: 'browser' },
+    { page: 'bluetooth', en: 'Bluetooth', ar: 'البلوتوث', desc: 'توفر البلوتوث', icon: 'media' },
+    { page: 'accounts', en: 'Accounts', ar: 'الحسابات', desc: 'المستخدم المحلي وشاشة القفل', icon: 'users' },
+    { page: 'privacy', en: 'Privacy', ar: 'الخصوصية', desc: 'اللي NOVA بيخزنه على الجهاز ده', icon: 'settings' },
+    { page: 'about', en: 'About', ar: 'حول', desc: 'الإصدار ومعلومات الجهاز', icon: 'settings' }
   ];
   const TOOLS = [
-    { id: 'taskmgr', en: 'Task Manager', ar: 'إدارة المهام', desc: 'Open windows and shell services' },
-    { id: 'control', en: 'Control Panel', ar: 'لوحة التحكم', desc: 'Classic settings panel' },
-    { id: 'terminal', en: 'Terminal', ar: 'الطرفية', desc: 'Command line' },
-    { id: 'powershell', en: 'PowerShell', ar: 'باور شل', desc: 'PowerShell console' },
-    { id: 'cmd', en: 'Command Prompt', ar: 'موجه الأوامر', desc: 'Classic command prompt' },
-    { id: 'settings', en: 'Settings', ar: 'الإعدادات', desc: 'System settings' }
+    { id: 'taskmgr', en: 'Task Manager', ar: 'إدارة المهام', desc: 'الشبابيك المفتوحة وخدمات النظام' },
+    { id: 'control', en: 'Control Panel', ar: 'لوحة التحكم', desc: 'لوحة إعدادات كلاسيكية' },
+    { id: 'terminal', en: 'Terminal', ar: 'الطرفية', desc: 'سطر أوامر' },
+    { id: 'powershell', en: 'PowerShell', ar: 'باور شل', desc: 'كونسول PowerShell' },
+    { id: 'cmd', en: 'موجه الأوامر', ar: 'موجه الأوامر', desc: 'موجه أوامر كلاسيكي' },
+    { id: 'settings', en: 'Settings', ar: 'الإعدادات', desc: 'إعدادات النظام' }
   ];
   const COMMANDS = [
     { id: 'lock', en: 'Lock the desktop', ar: 'قفل سطح المكتب', desc: 'Command', icon: 'power', run: () => lockNow() },
@@ -324,6 +324,9 @@
     });
   }
 
+  const CAT_AR = { 'Applications': 'تطبيقات', 'Files': 'ملفات', 'Settings': 'إعدادات', 'System tools': 'أدوات النظام', 'Commands': 'أوامر', 'Web': 'ويب', 'Recent searches': 'بحث حديث', 'Pinned': 'مثبتة' };
+  const trCat = c => CAT_AR[c] || c;
+
   function render(groups) {
     rows = [];
     if (!groups.length) {
@@ -345,7 +348,7 @@
           + '<span class="ns-ic">' + icon(item.icon) + '</span>'
           + '<span class="ns-txt"><span class="ns-name">' + (item.type === 'file' || !item.nameAr ? highlight(item.name, lastQuery) : esc(title)) + '</span>'
           + '<span class="ns-desc">' + highlight(sub, lastQuery) + '</span></span>'
-          + '<span class="ns-cat">' + esc(item.cat) + '</span></button>';
+          + '<span class="ns-cat">' + esc(trCat(item.cat)) + '</span></button>';
       });
     });
     bodyEl.innerHTML = html;

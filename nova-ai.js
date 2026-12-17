@@ -428,7 +428,7 @@
     try { if (typeof ICONS !== 'undefined') ICONS.ai = { svg: aiIcon }; } catch (e) {}
     Apps.ai = {
       name: 'NOVA AI', icon: 'ai', size: [880, 640],
-      kw: 'ai chat assistant ask nova gemini model copilot',
+      kw: 'مساعد ذكي: اسأل NOVA عن أي حاجة',
       mount
     };
     try {
