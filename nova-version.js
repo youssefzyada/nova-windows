@@ -9,6 +9,8 @@
 (() => {
   'use strict';
   const RUNNING = document.documentElement.getAttribute('data-nova-version') || '';
+  /* the tab always names the build it is really running, never a stale hard-coded title */
+  if (RUNNING) { try { document.title = 'NOVA v' + RUNNING; } catch (e) {} }
   const GUARD = 'nova.version.reload';
   const check = async () => {
     try {

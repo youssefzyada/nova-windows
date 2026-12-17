@@ -131,7 +131,7 @@
     body.innerHTML = ''
       + '<div class="na">'
       + '  <div class="na-top"><span class="na-title">NOVA AI</span><span class="na-model">gemini · via NOVA</span>'
-      + '    <span class="na-spacer"></span><button class="na-speak" id="naSpeak" type="button" title="اقرأ الإجابة بصوت">🔊</button><button class="na-sync" id="naSync" type="button" title="مزامنة بين أجهزتك">مزامنة</button><button class="na-page" id="naPage" type="button" title="لخّص أو ترجم صفحة">الصفحة</button><button class="na-mem" id="naMem" type="button" title="ذاكرة NOVA">الذاكرة <b id="naMemN">0</b></button><button class="na-new" type="button">محادثة جديدة</button></div>'
+      + '    <span class="na-spacer"></span><button class="na-speak" id="naSpeak" type="button" title="اقرأ الإجابة بصوت">🔊</button><button class="na-sync" id="naSync" type="button" title="مزامنة بين أجهزتك">مزامنة</button><button class="na-page" id="naPage" type="button" title="لخّص أو ترجم صفحة">الصفحة</button><button class="na-mem" id="naMem" type="button" title="ذاكرة NOVA">الذاكرة <b id="naMemN">' + loadMem().length + '</b></button><button class="na-new" type="button">محادثة جديدة</button></div>'
       + '  <div class="na-log" id="naLog"></div>'
       + '  <div class="na-mempanel" id="naMemPanel"></div>'
       + '  <div class="na-attached" id="naAttached" hidden><img alt=""><span class="na-attname"></span><button type="button" class="na-attx" aria-label="شيل الصورة">✕</button></div>'
@@ -196,6 +196,7 @@
       });
       srcs = [];
       log.scrollTop = log.scrollHeight;
+      paintMemBadge();
     };
 
     const showError = msg => {
@@ -350,8 +351,8 @@
     send.onclick = sendNow;
     function paintMemBadge() {
       const n = loadMem().length;
-      const b = body.querySelector('#naMemN');
-      if (b) b.textContent = String(n);
+      /* paint every badge on the page: the app can be mounted in more than one place */
+      document.querySelectorAll('#naMemN').forEach(b => { b.textContent = String(n); });
     }
     function paintMemPanel() {
       const p = body.querySelector('.na-mempanel');
@@ -361,7 +362,7 @@
         + (list.length
           ? '<div class="na-mp-list">' + list.map((m, i) => '<div class="na-mp-row"><span>' + esc(m.text) + '</span><button type="button" data-mi="' + i + '">✕</button></div>').join('') + '</div>'
             + '<button class="na-mp-clear" type="button">امسح الكل</button>'
-          : '<div class="na-mp-empty">لسه فاضي. اكتب مثلاً «اسمي يوسف» أو «افتكر إن بحب القهوة السادة» وهو هيفضل فاكرها.</div>');
+          : '<div class="na-mp-empty"><b>الذاكرة فاضية على الجهاز ده.</b><br>لو عندك ذاكرة محفوظة على جهاز تاني، دوس «مزامنة» فوق ونزّل بكود الجهاز التاني.<br>أو اكتب هنا في الشات «اسمي يوسف» أو «افتكر إن بحب القهوة السادة» وهو هيفضل فاكرها.</div>');
       p.querySelectorAll('[data-mi]').forEach(b => b.onclick = () => {
         const l = loadMem(); l.splice(+b.dataset.mi, 1); saveMem(l); paintMemPanel(); paintMemBadge();
       });
