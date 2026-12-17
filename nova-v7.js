@@ -54,7 +54,7 @@
 
   /* The apps that live on the v7 grid. Anything in Apps that is not listed here still shows. */
   const FIRST = ['ai', 'browser', 'files', 'downloads', 'explorer', 'notepad', 'calc', 'settings', 'photos', 'paint', 'clock', 'weather', 'terminal', 'store', 'taskmgr', 'media'];
-  const DOCK = ['ai', 'browser', 'files', 'settings'];
+  const DOCK = ['ai', 'browser', 'explorer', 'settings'];
   const PER_PAGE = 16;
 
   let root = null, homebar = null, current = null;
