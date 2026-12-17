@@ -6,8 +6,15 @@
 #novaPhone{ display:none }
 
 @media (max-width: 900px){
-  #screen > .desktop, #screen > .taskbar, #rotateGate, #novaAiFab,
+  #screen > .taskbar, #rotateGate, #novaAiFab,
   #screen > .lock-screen, #screen > .power-screen, #screen > .boot-screen, #lockScreen, .lock-screen{ display:none !important }
+  /* windows live inside #desktop, so keep the layer and hide only its chrome */
+  #screen > #desktop{ background:none !important }
+  #screen > #desktop .desktop-icons, #screen > #desktop .widgets-panel, #screen > #desktop .wallpaper{ display:none !important }
+  #screen > #desktop .windows-layer .win{ pointer-events:auto }
+  /* the phone home screen steps aside while an app is open */
+  #novaPhone{ transition:opacity .18s ease }
+  #novaPhone.app-open{ opacity:0; pointer-events:none }
 
   #novaPhone{
     display:flex; flex-direction:column; position:fixed; inset:0; z-index:9200;
