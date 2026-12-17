@@ -1,0 +1,46 @@
+/* v27.20 — NOVA AI chat surface */
+.na{ display:flex; flex-direction:column; height:100%; min-height:0; background:linear-gradient(180deg,#0b1220,#070d1b); color:#eaf0fb }
+.na-top{ display:flex; align-items:center; gap:10px; padding:10px 14px; border-bottom:1px solid rgba(120,185,255,.14) }
+.na-title{ font-size:13.5px; font-weight:600; letter-spacing:.2px }
+.na-model{ font-size:10.5px; color:#8fa4c4; border:1px solid rgba(120,185,255,.22); border-radius:999px; padding:2px 8px }
+.na-spacer{ flex:1 }
+.na-new{ border:1px solid rgba(120,185,255,.25); background:rgba(58,130,255,.12); color:#dce8ff; border-radius:9px;
+  padding:6px 10px; font:inherit; font-size:11.5px; cursor:pointer; touch-action:manipulation }
+.na-new:hover{ background:rgba(58,130,255,.22) }
+.na-log{ flex:1 1 auto; overflow-y:auto; -webkit-overflow-scrolling:touch; padding:16px 14px 8px; display:flex; flex-direction:column; gap:12px }
+.na-msg{ display:flex; gap:9px; align-items:flex-start; max-width:100% }
+.na-msg.me{ flex-direction:row-reverse }
+.na-av{ flex:0 0 auto; width:26px; height:26px; border-radius:8px; display:grid; place-items:center; font-size:11px; font-weight:700 }
+.na-msg.ai .na-av{ background:linear-gradient(140deg,#2f6bff,#7aa2ff); color:#fff }
+.na-msg.me .na-av{ background:rgba(255,255,255,.1); color:#cfe0ff }
+.na-bub{ max-width:min(78%,640px); padding:9px 12px; border-radius:12px; font-size:13px; line-height:1.6; white-space:pre-wrap; word-wrap:break-word }
+.na-msg.ai .na-bub{ background:rgba(20,32,56,.9); border:1px solid rgba(120,185,255,.16) }
+.na-msg.me .na-bub{ background:linear-gradient(180deg,#2f6bff,#2554cc); color:#fff }
+.na-bub code{ font-family:ui-monospace,Menlo,Consolas,monospace; font-size:12px; background:rgba(255,255,255,.08); padding:1px 5px; border-radius:5px }
+.na-time{ font-size:9.5px; color:#6f83a2; margin-top:4px }
+.na-dots span{ display:inline-block; width:5px; height:5px; margin-right:3px; border-radius:50%; background:#7aa2ff; animation:naDot 1.1s infinite }
+.na-dots span:nth-child(2){ animation-delay:.15s } .na-dots span:nth-child(3){ animation-delay:.3s }
+@keyframes naDot{ 0%,60%,100%{ opacity:.25; transform:translateY(0) } 30%{ opacity:1; transform:translateY(-3px) } }
+.na-err{ margin:0 14px 8px; padding:8px 11px; border-radius:10px; font-size:11.5px; color:#ffd9d9;
+  background:rgba(180,40,40,.18); border:1px solid rgba(255,120,120,.35) }
+.na-empty{ margin:auto; text-align:center; color:#8fa4c4; font-size:12.5px; line-height:1.7; max-width:420px; padding:20px }
+.na-empty b{ color:#eaf0fb; display:block; font-size:15px; margin-bottom:6px }
+.na-chips{ display:flex; flex-wrap:wrap; gap:7px; justify-content:center; margin-top:14px }
+.na-chip{ border:1px solid rgba(120,185,255,.25); background:rgba(58,130,255,.1); color:#dce8ff; border-radius:999px;
+  padding:6px 11px; font:inherit; font-size:11.5px; cursor:pointer; touch-action:manipulation }
+.na-chip:hover{ background:rgba(58,130,255,.2) }
+.na-compose{ flex:0 0 auto; display:flex; gap:8px; align-items:flex-end; padding:10px 12px calc(10px + var(--safe-b,0px));
+  border-top:1px solid rgba(120,185,255,.14); background:rgba(9,16,30,.9) }
+.na-in{ flex:1 1 auto; min-height:38px; max-height:132px; resize:none; border-radius:11px; padding:9px 11px;
+  background:rgba(255,255,255,.05); border:1px solid rgba(120,185,255,.2); color:#eaf0fb; font:inherit; font-size:13px;
+  line-height:1.5; outline:none; touch-action:manipulation; -webkit-user-select:text; user-select:text }
+.na-in:focus{ border-color:rgba(120,185,255,.5) }
+.na-send{ flex:0 0 auto; width:40px; height:38px; border-radius:11px; border:0; cursor:pointer;
+  background:linear-gradient(180deg,#3a7bff,#2f5fe0); color:#fff; display:grid; place-items:center; touch-action:manipulation }
+.na-send[disabled]{ opacity:.45; cursor:default }
+.na-send svg{ width:16px; height:16px; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round }
+@media (orientation:portrait) and (max-width:900px){
+  .na-bub{ max-width:86% }
+  .na-in{ font-size:16px }
+  .na-top{ padding:8px 10px }
+}
