@@ -49,7 +49,7 @@ function askText(opts) {
 
 /* ================= File Explorer ================= */
 Apps.explorer = {
-  name: 'File Explorer', icon: 'explorer', size: [900, 580], kw: 'files folders documents this pc',
+  name: 'File Explorer', nameAr: 'الملفات', icon: 'explorer', size: [900, 580], kw: 'files folders documents this pc',
   mount(body, win, opts = {}) {
     let path = opts.path || '/';
     body.innerHTML = `<div class="ex">
@@ -143,7 +143,7 @@ Apps.explorer = {
 
 /* ================= Notepad ================= */
 Apps.notepad = {
-  name: 'Notepad', icon: 'notepad', size: [720, 520], kw: 'text editor write notes',
+  name: 'Notepad', nameAr: 'المفكرة', icon: 'notepad', size: [720, 520], kw: 'text editor write notes',
   mount(body, win, opts = {}) {
     let path = opts.path || null;
     let dirty = false;
@@ -227,7 +227,7 @@ Apps.notepad = {
 
 /* ================= Calculator ================= */
 Apps.calc = {
-  name: 'Calculator', icon: 'calc', size: [330, 500], kw: 'math numbers', single: true,
+  name: 'Calculator', nameAr: 'الحاسبة', icon: 'calc', size: [330, 500], kw: 'math numbers', single: true,
   mount(body, win) {
     let cur = '0', prev = null, op = null, fresh = true, expr = '';
     body.innerHTML = `<div class="calc">
@@ -306,7 +306,7 @@ Apps.calc = {
 
 /* ================= Settings ================= */
 Apps.settings = {
-  name: 'Settings', icon: 'settings', size: [860, 600], kw: 'personalize wallpaper theme system about', single: true,
+  name: 'Settings', nameAr: 'الإعدادات', icon: 'settings', size: [860, 600], kw: 'personalize wallpaper theme system about', single: true,
   mount(body, win, opts = {}) {
     let page = opts.page || 'system';
     body.innerHTML = `<div class="set">
@@ -444,7 +444,7 @@ Apps.settings = {
 
 /* ================= Browser ================= */
 Apps.browser = {
-  name: 'Browser', icon: 'browser', size: [1000, 660], kw: 'internet web edge chrome surf',
+  name: 'Browser', nameAr: 'المتصفح', icon: 'browser', size: [1000, 660], kw: 'internet web edge chrome surf',
   mount(body, win) {
     const tabs = [{ id: 1, title: 'New tab', url: '' }];
     let active = 1;
@@ -531,7 +531,7 @@ Apps.browser = {
 
 /* ================= Terminal ================= */
 Apps.terminal = {
-  name: 'Terminal', icon: 'terminal', size: [760, 480], kw: 'command shell console powershell',
+  name: 'Terminal', nameAr: 'الطرفية', icon: 'terminal', size: [760, 480], kw: 'command shell console powershell',
   mount(body, win, opts = {}) {
     let cwd = opts.cwd || '/';
     const hist = []; let hi = -1;
@@ -647,6 +647,6 @@ Apps.terminal = {
 
 /* ================= This PC (Explorer shortcut) ================= */
 Apps.thispc = {
-  name: 'This PC', icon: 'thispc', size: [900, 580], kw: 'computer files drives',
+  name: 'This PC', nameAr: 'الكمبيوتر', icon: 'thispc', size: [900, 580], kw: 'computer files drives',
   mount(body, win, opts = {}) { Apps.explorer.mount(body, win, Object.assign({ path: '/' }, opts)); }
 };

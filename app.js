@@ -200,7 +200,7 @@ const WM = {
     const x = narrow ? 0 : Math.max(8, Math.round((a.w - w) / 2) + n * 18 - 45);
     const y = narrow ? 0 : Math.max(8, Math.round((a.h - h) / 2) + n * 18 - 45);
     const win = {
-      id: 'w' + (++this.seq), appId, title: opts.title || app.name,
+      id: 'w' + (++this.seq), appId, title: opts.title || app.nameAr || app.name,
       rect: { x, y, w, h }, max: narrow, min: false, el: null, body: null, onClose: null
     };
     const el = document.createElement('div');
