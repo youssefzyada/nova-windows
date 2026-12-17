@@ -1513,3 +1513,7 @@ body.statusbar-dark .memos{background:#101014;}
 #novaPhone.app-open{background:transparent;pointer-events:none}
 #novaPhone.app-open .home,#novaPhone.app-open .statusbar{opacity:0;pointer-events:none;transition:opacity .18s ease}
 #novaPhone.app-open .homebar{pointer-events:auto;display:block}
+
+#novaPhone.app-open .screen{background:transparent}
+#novaPhone.app-open .wallpaper{opacity:0;transition:opacity .18s ease}
+#novaPhone.app-open .homebar{background:rgba(255,255,255,.92)}
