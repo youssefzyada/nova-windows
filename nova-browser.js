@@ -429,6 +429,22 @@
       });
       document.addEventListener('pointerdown', e => { if (!sugEl.contains(e.target) && e.target !== urlIn) sugEl.classList.remove('open'); });
 
+      /* v27.25 - on touch, a tap must always be able to type again.
+         iOS leaves a field focused-but-dead if focus or the caret is moved for it. */
+      const reviveUrl = () => {
+        if (urlIn.disabled) urlIn.disabled = false;
+        if (urlIn.readOnly) urlIn.readOnly = false;
+        urlIn.removeAttribute('disabled');
+        urlIn.removeAttribute('readonly');
+        urlIn.style.pointerEvents = 'auto';
+        if (document.activeElement !== urlIn) { try { urlIn.focus(); } catch (e) {} }
+      };
+      urlIn.addEventListener('pointerup', reviveUrl);
+      urlIn.addEventListener('touchend', reviveUrl, { passive: true });
+      urlIn.addEventListener('click', reviveUrl);
+      const omni = urlIn.closest('.nb-omni');
+      if (omni) omni.addEventListener('pointerup', e => { if (e.target !== urlIn) reviveUrl(); });
+
       /* ---------- toolbar wiring ---------- */
       const act = {
         back, fwd, reload,

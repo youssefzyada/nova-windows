@@ -81,19 +81,41 @@
       log.querySelectorAll('.na-chip').forEach(c => c.onclick = () => { input.value = c.textContent; sendNow(); });
     };
 
+    const pickSources = j => {
+      const raw = (j && (j.sources || j.citations || j.results || j.searchResults)) || [];
+      const list = Array.isArray(raw) ? raw : (Array.isArray(raw.items) ? raw.items : []);
+      return list.map(x => ({
+        title: String((x && (x.title || x.name || x.heading)) || '').slice(0, 120),
+        url: String((x && (x.url || x.link)) || '')
+      })).filter(x => x.url).slice(0, 6);
+    };
+
     const bubble = (role, text, ts, img) => {
       const el = document.createElement('div');
       el.className = 'na-msg ' + (role === 'user' ? 'me' : 'ai');
       const pic = img ? '<img class="na-shot" src="' + img + '" alt="attached image">' : '';
+      let srcLine = '';
+      if (role !== 'user' && srcs.length) {
+        srcLine = '<div class="na-src">Sources: ' + srcs.map((s2, i) =>
+          '<a href="' + esc(s2.url) + '" target="_blank" rel="noopener">' + esc(s2.title || ('source ' + (i + 1))) + '</a>'
+        ).join(' · ') + '</div>';
+        srcs = [];
+      }
       el.innerHTML = '<div class="na-av">' + (role === 'user' ? 'Y' : 'N') + '</div>'
-        + '<div>' + pic + '<div class="na-bub">' + fmt(text) + '</div><div class="na-time">' + clock(ts || Date.now()) + '</div></div>';
+        + '<div>' + pic + '<div class="na-bub">' + fmt(text) + '</div>' + srcLine
+        + '<div class="na-time">' + clock(ts || Date.now()) + '</div></div>';
       return el;
     };
 
+    let srcs = [];
     const render = () => {
       if (!history.length) { empty(); return; }
       log.innerHTML = '';
-      history.forEach(m => log.appendChild(bubble(m.role === 'user' ? 'user' : 'assistant', m.content, m.ts, m.img)));
+      history.forEach(m => {
+        srcs = Array.isArray(m.sources) ? m.sources : [];
+        log.appendChild(bubble(m.role === 'user' ? 'user' : 'assistant', m.content, m.ts, m.img));
+      });
+      srcs = [];
       log.scrollTop = log.scrollHeight;
     };
 
@@ -157,7 +179,8 @@
 
       const payload = {
         messages: history.map(m => ({ role: m.role, content: m.content })),
-        system: SYSTEM
+        system: SYSTEM,
+        grounded: true          /* Worker runs the search and passes the results as context */
       };
 
       if (pic) {
@@ -198,7 +221,7 @@
           throw new Error(r.status === 429 ? 'NOVA AI is busy right now (rate limit). Try again in a minute.'
             : (j.error || ('NOVA AI could not answer (HTTP ' + r.status + ').')));
         }
-        history.push({ role: 'assistant', content: j.reply, ts: Date.now() });
+        history.push({ role: 'assistant', content: j.reply, ts: Date.now(), sources: pickSources(j) });
         save(history);
         thinking.remove();
         render();
