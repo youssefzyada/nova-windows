@@ -1504,3 +1504,8 @@ body.statusbar-dark .memos{background:#101014;}
   #novaPhone .homebar{display:none}
   #novaPhone.app-open .homebar{display:block}
 }
+
+#novaPhone .appicon__img svg{fill:none;stroke:#fff;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+#novaPhone .appicon__img svg path[d^="M12 3l1.9"],#novaPhone .appicon__img svg path[d^="M18.5 15.5"]{fill:#fff;stroke:none}
+#novaPhone .appicon__img svg circle[fill]{fill:#fff}
+#novaPhone .widget{cursor:pointer;font-family:inherit;border:0}

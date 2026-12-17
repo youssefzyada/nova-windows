@@ -146,6 +146,25 @@
     document.body.appendChild(root);
 
     const pageEls = Array.from(root.querySelectorAll('.home__grid'));
+
+    /* v7's home widgets sit above the first page of icons */
+    const widgets = document.createElement('div');
+    widgets.className = 'home__widgets';
+    widgets.innerHTML = ''
+      + '<button class="widget" type="button" data-widget="ai">'
+      + '  <span class="widget__head">مكالمات</span>'
+      + '  <span class="widget__title">أهلاً يا يوسف</span>'
+      + '  <span class="widget__sub">NOVA AI معاك على طول — اسأل، اتكلم، أو ابعت صورة.</span>'
+      + '</button>'
+      + '<button class="widget widget--music" type="button">'
+      + '  <span class="widget__top"><span class="widget__art"></span>'
+      + '    <span data-p="play"><svg viewBox="0 0 24 24"><path d="M8 5l12 7-12 7z"/></svg></span></span>'
+      + '  <span class="widget__meta"><b>Midnight Drive</b><span>Neon Cairo</span></span>'
+      + '</button>';
+    const firstPage = root.querySelector('.home__page');
+    if (firstPage) firstPage.insertBefore(widgets, pageEls[0]);
+    const aiW = widgets.querySelector('[data-widget=ai]');
+    if (aiW) { aiW.addEventListener('click', () => openApp('ai')); }
     order.forEach((id, i) => {
       const pi = Math.floor(i / PER_PAGE);
       const el = iconEl(id);
