@@ -8,7 +8,7 @@
   if (window.NOVA_AI) return;
 
   const ENDPOINT = 'https://flat-moon-35a6.youssefzyada4292.workers.dev/chat';
-  const CLIENT = 'nova-windows-v27.30';
+  const CLIENT = 'nova-windows-v27.31';
   const STORE = 'nova.ai.chat';
   const STT = 'https://flat-moon-35a6.youssefzyada4292.workers.dev/stt';
   const TTS = 'https://flat-moon-35a6.youssefzyada4292.workers.dev/tts';

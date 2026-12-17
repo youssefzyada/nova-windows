@@ -249,7 +249,7 @@
   const register = () => {
     if (typeof Apps === 'undefined') { setTimeout(register, 200); return; }
     try { if (typeof ICONS !== 'undefined' && !ICONS.files) ICONS.files = { svg: fileIcon }; } catch (e) {}
-    Apps.files = { name: 'Files', nameAr: 'الملفات', icon: 'files', size: [940, 640], kw: 'files documents photos storage manager folder upload download', mount };
+    Apps.files = { name: 'الملفات', nameAr: 'الملفات', icon: 'files', size: [940, 640], kw: 'files documents photos storage manager folder upload download', mount };
 
     window.NOVA_FILES = {
       async save(blob, name, dir) {
