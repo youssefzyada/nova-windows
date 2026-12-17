@@ -66,7 +66,15 @@
       if (m === 'ENDPOINT_MISSING') out('خدمة لخّص/ترجم الصفحة لسه مش مفعّلة على السيرفر. الكود جاهز ومحتاج النشر على Worker.', 'bad');
       else if (m === 'EMPTY') out('السيرفر رجع صفحة فاضية. جرّب عنوان تاني.', 'bad');
       else if (/blocked|403|401|captcha/i.test(m)) out('الموقع رفض إن السيرفر يقرا الصفحة دي. جرّب موقع تاني، أو افتح الصفحة في المتصفح الحقيقي.', 'bad');
-      else if (/Failed to fetch/i.test(m)) out('مش قادر أوصل للسيرفر. اتأكد من النت.', 'bad');
+      else if (/Failed to fetch|NetworkError|load failed/i.test(m)) {
+        /* the Worker answers with CORS headers only on routes it knows; a bare 404 looks like a network error,
+           so ask the Worker itself whether it is reachable before blaming the connection */
+        let reachable = false;
+        try { await fetch(WORKER + '/chat', { method: 'OPTIONS', mode: 'cors' }); reachable = true; } catch (e2) { reachable = false; }
+        out(reachable
+          ? 'خدمة لخّص/ترجم الصفحة لسه مش مفعّلة على السيرفر. الكود جاهز ومحتاج النشر على Worker.'
+          : 'مش قادر أوصل للسيرفر. اتأكد من النت.', 'bad');
+      }
       else out('مقدرتش ألخّص الصفحة: ' + esc(m), 'bad');
     } finally {
       panel.querySelectorAll('.npp-go').forEach(b => b.disabled = false);
