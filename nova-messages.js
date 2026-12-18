@@ -10,7 +10,7 @@
   if (typeof Apps === 'undefined') { setTimeout(boot, 200); return; }
   if (Apps.messages && Apps.messages.__novaChat) return;
 
-  const CLIENT = 'nova-windows-v27.73';
+  const CLIENT = 'nova-windows-v27.74';
   const BASE = 'https://flat-moon-35a6.youssefzyada4292.workers.dev';
   const R = { register: '/msg/register', send: '/msg/send', inbox: '/msg/inbox', thread: '/msg/thread', lookup: '/msg/lookup' };
   const ME_KEY = 'nova.chat.me';
@@ -36,11 +36,15 @@
     try { j = await r.json(); } catch (e) {}
     if (!r.ok) {
       const err = new Error('http_' + r.status);
-      const why = (j && j.error) || '';
-      err.code = (r.status === 404 || r.status === 405 || r.status === 501) ? 'not_wired'
+      const why = String((j && j.error) || '');
+      err.code = /no_such_user/.test(why) ? 'no_user'
+        : /invalid_recipient/.test(why) ? 'bad_recipient'
+        : /username_taken/.test(why) ? 'taken'
+        : /unauthorized|bad_token/.test(why) ? 'auth'
+        : /invalid_username/.test(why) ? 'bad_input'
         : (r.status === 401 ? 'auth'
         : (r.status === 409 ? 'taken'
-        : (/taken|exists/i.test(why) ? 'taken'
+        : ((r.status === 404 || r.status === 405 || r.status === 501) && !why ? 'not_wired'
         : (r.status === 400 ? 'bad_input' : 'server'))));
       err.body = j;
       throw err;
@@ -60,7 +64,8 @@
     bad_input: 'الاسم لازم يكون من 3 لـ 20 حرف: حروف إنجليزي صغيرة أو أرقام أو _.',
     server: 'السيرفر رد بحاجة مش مفهومة. جرّب تاني.',
     empty: 'اكتب الرسالة الأول.',
-    no_user: 'اكتب اسم المستخدم اللي هتبعتله.'
+    no_user: 'مفيش مستخدم بالاسم ده. راجع الاسم بالظبط زي ما صاحبه سجّله — مش ببعت لحد تاني.',
+    no_input: 'اكتب اسم المستخدم اللي هتبعتله.'
   };
 
   Apps.messages = {
@@ -155,7 +160,7 @@
         const to = main.querySelector('#chTo');
         main.querySelector('#chOpen').onclick = () => {
           const u = (to.value || '').trim().toLowerCase();
-          if (!u) { out(MSG.no_user, 'warn'); return; }
+          if (!u) { out(MSG.no_input, 'warn'); return; }
           peer = u; render();
         };
         const ta = main.querySelector('#chText');
@@ -164,8 +169,11 @@
           const text = (ta.value || '').trim();
           if (!text) { out(MSG.empty, 'warn'); return; }
           if (!peer) { out('اختار محادثة الأول.', 'warn'); return; }
-          sendBtn.disabled = true; out('بيبعت…');
+          sendBtn.disabled = true; out('بيتأكد من الاسم…');
           try {
+            const look = await call(R.lookup + '?username=' + encodeURIComponent(peer));
+            if (look && look.exists === false) { out(MSG.no_user, 'warn'); foot.dataset.code = 'no_user'; sendBtn.disabled = false; return; }
+            out('بيبعت…');
             const j = await call(R.send, { method: 'POST', body: { token: account.token, to: peer, text: text } });
             const c2 = cache();
             c2[peer] = c2[peer] || { msgs: [] };
