@@ -1,131 +1,245 @@
 /* ============================================================
-   NOVA v27.66 — الرسائل (Messages composer)
-   Apple does not let any app send iMessage. So this app never sends.
-   It writes the message and hands it to the phone's own Messages app
-   through the sms: handoff, where the person presses send themselves.
-   On a computer there is no such handoff, so it copies the text and
-   says so instead of pretending anything was sent.
+   NOVA v27.73 — رسايل (in-NOVA messages)
+   A real messenger between NOVA accounts: pick a username once,
+   then send to any other username from the phone site or the
+   desktop site. Messages live on the NOVA Worker, not in this page.
+   This is not SMS and not iMessage: it only reaches NOVA accounts.
    ============================================================ */
 (function boot() {
   'use strict';
   if (typeof Apps === 'undefined') { setTimeout(boot, 200); return; }
-  if (Apps.messages) return;
+  if (Apps.messages && Apps.messages.__novaChat) return;
 
-  const KEY = 'nova.messages';
-  const MY_NUMBER = '+201113325085';
-  const shell = () => (document.documentElement.getAttribute('data-shell') || '');
-  const onPhone = () => shell() === 'phone' || (typeof NARROW === 'function' ? NARROW() : false);
+  const CLIENT = 'nova-windows-v27.73';
+  const BASE = 'https://flat-moon-35a6.youssefzyada4292.workers.dev';
+  const R = { register: '/msg/register', send: '/msg/send', inbox: '/msg/inbox', thread: '/msg/thread', lookup: '/msg/lookup' };
+  const ME_KEY = 'nova.chat.me';
+  const CACHE_KEY = 'nova.chat.cache';
+  const POLL_MS = 5000;
 
-  const load = () => {
+  const me = () => { try { const v = JSON.parse(localStorage.getItem(ME_KEY) || 'null'); return v && v.token && v.username ? v : null; } catch (e) { return null; } };
+  const setMe = v => { try { v ? localStorage.setItem(ME_KEY, JSON.stringify(v)) : localStorage.removeItem(ME_KEY); } catch (e) {} };
+  const cache = () => { try { return JSON.parse(localStorage.getItem(CACHE_KEY) || '{}'); } catch (e) { return {}; } };
+  const setCache = c => { try { localStorage.setItem(CACHE_KEY, JSON.stringify(c)); } catch (e) {} };
+
+  async function call(path, opts) {
+    const o = opts || {};
+    let r;
     try {
-      const v = JSON.parse(localStorage.getItem(KEY) || '{}');
-      return { me: v.me || MY_NUMBER, to: v.to || '', draft: v.draft || '' };
-    } catch (e) { return { me: MY_NUMBER, to: '', draft: '' }; }
-  };
-  const save = v => { try { localStorage.setItem(KEY, JSON.stringify(v)); } catch (e) {} };
-
-  const digits = s => String(s || '').replace(/[^\d+]/g, '').replace(/(?!^)\+/g, '');
-
-  /* the exact URL the phone's Messages app receives */
-  const handoff = (to, text) => 'sms:' + digits(to) + '&body=' + encodeURIComponent(String(text || ''));
-
-  function copy(text) {
-    try {
-      if (navigator.clipboard && navigator.clipboard.writeText) return navigator.clipboard.writeText(text);
-    } catch (e) {}
-    return new Promise((res, rej) => {
-      try {
-        const ta = document.createElement('textarea');
-        ta.value = text;
-        ta.style.cssText = 'position:fixed;left:-9999px;top:0';
-        document.body.appendChild(ta);
-        ta.select();
-        const ok = document.execCommand('copy');
-        ta.remove();
-        ok ? res() : rej(new Error('copy failed'));
-      } catch (e) { rej(e); }
-    });
+      r = await fetch(BASE + path, {
+        method: o.method || 'GET',
+        headers: Object.assign({ 'X-NOVA-Client': CLIENT }, o.body ? { 'content-type': 'application/json' } : {}),
+        body: o.body ? JSON.stringify(o.body) : undefined
+      });
+    } catch (e) { const err = new Error('network'); err.code = 'not_wired'; throw err; }
+    let j = null;
+    try { j = await r.json(); } catch (e) {}
+    if (!r.ok) {
+      const err = new Error('http_' + r.status);
+      const why = (j && j.error) || '';
+      err.code = (r.status === 404 || r.status === 405 || r.status === 501) ? 'not_wired'
+        : (r.status === 401 ? 'auth'
+        : (r.status === 409 ? 'taken'
+        : (/taken|exists/i.test(why) ? 'taken'
+        : (r.status === 400 ? 'bad_input' : 'server'))));
+      err.body = j;
+      throw err;
+    }
+    return j || {};
   }
 
-  Apps.messages = {
-    name: 'Messages', nameAr: 'الرسائل', icon: 'messages', size: [470, 640],
-    kw: 'imessage messages sms text رسائل رسالة مسج',
+  const fmt = ts => {
+    try { return new Date(ts).toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' }); } catch (e) { return ''; }
+  };
+  const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
-    mount(body, win) {
-      const st = load();
-      const phone = onPhone();
-      body.innerHTML = `
-        <div class="msg">
-          <div class="msg-note">
-            <b>التطبيق ده مش بيبعت رسائل.</b>
-            ${phone
-              ? 'بتكتب الرسالة هنا، ولما تدوس الزرار بيفتح تطبيق الرسائل بتاع التلفون والرسالة والمستلم جاهزين — الإرسال بضغطة منك هناك.'
-              : 'الكمبيوتر مفيش فيه تطبيق رسائل، فالزرار بينسخ الرسالة وانت تلصقها في تليفونك وتبعت من هناك.'}
-          </div>
-          <label class="msg-lbl" for="msgMe">رقمي (الخط)</label>
-          <input class="msg-in" id="msgMe" type="tel" dir="ltr" value="${st.me}">
-          <label class="msg-lbl" for="msgTo">إلى</label>
-          <input class="msg-in" id="msgTo" type="tel" dir="ltr" placeholder="+20…" value="${st.to}">
-          <label class="msg-lbl" for="msgBody">الرسالة</label>
-          <textarea class="msg-in msg-area" id="msgBody" rows="4" placeholder="اكتب رسالتك هنا">${st.draft}</textarea>
-          <div class="msg-actions">
-            <button class="btn msg-go" id="msgGo" type="button">${phone ? 'افتح في الرسائل' : 'انسخ الرسالة'}</button>
-            ${phone ? '<button class="btn ghost" id="msgCopy" type="button">انسخ الرسالة</button>' : ''}
-          </div>
-          <div class="msg-out" id="msgOut" role="status" aria-live="polite"></div>
-        </div>`;
-
-      const me = body.querySelector('#msgMe');
-      const to = body.querySelector('#msgTo');
-      const text = body.querySelector('#msgBody');
-      const go = body.querySelector('#msgGo');
-      const cp = body.querySelector('#msgCopy');
-      const out = body.querySelector('#msgOut');
-
-      const persist = () => save({ me: me.value.trim(), to: to.value.trim(), draft: text.value });
-      [me, to, text].forEach(el => el.addEventListener('input', persist));
-
-      const target = () => digits(to.value.trim() || me.value.trim() || MY_NUMBER);
-      const say = (html, kind) => { out.className = 'msg-out ' + (kind || ''); out.innerHTML = html; };
-
-      const doCopy = () => {
-        const t = text.value.trim();
-        if (!t) { say('اكتب الرسالة الأول.', 'warn'); return; }
-        copy(t).then(
-          () => say('اتنسخت. الصقها في تطبيق الرسائل على تليفونك وابعت من هناك.', 'ok'),
-          () => say('مقدرتش أنسخ لوحدي. علّم على النص وانسخه بالإيد.', 'warn')
-        );
-      };
-
-      if (phone) {
-        go.addEventListener('click', () => {
-          const t = text.value.trim();
-          if (!t) { say('اكتب الرسالة الأول.', 'warn'); return; }
-          const url = handoff(target(), t);
-          out.dataset.url = url;
-          persist();
-          say('بفتح تطبيق الرسائل… لو مفتحش، الرسالة لسه هنا في الصندوق.', 'ok');
-          try { window.location.href = url; } catch (e) {
-            try { window.open(url, '_self'); } catch (e2) {}
-          }
-        });
-        if (cp) cp.addEventListener('click', doCopy);
-      } else {
-        go.addEventListener('click', doCopy);
-        out.dataset.url = handoff(target(), text.value);
-      }
-
-      /* exposed so the handoff can be checked without opening anything */
-      win.novaMessagesUrl = () => handoff(target(), text.value);
-    }
+  const MSG = {
+    not_wired: 'خدمة الرسايل لسه مش متوصلة على السيرفر، مش هينفع تبعت دلوقتي.',
+    auth: 'الجلسة باظت. سجّل الاسم تاني.',
+    taken: 'الاسم ده محجوز. جرّب اسم تاني.',
+    bad_input: 'الاسم لازم يكون من 3 لـ 20 حرف: حروف إنجليزي صغيرة أو أرقام أو _.',
+    server: 'السيرفر رد بحاجة مش مفهومة. جرّب تاني.',
+    empty: 'اكتب الرسالة الأول.',
+    no_user: 'اكتب اسم المستخدم اللي هتبعتله.'
   };
 
-  /* put the app on the desktop of a profile that already saved its icon list */
-  try {
-    if (typeof State !== 'undefined' && Array.isArray(State.desktop) && State.desktop.indexOf('messages') < 0) {
-      State.desktop.push('messages');
-      if (typeof saveState === 'function') saveState();
-      if (typeof renderDesktopIcons === 'function') renderDesktopIcons();
+  Apps.messages = {
+    name: 'Messages', nameAr: 'الرسائل', icon: 'messages', size: [760, 620],
+    kw: 'messages chat رسائل دردشة رسالة',
+    __novaChat: true,
+
+    mount(body, win) {
+      let account = me();
+      let peer = '';
+      let timer = null;
+      let lastSeen = Date.now();
+
+      body.innerHTML = '<div class="ch"><div class="ch-head"><b>رسايل NOVA</b>'
+        + '<span class="ch-sub">رسايل بين حسابات NOVA — مش SMS ولا iMessage</span>'
+        + '<span class="ch-me" id="chMe"></span></div><div class="ch-body" id="chBody"></div>'
+        + '<div class="ch-foot" id="chFoot"></div></div>';
+
+      const head = body.querySelector('#chMe');
+      const main = body.querySelector('#chBody');
+      const foot = body.querySelector('#chFoot');
+
+      const out = (text, kind) => { foot.className = 'ch-foot ' + (kind || ''); foot.textContent = text || ''; };
+
+      function signup() {
+        main.innerHTML = `
+          <div class="ch-signup">
+            <h3>اختار اسم المستخدم بتاعك</h3>
+            <p>الاسم ده هو اللي هيوصلك عليه الرسايل، ومحدش يقدر يخده غيرك. بيتعمل مرة واحدة على السيرفر.</p>
+            <div class="ch-row">
+              <input class="ch-in" id="chName" dir="ltr" placeholder="username" autocomplete="off" maxlength="20">
+              <button class="btn" id="chClaim" type="button">احجز الاسم</button>
+            </div>
+            <div class="ch-hint">حروف إنجليزي صغيرة، أرقام، أو _ — من 3 لـ 20.</div>
+          </div>`;
+        const inp = main.querySelector('#chName');
+        const btn = main.querySelector('#chClaim');
+        const claim = async () => {
+          const u = (inp.value || '').trim().toLowerCase();
+          if (!/^[a-z0-9_]{3,20}$/.test(u)) { out(MSG.bad_input, 'warn'); return; }
+          btn.disabled = true; out('بيحجز الاسم…');
+          try {
+            const j = await call(R.register, { method: 'POST', body: { username: u } });
+            if (!j.ok || !j.token) throw Object.assign(new Error('bad'), { code: 'server' });
+            account = { username: j.username || u, token: j.token };
+            setMe(account);
+            out('اتحجز. ابعت لأي اسم مستخدم على NOVA.', 'ok');
+            render();
+          } catch (e) {
+            btn.disabled = false;
+            out(MSG[e.code] || MSG.server, 'warn');
+            foot.dataset.code = e.code || 'server';
+          }
+        };
+        btn.addEventListener('click', claim);
+        inp.addEventListener('keydown', e => { if (e.key === 'Enter') claim(); });
+        try { inp.focus(); } catch (e) {}
+      }
+
+      function render() {
+        account = me();
+        if (!account) { head.textContent = ''; signup(); return; }
+        head.innerHTML = '@' + esc(account.username) + ' <button class="ch-out" id="chSignOut" type="button">خروج</button>';
+        head.querySelector('#chSignOut').onclick = () => { setMe(null); account = null; render(); };
+        const c = cache();
+        const threads = Object.keys(c).sort((a, b) => (c[b].ts || 0) - (c[a].ts || 0));
+        main.innerHTML = `
+          <div class="ch-cols">
+            <div class="ch-list">
+              <div class="ch-newrow"><input class="ch-in" id="chTo" dir="ltr" placeholder="username" autocomplete="off" maxlength="20">
+                <button class="btn ghost" id="chOpen" type="button">افتح</button></div>
+              <div id="chThreads">${threads.length ? threads.map(t => {
+                const m = c[t];
+                return `<button class="ch-t ${peer === t ? 'on' : ''}" data-t="${esc(t)}">
+                  <b>@${esc(t)}</b><span>${esc((m.last || '').slice(0, 38))}</span><i>${fmt(m.ts)}</i></button>`;
+              }).join('') : '<div class="ch-empty">لسه مفيش محادثات. اكتب اسم مستخدم فوق وابدأ.</div>'}</div>
+            </div>
+            <div class="ch-thread">
+              <div class="ch-thead" id="chThead">${peer ? '<button class="ch-out" id="chBack" type="button">رجوع</button> @' + esc(peer) : 'اختار محادثة'}</div>
+              <div class="ch-msgs" id="chMsgs"></div>
+              <div class="ch-compose">
+                <textarea class="ch-in ch-area" id="chText" rows="2" placeholder="اكتب رسالتك…"></textarea>
+                <button class="btn" id="chSend" type="button">ابعت</button>
+              </div>
+            </div>
+          </div>`;
+        const cols = main.querySelector('.ch-cols');
+        if (cols && peer) cols.classList.add('has-peer');
+        const back = main.querySelector('#chBack');
+        if (back) back.onclick = () => { peer = ''; render(); };
+        main.querySelectorAll('.ch-t').forEach(b => b.onclick = () => { peer = b.dataset.t; render(); });
+        const to = main.querySelector('#chTo');
+        main.querySelector('#chOpen').onclick = () => {
+          const u = (to.value || '').trim().toLowerCase();
+          if (!u) { out(MSG.no_user, 'warn'); return; }
+          peer = u; render();
+        };
+        const ta = main.querySelector('#chText');
+        const sendBtn = main.querySelector('#chSend');
+        const send = async () => {
+          const text = (ta.value || '').trim();
+          if (!text) { out(MSG.empty, 'warn'); return; }
+          if (!peer) { out('اختار محادثة الأول.', 'warn'); return; }
+          sendBtn.disabled = true; out('بيبعت…');
+          try {
+            const j = await call(R.send, { method: 'POST', body: { token: account.token, to: peer, text: text } });
+            const c2 = cache();
+            c2[peer] = c2[peer] || { msgs: [] };
+            c2[peer].msgs.push({ id: j.id || String(Date.now()), from: account.username, to: peer, text: text, ts: j.ts || Date.now(), state: 'sent' });
+            c2[peer].ts = j.ts || Date.now();
+            c2[peer].last = text;
+            setCache(c2);
+            ta.value = '';
+            out('اتبعتت.', 'ok');
+            render();
+          } catch (e) {
+            out(MSG[e.code] || MSG.server, 'warn');
+            foot.dataset.code = e.code || 'server';
+          }
+          sendBtn.disabled = false;
+        };
+        sendBtn.onclick = send;
+        ta.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); send(); } });
+        paintThread();
+        poll();
+      }
+
+      function paintThread() {
+        const box = main.querySelector('#chMsgs');
+        if (!box) return;
+        const c = cache();
+        const list = (peer && c[peer] && c[peer].msgs) || [];
+        box.innerHTML = list.length ? list.map(m => `
+          <div class="ch-b ${m.from === account.username ? 'me' : 'them'}">
+            <div class="ch-txt">${esc(m.text)}</div>
+            <div class="ch-meta">${fmt(m.ts)}${m.from === account.username ? ' · ' + (m.state === 'delivered' ? 'وصلت' : 'في السيرفر') : ''}</div>
+          </div>`).join('') : '<div class="ch-empty">مفيش رسايل هنا لسه.</div>';
+        box.scrollTop = box.scrollHeight;
+      }
+
+      async function poll() {
+        clearTimeout(timer);
+        if (!account) return;
+        try {
+          const j = await call(R.inbox + '?token=' + encodeURIComponent(account.token) + '&since=' + lastSeen);
+          const msgs = (j && j.messages) || [];
+          if (msgs.length) {
+            const c = cache();
+            msgs.forEach(m => {
+              const other = m.from === account.username ? m.to : m.from;
+              c[other] = c[other] || { msgs: [] };
+              if (!c[other].msgs.some(x => x.id === m.id)) c[other].msgs.push(m);
+              c[other].ts = Math.max(c[other].ts || 0, m.ts || 0);
+              c[other].last = m.text;
+              if (m.from === account.username && m.delivered) {
+                const mine = c[other].msgs.find(x => x.id === m.id);
+                if (mine) mine.state = 'delivered';
+              }
+            });
+            setCache(c);
+            lastSeen = Math.max(lastSeen, ...msgs.map(m => m.ts || 0)) + 1;
+            paintThread();
+            if (main.querySelector('#chThreads')) render();
+          }
+        } catch (e) {
+          if (e.code === 'not_wired') out(MSG.not_wired, 'warn');
+        }
+        timer = setTimeout(poll, POLL_MS);
+      }
+
+      render();
+      win.novaChat = { me: me(), setPeer: u => { peer = u; render(); }, send: () => main.querySelector('#chSend') && main.querySelector('#chSend').click(), poll };
+      window.NOVA_CHAT = {
+        me: me,
+        register: u => call(R.register, { method: 'POST', body: { username: String(u || '').toLowerCase() } }),
+        send: (t, text) => call(R.send, { method: 'POST', body: { token: (me() || {}).token, to: String(t || '').toLowerCase(), text: String(text || '') } }),
+        inbox: since => call(R.inbox + '?token=' + encodeURIComponent((me() || {}).token || '') + '&since=' + (since || 0)),
+        clear() { setMe(null); setCache({}); }
+      };
     }
-  } catch (e) {}
+  };
 })();
