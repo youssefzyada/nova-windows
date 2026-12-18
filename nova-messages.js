@@ -1,5 +1,5 @@
 /* ============================================================
-   NOVA v27.73 — رسايل (in-NOVA messages)
+   NOVA v27.77 — رسايل (in-NOVA messages)
    A real messenger between NOVA accounts: pick a username once,
    then send to any other username from the phone site or the
    desktop site. Messages live on the NOVA Worker, not in this page.
@@ -10,7 +10,7 @@
   if (typeof Apps === 'undefined') { setTimeout(boot, 200); return; }
   if (Apps.messages && Apps.messages.__novaChat) return;
 
-  const CLIENT = 'nova-windows-v27.76';
+  const CLIENT = 'nova-windows-v27.77';
   const BASE = 'https://flat-moon-35a6.youssefzyada4292.workers.dev';
   const R = { register: '/msg/register', send: '/msg/send', inbox: '/msg/inbox', thread: '/msg/thread', lookup: '/msg/lookup' };
   const ME_KEY = 'nova.chat.me';
@@ -27,8 +27,13 @@
     const o = opts || {};
     let r;
     try {
-      r = await fetch(BASE + path, {
+      const isGet = !o.method || o.method === 'GET';
+      /* every read carries a cache-buster: the edge keeps a copy of the inbox list
+         for up to a minute, and a cached inbox never marks anything as delivered */
+      const url = BASE + path + (isGet ? (path.indexOf('?') >= 0 ? '&' : '?') + '_=' + Date.now() : '');
+      r = await fetch(url, {
         method: o.method || 'GET',
+        cache: 'no-store',
         headers: Object.assign({ 'X-NOVA-Client': CLIENT }, o.body ? { 'content-type': 'application/json' } : {}),
         body: o.body ? JSON.stringify(o.body) : undefined
       });
