@@ -10,7 +10,7 @@
   if (typeof Apps === 'undefined') { setTimeout(boot, 200); return; }
   if (Apps.messages && Apps.messages.__novaChat) return;
 
-  const CLIENT = 'nova-windows-v27.74';
+  const CLIENT = 'nova-windows-v27.75';
   const BASE = 'https://flat-moon-35a6.youssefzyada4292.workers.dev';
   const R = { register: '/msg/register', send: '/msg/send', inbox: '/msg/inbox', thread: '/msg/thread', lookup: '/msg/lookup' };
   const ME_KEY = 'nova.chat.me';
@@ -161,7 +161,7 @@
         main.querySelector('#chOpen').onclick = () => {
           const u = (to.value || '').trim().toLowerCase();
           if (!u) { out(MSG.no_input, 'warn'); return; }
-          peer = u; render();
+          peer = u; render(); refreshThread();
         };
         const ta = main.querySelector('#chText');
         const sendBtn = main.querySelector('#chSend');
@@ -209,6 +209,26 @@
         box.scrollTop = box.scrollHeight;
       }
 
+      async function refreshThread() {
+        if (!account || !peer) return;
+        try {
+          const j = await call(R.thread + '?token=' + encodeURIComponent(account.token) + '&with=' + encodeURIComponent(peer) + '&limit=20');
+          const server = (j && j.messages) || [];
+          if (!server.length) return;
+          const c = cache();
+          const cur = (c[peer] && c[peer].msgs) || [];
+          const byId = new Map(cur.map(m => [m.id, m]));
+          server.forEach(m => byId.set(m.id, Object.assign({}, m, { state: m.delivered ? 'delivered' : (m.from === account.username ? 'sent' : 'delivered') })));
+          const merged = [...byId.values()].sort((a, b) => (a.ts || 0) - (b.ts || 0));
+          c[peer] = c[peer] || {};
+          c[peer].msgs = merged;
+          const lastMsg = merged[merged.length - 1];
+          if (lastMsg) { c[peer].ts = lastMsg.ts; c[peer].last = lastMsg.text; }
+          setCache(c);
+          paintThread();
+        } catch (e) { /* the inbox pass reports a dead service */ }
+      }
+
       async function poll() {
         clearTimeout(timer);
         if (!account) return;
@@ -236,6 +256,7 @@
         } catch (e) {
           if (e.code === 'not_wired') out(MSG.not_wired, 'warn');
         }
+        await refreshThread();
         timer = setTimeout(poll, POLL_MS);
       }
 
