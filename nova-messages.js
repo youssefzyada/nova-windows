@@ -10,12 +10,13 @@
   if (typeof Apps === 'undefined') { setTimeout(boot, 200); return; }
   if (Apps.messages && Apps.messages.__novaChat) return;
 
-  const CLIENT = 'nova-windows-v27.75';
+  const CLIENT = 'nova-windows-v27.76';
   const BASE = 'https://flat-moon-35a6.youssefzyada4292.workers.dev';
   const R = { register: '/msg/register', send: '/msg/send', inbox: '/msg/inbox', thread: '/msg/thread', lookup: '/msg/lookup' };
   const ME_KEY = 'nova.chat.me';
   const CACHE_KEY = 'nova.chat.cache';
   const POLL_MS = 5000;
+  const THREAD_MS = 3000;
 
   const me = () => { try { const v = JSON.parse(localStorage.getItem(ME_KEY) || 'null'); return v && v.token && v.username ? v : null; } catch (e) { return null; } };
   const setMe = v => { try { v ? localStorage.setItem(ME_KEY, JSON.stringify(v)) : localStorage.removeItem(ME_KEY); } catch (e) {} };
@@ -161,7 +162,7 @@
         main.querySelector('#chOpen').onclick = () => {
           const u = (to.value || '').trim().toLowerCase();
           if (!u) { out(MSG.no_input, 'warn'); return; }
-          peer = u; render(); refreshThread();
+          peer = u; render(); refreshThread(); clearTimeout(timer); timer = setTimeout(poll, THREAD_MS);
         };
         const ta = main.querySelector('#chText');
         const sendBtn = main.querySelector('#chSend');
@@ -232,6 +233,9 @@
       async function poll() {
         clearTimeout(timer);
         if (!account) return;
+        /* the open thread is read first, straight from its own key:
+           one key, no list cache, so a new message and its delivered flag land right away */
+        if (peer) await refreshThread();
         try {
           const j = await call(R.inbox + '?token=' + encodeURIComponent(account.token) + '&since=' + lastSeen);
           const msgs = (j && j.messages) || [];
@@ -256,8 +260,8 @@
         } catch (e) {
           if (e.code === 'not_wired') out(MSG.not_wired, 'warn');
         }
-        await refreshThread();
-        timer = setTimeout(poll, POLL_MS);
+        if (peer) await refreshThread();
+        timer = setTimeout(poll, peer ? THREAD_MS : POLL_MS);
       }
 
       render();
